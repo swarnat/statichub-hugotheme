@@ -5,7 +5,7 @@ header: { mode: transparent }
 
 {{< slider hoehe="voll" >}}
 {{< slide bild="morgen.jpg" zoom="true" >}}
-{{< ebene text="Frei" x="30" y="25" groesse="9" von="links" start="0.2" >}}
+{{< ebene text="Frei " x="30" y="25" groesse="9" von="links" start="0.2" >}}
 {{< ebene text="platzierte" x="55" y="38" groesse="6" von="wenden" start="0.5" >}}
 {{< ebene text="Ebenen" x="68" y="55" groesse="9" von="rechts" start="0.2" >}}
 {{< ebene text="Alle Bausteine" link="/bausteine/" x="50" y="85" von="unten" start="1.2" >}}

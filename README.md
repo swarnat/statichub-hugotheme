@@ -1,6 +1,6 @@
 # StaticHub-Theme für Hugo
 
-Konfigurierbares Theme mit den Funktionen, für die sonst the7 herhalten muss: Header-Varianten, Mega-Menü,
+Konfigurierbares Theme mit den Funktionen, für die sonst Wordpress herhalten muss: Header-Varianten, Mega-Menü,
 Hero-Slider, Galerien mit Lightbox, Footer-Spalten. Kein npm, kein jQuery, keine externen Server.
 Benötigt Hugo **extended** ab 0.144.
 
@@ -18,7 +18,7 @@ Der erste Build rechnet alle Bilder um und dauert länger, danach greift `resour
 Theme als Submodul einbinden, dann ist jede Site auf einen festen Stand gepinnt:
 
 ```bash
-git submodule add <repo-url> themes/hugo-statichub
+git submodule add https://github.com/swarnat/statichub-hugotheme.git themes/hugo-statichub
 git submodule update --remote themes/hugo-statichub   # später: Theme aktualisieren
 ```
 

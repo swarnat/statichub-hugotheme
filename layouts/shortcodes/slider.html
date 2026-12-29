@@ -1,0 +1,21 @@
+{{- /* @editor
+label: Slider
+icon: 🎠
+description: Großer Bildwechsler in voller Breite, z. B. ganz oben auf der Startseite.
+group: Slider
+children: [slide]
+template: '{{< slide bild="" titel="Überschrift" >}}{{< /slide >}}'
+params:
+  hoehe: { type: select, label: Höhe, options: ["", voll, mittel, klein] }
+  effekt: { type: select, label: Übergang, options: ["", blende, schieben] }
+  sekunden: { type: number, label: Sekunden pro Bild, default: "7", help: 0 schaltet den automatischen Wechsel aus. }
+*/ -}}
+{{- $s := int (.Get "sekunden" | default 7) -}}
+<section class="slider full slider--{{ .Get "hoehe" | default "mittel" }}" data-effect="{{ .Get "effekt" | default "blende" }}" data-interval="{{ $s }}" aria-roledescription="carousel" aria-label="Slider">
+<div class="slider__track">{{ .Inner }}</div>
+<div class="slider__ui" hidden>
+<button type="button" data-prev aria-label="{{ T "prev" }}">{{ partial "icon.html" "chevron-left" }}</button>
+<button type="button" data-next aria-label="{{ T "next" }}">{{ partial "icon.html" "chevron-right" }}</button>
+<div class="slider__dots" data-label="{{ T "slide" }}">{{ if $s }}<button type="button" data-pause aria-pressed="false" aria-label="{{ T "pause" }}">{{ partial "icon.html" "pause" }}{{ partial "icon.html" "play" }}</button>{{ end }}</div>
+</div>
+</section>

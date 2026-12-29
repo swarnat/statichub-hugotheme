@@ -1,0 +1,50 @@
+# Standardwerte des Themes. Jede Site überschreibt nur, was sie anders braucht (siehe README.md).
+params:
+  colors:
+    primary: "#00923f"
+    onPrimary: "#ffffff"
+    text: "#55565c"
+    heading: "#2b2b2e"
+    background: "#ffffff"
+    surface: "#f3f4f3"
+    topbar: "#2d1600"
+    footer: "#1a1c20"
+    footerText: "#b4b5ba"
+  fonts:
+    body: "system-ui, sans-serif"
+    heading: "inherit"
+    script: "cursive"
+    size: 16px
+    faces: []            # selbst gehostete Schriften aus assets/
+  layout:
+    container: 1200px
+    radius: 3px
+  header:
+    layout: inline       # inline | split | center
+    mode: solid          # solid | transparent
+    sticky: true
+    shrink: true
+    height: 100px
+    heightSmall: 76px
+    logo: ""
+    logoHeight: 80px
+    hover: underline     # underline | fill | none
+    mobile:
+      breakpoint: 1024   # 768 | 1024 | 1280
+      side: right        # right | left
+    topbar:
+      left: []
+      right: []
+  banner:
+    height: 300px
+    overlay: 0.35
+    breadcrumbs: true
+    edge: ""             # Kante unter dem Seitenkopf: welle | schraege | bogen | berge | eigene aus assets/kanten/
+  footer:
+    columns: []
+    edge: ""             # Kante über dem Footer
+    copyright: ""
+  floatingButton: {}
+  backToTop: true
+  forms:
+    action: ""

@@ -1,0 +1,113 @@
+/* Der Header klebt per position:sticky; top ist um die Topbar negativ, sie scrollt also ohne JS weg. */
+.header{--top-h:0px;--bar-now:var(--bar-h);--bar-bg:var(--primary);--bar-fg:var(--on-primary);position:relative;z-index:50;color:var(--bar-fg)}
+.header.has-topbar{--top-h:36px}
+.header[data-sticky]{position:sticky;top:calc(-1*var(--top-h))}
+.header[data-mode=transparent]{--bar-bg:#00000080;margin-bottom:calc(-1*(var(--top-h) + var(--bar-h)))}
+.header[data-mode=transparent].is-stuck{--bar-bg:var(--primary)}
+.header[data-shrink].is-stuck{--bar-now:var(--bar-h-small)}
+/* feste Außenhöhe: beim Schrumpfen springt der Inhalt nicht */
+.header{height:calc(var(--top-h) + var(--bar-h));pointer-events:none}
+.header>*{pointer-events:auto}
+
+.topbar{height:var(--top-h);background:var(--topbar);color:#fff;font-size:.8125rem}
+.header[data-mode=transparent] .topbar{background:#0000008c}
+.topbar__inner{display:flex;justify-content:space-between;height:100%}
+.topbar__side{display:flex;align-items:center;gap:24px}
+.contact{display:inline-flex;align-items:center;gap:7px;color:inherit;text-decoration:none}
+a.contact:hover{text-decoration:underline}
+.contact--icon{width:26px;height:26px;justify-content:center;border:2px solid currentColor;border-radius:50%;font-size:.75rem}
+
+.bar{height:var(--bar-now);background:var(--bar-bg);transition:height .25s,background .25s}
+.is-stuck .bar{box-shadow:0 2px 12px #0003}
+.bar__inner{height:100%;display:flex;align-items:center;gap:32px}
+.logo{display:flex;align-items:center;height:100%;color:inherit;text-decoration:none}
+.logo img{width:auto;max-height:min(var(--logo-h),calc(var(--bar-now) - 6px));transition:max-height .25s}
+.logo__text{font:700 1.35rem/1.1 var(--font-heading);color:inherit}
+.nav{display:flex;align-items:center}
+[data-layout=inline] .nav{margin-left:auto}
+/* 1fr auto 1fr hält das Logo exakt mittig, auch bei ungleich langen Menühälften */
+[data-layout=split] .bar__inner{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
+[data-layout=split] .menu{width:100%;justify-content:space-around}
+[data-layout=split] .nav{width:100%}
+[data-layout=center] .bar__inner{flex-direction:column;justify-content:center;gap:4px}
+[data-layout=center] .logo{height:auto}
+[data-layout=center] .logo img{max-height:calc(var(--bar-now) - 58px)}
+
+.menu,.sub{list-style:none;margin:0;padding:0}
+.menu{display:flex;align-items:center;gap:clamp(12px,2vw,32px)}
+.menu>li{position:relative;display:flex;align-items:center;height:var(--bar-now)}
+[data-layout=center] .menu>li{height:auto}
+.menu>li>:is(a,.menu-heading){display:flex;align-items:center;gap:8px;padding:12px 0;color:inherit;font-weight:700;font-size:1.0625rem;text-decoration:none;white-space:nowrap}
+.menu-label small{display:block;font-weight:400;font-size:.8125rem;opacity:.75;white-space:normal}
+.menu>li>a small{display:none}
+.badge{margin-left:6px;padding:1px 6px;border-radius:9px;background:#d9342b;color:#fff;font-size:.6875rem;font-weight:700;vertical-align:middle}
+[data-hover=underline] .menu>li>a .menu-text{background:linear-gradient(currentColor,currentColor) 0 100%/0 3px no-repeat;padding-bottom:5px;transition:background-size .25s}
+[data-hover=underline] .menu>li>a:is(:hover,[aria-current],[data-ancestor]) .menu-text{background-size:100% 3px}
+[data-hover=fill] .menu>li>a{padding:9px 14px;border-radius:var(--radius)}
+[data-hover=fill] .menu>li>a:is(:hover,[aria-current],[data-ancestor]){background:var(--bar-fg);color:var(--primary)}
+.menu>.is-button>a{background:var(--bar-fg);color:var(--primary);padding:9px 18px;border-radius:var(--radius)}
+.header :focus-visible{outline-color:currentColor}
+
+.sub-toggle{display:grid;place-items:center;width:28px;height:36px;padding:0;border:0;background:none;color:inherit;cursor:pointer}
+.sub-toggle .icon{transition:transform .2s}
+li.is-open>.sub-toggle .icon{transform:rotate(180deg)}
+.sub{position:absolute;top:100%;left:-18px;z-index:5;min-width:240px;padding:8px 0;background:var(--bg);color:var(--heading);border-top:3px solid var(--primary);box-shadow:0 10px 30px #0003;display:none;opacity:0;transform:translateY(8px);transition:opacity .18s,transform .18s,display .18s allow-discrete}
+.sub>li{position:relative;display:flex;align-items:center}
+.sub>li>:is(a,.menu-heading){flex:1;display:flex;gap:10px;padding:10px 18px;color:inherit;text-decoration:none}
+.sub>li>a:is(:hover,[aria-current]){background:var(--surface);color:var(--primary)}
+.sub>li>.sub-toggle .icon{transform:rotate(-90deg)}
+.sub .sub{top:-11px;left:100%}
+.sub.flip{left:auto;right:-18px}
+.sub .sub.flip{right:100%}
+/* display statt visibility: ein geschlossenes Untermenü am rechten Rand würde die Seite sonst verbreitern */
+li.is-open>.sub{display:block;opacity:1;transform:none}
+@starting-style{li.is-open>.sub{opacity:0;transform:translateY(8px)}}
+/* Ohne JavaScript bleibt das Menü per Hover und Tastatur bedienbar */
+html:not(.js) .has-sub:is(:hover,:focus-within)>.sub{display:block;opacity:1;transform:none}
+
+/* Mega-Menü spannt über die Containerbreite */
+.menu>.has-mega{position:static}
+.has-mega>.mega{left:50%;top:var(--bar-now);translate:-50% 0;width:min(100vw - 40px,var(--container));grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:4px 20px;padding:22px}
+li.is-open>.mega,html:not(.js) .has-mega:is(:hover,:focus-within)>.mega{display:grid}
+.bar__inner{position:relative}
+.mega>li{align-items:stretch;flex-wrap:wrap;align-content:start}
+.mega>li>:is(a,.menu-heading){padding:12px;border-radius:var(--radius);font-weight:700}
+.mega>li>.icon,.mega>li>a .icon{color:var(--primary);font-size:1.3rem}
+.mega .sub-toggle{display:none}
+.mega .sub{position:static;display:block;opacity:1;transform:none;box-shadow:none;border:0;min-width:0;width:100%;padding:0}
+.mega .sub>li>a{padding:7px 12px}
+
+.burger{display:none;margin-left:auto;width:48px;height:48px;padding:0;border:0;background:none;color:inherit;cursor:pointer}
+.burger span,.burger span::before,.burger span::after{display:block;width:24px;height:2px;margin:auto;background:currentColor}
+.burger span::before,.burger span::after{content:"";position:relative}
+.burger span::before{top:-8px}.burger span::after{top:6px}
+
+.drawer{position:fixed;inset:0 0 0 auto;width:min(320px,86vw);height:100dvh;max-height:none;max-width:none;margin:0;padding:64px 26px 26px;border:0;background:var(--bg);color:var(--heading);overflow-y:auto;overscroll-behavior:contain;transform:translateX(100%);transition:transform .28s,overlay .28s allow-discrete,display .28s allow-discrete}
+.drawer--left{inset:0 auto 0 0;transform:translateX(-100%)}
+.drawer[open]{transform:none}
+@starting-style{.drawer[open]{transform:translateX(100%)}.drawer--left[open]{transform:translateX(-100%)}}
+.drawer::backdrop{background:#0008}
+.drawer__close{position:absolute;top:12px;right:12px;width:44px;height:44px;display:grid;place-items:center;border:0;background:var(--primary);color:var(--on-primary);cursor:pointer;font-size:1.3rem}
+.mmenu{list-style:none;margin:0;padding:0}
+.mmenu>li+li{border-top:1px solid #0000001f}
+.mmenu :is(a,summary){display:flex;align-items:center;gap:10px;padding:13px 0;color:inherit;font-weight:700;text-decoration:none;cursor:pointer;list-style:none}
+.mmenu summary::-webkit-details-marker{display:none}
+.mmenu summary>.icon:last-child{margin-left:auto;transition:transform .2s}
+.mmenu details[open]>summary>.icon:last-child{transform:rotate(180deg)}
+.mmenu .mmenu{padding-left:16px}
+.mmenu .mmenu a{font-weight:400;padding:10px 0}
+.mmenu a[aria-current]{color:var(--primary)}
+.drawer__contact{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-top:28px;font-size:.9375rem}
+.drawer__contact .contact--icon{color:var(--primary);width:44px;height:44px;font-size:1rem}
+html:has(.drawer[open]),html:has(.lightbox[open]){overflow:hidden}
+
+/* Umbruchpunkt ist einstellbar, Media Queries können aber keine Variablen: daher drei feste Stufen */
+@media(max-width:1280px){.bp-1280 .nav{display:none}.bp-1280 .burger{display:block}}
+@media(max-width:1024px){.bp-1024 .nav{display:none}.bp-1024 .burger{display:block}}
+@media(max-width:768px){.bp-768 .nav{display:none}.bp-768 .burger{display:block}}
+@media(max-width:1024px){
+  .bar .bar__inner,[data-layout] .bar__inner{display:flex;flex-direction:row;justify-content:space-between}
+  [data-layout=center] .logo img{max-height:min(var(--logo-h),calc(var(--bar-now) - 6px))}
+  .header{--bar-h:var(--bar-h-small)}
+}
+@media(max-width:700px){.header.has-topbar{--top-h:0px}.topbar{display:none}}

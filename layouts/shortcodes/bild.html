@@ -1,0 +1,21 @@
+{{- /* @editor
+label: Bild
+icon: 🖼
+description: Einzelnes Bild, auf Klick groß.
+group: Bilder
+imageDrop: src
+summary: "{titel|src}"
+params:
+  src: { type: image, label: Bild, required: true }
+  alt: { type: string, label: Alternativtext }
+  titel: { type: string, label: Bildunterschrift }
+  stil: { type: select, label: Aussehen, options: ["", rahmen, schatten, rund] }
+  breite: { type: number, label: Maximale Breite (px) }
+  link: { type: url, label: Link statt Großansicht }
+*/ -}}
+{{- $src := .Get "src" -}}{{- $stil := .Get "stil" -}}{{- $w := int (.Get "breite" | default 1200) -}}
+<figure class="figure{{ with $stil }} figure--{{ . }}{{ end }}" style="max-width:{{ $w }}px">
+{{- $img := partial "img.html" (dict "page" .Page "src" $src "alt" (.Get "alt" | default (.Get "titel")) "ratio" (cond (eq $stil "rund") 1 nil) "sizes" (printf "(max-width: %dpx) 100vw, %dpx" $w $w) "widths" (slice $w (mul $w 2))) -}}
+{{- with .Get "link" }}<a href="{{ partial "url.html" . }}">{{ $img }}</a>{{ else }}{{ partial "lightbox-link.html" (dict "page" .Page "src" $src "caption" (.Get "titel") "group" "" "inner" $img) }}{{ end -}}
+{{- with .Get "titel" }}<figcaption>{{ . }}</figcaption>{{ end -}}
+</figure>

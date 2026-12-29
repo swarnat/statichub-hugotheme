@@ -1,0 +1,20 @@
+{{- /* Responsives WebP. Parameter: page, src, widths, sizes, ratio (Höhe/Breite), alt, class, eager */ -}}
+{{- $o := . -}}
+{{- with partialCached "find-image.html" (dict "page" .page "src" .src) .page.Path .src -}}
+  {{- $r := . -}}
+  {{- $load := cond (eq $o.eager true) `loading="eager" fetchpriority="high"` `loading="lazy"` -}}
+  {{- if in (slice "svg" "gif") .MediaType.SubType -}}
+    <img src="{{ .RelPermalink }}" alt="{{ $o.alt }}" class="{{ $o.class }}" {{ $load | safeHTMLAttr }}>
+  {{- else -}}
+    {{- $widths := slice -}}
+    {{- range ($o.widths | default (slice 480 800 1200 1920)) }}{{ if lt . $r.Width }}{{ $widths = $widths | append . }}{{ end }}{{ end -}}
+    {{- $max := index (last 1 ($o.widths | default (slice 1920))) 0 -}}
+    {{- if le $r.Width $max }}{{ $widths = $widths | append $r.Width }}{{ end -}}
+    {{- $set := slice -}}{{- $last := $r -}}
+    {{- range $w := $widths -}}
+      {{- if $o.ratio }}{{ $last = $r.Fill (printf "%dx%d webp q80 Center" $w (int (math.Round (mul $w $o.ratio)))) }}{{ else }}{{ $last = $r.Resize (printf "%dx webp q80" $w) }}{{ end -}}
+      {{- $set = $set | append (printf "%s %dw" $last.RelPermalink $w) -}}
+    {{- end -}}
+    <img src="{{ $last.RelPermalink }}" srcset="{{ delimit $set ", " }}" sizes="{{ $o.sizes | default "100vw" }}" width="{{ $last.Width }}" height="{{ $last.Height }}" alt="{{ $o.alt }}" class="{{ $o.class }}" {{ $load | safeHTMLAttr }} decoding="async">
+  {{- end -}}
+{{- end -}}

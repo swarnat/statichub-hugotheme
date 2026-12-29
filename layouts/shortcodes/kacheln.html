@@ -1,0 +1,12 @@
+{{- /* @editor
+label: Kacheln
+icon: ▦
+description: Quadratische Kacheln mit Bildern und Text im Wechsel.
+group: Bilder
+children: [kachel]
+layout: row
+template: '{{< kachel text="Text" >}}'
+params:
+  spalten: { type: number, label: Spalten, default: "4" }
+*/ -}}
+<div class="tiles" style="--cols:{{ int (.Get "spalten" | default 4) }}">{{ .Inner }}</div>

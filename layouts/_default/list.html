@@ -1,0 +1,7 @@
+{{ define "main" }}
+{{ partial "banner.html" . }}
+<div class="content">
+  {{ .Content }}
+  {{ with .Pages }}<div class="cards">{{ range . }}{{ partial "card.html" . }}{{ end }}</div>{{ end }}
+</div>
+{{ end }}

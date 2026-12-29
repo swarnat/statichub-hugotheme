@@ -1,0 +1,23 @@
+{{- /* @editor
+label: Formularfeld
+icon: ⌨
+group: Formular
+parents: [formular]
+palette: false
+summary: "{label}"
+params:
+  name: { type: string, label: Technischer Name, required: true }
+  label: { type: string, label: Beschriftung, required: true }
+  typ: { type: select, label: Art, options: ["", text, email, tel, date, number, textarea, select] }
+  optionen: { type: string, label: Auswahl, help: "Mit | trennen, nur für Art select" }
+  pflicht: { type: boolean, label: Pflichtfeld }
+  breit: { type: boolean, label: Ganze Breite }
+*/ -}}
+{{- $t := .Get "typ" | default "text" -}}{{- $n := .Get "name" -}}
+{{- $req := eq (printf "%v" (.Get "pflicht")) "true" -}}
+{{- $id := printf "f%s-%s" (md5 (printf "%s%s" .Page.Path (.Parent.Get "name")) | truncate 6 "") $n -}}
+{{- $ac := index (dict "vorname" "given-name" "nachname" "family-name" "telefon" "tel" "email" "email" "strasse" "street-address") $n -}}
+<p class="field{{ if or (eq $t "textarea") (eq (printf "%v" (.Get "breit")) "true") }} field--wide{{ end }}"><label for="{{ $id }}">{{ .Get "label" }}{{ if $req }} <abbr title="{{ T "required" }}">*</abbr>{{ end }}</label>
+{{- if eq $t "textarea" }}<textarea id="{{ $id }}" name="{{ $n }}" rows="5"{{ if $req }} required{{ end }}></textarea>
+{{- else if eq $t "select" }}<select id="{{ $id }}" name="{{ $n }}"{{ if $req }} required{{ end }}><option value="">{{ T "choose" }}</option>{{ range split (.Get "optionen") "|" }}<option>{{ trim . " " }}</option>{{ end }}</select>
+{{- else }}<input id="{{ $id }}" type="{{ $t }}" name="{{ $n }}"{{ with $ac }} autocomplete="{{ . }}"{{ end }}{{ if eq $t "number" }} min="1"{{ end }}{{ if $req }} required{{ end }}>{{ end }}</p>

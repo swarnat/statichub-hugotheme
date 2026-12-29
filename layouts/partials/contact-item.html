@@ -1,0 +1,6 @@
+{{- /* icon, text, url, label; ohne text erscheint ein runder Icon-Knopf */ -}}
+{{- $ext := and .url (hasPrefix .url "http") -}}
+{{- if .url }}<a class="contact{{ if not .text }} contact--icon{{ end }}" href="{{ .url | safeURL }}"{{ with .label }} aria-label="{{ . }}"{{ end }}{{ if $ext }} target="_blank" rel="noopener"{{ end }}>
+{{- else }}<span class="contact">{{ end -}}
+{{- with .icon }}{{ partial "icon.html" . }}{{ end }}{{ with .text }}<span>{{ . }}</span>{{ end -}}
+{{- if .url }}</a>{{ else }}</span>{{ end }}

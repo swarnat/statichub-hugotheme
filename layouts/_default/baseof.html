@@ -1,0 +1,13 @@
+{{- $h := partial "header-config.html" . -}}
+<!doctype html>
+<html lang="{{ site.Language.LanguageCode | default "de" }}">
+<head>{{ partial "head.html" . }}</head>
+<body class="bp-{{ $h.mobile.breakpoint }}">
+  <a class="skip-link" href="#inhalt">{{ T "skip" }}</a>
+  {{ partial "header.html" (dict "page" . "cfg" $h) }}
+  <main id="inhalt" tabindex="-1">{{ block "main" . }}{{ end }}</main>
+  {{ partial "footer.html" . }}
+  {{ partial "floating.html" . }}
+  {{ partial "lightbox.html" . }}
+</body>
+</html>

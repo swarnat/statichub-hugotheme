@@ -1,0 +1,20 @@
+{{- /* @editor
+label: Formular
+icon: ✉
+description: Anfrageformular. Den Empfänger legt die Technik in der Konfiguration fest.
+group: Formular
+children: [feld]
+template: '{{< feld name="name" label="Name" pflicht="true" >}}'
+params:
+  name: { type: string, label: Betreff, required: true }
+  datenschutz: { type: url, label: Link zur Datenschutzerklärung }
+*/ -}}
+{{- $action := site.Params.forms.action -}}{{- $id := printf "f%s" (md5 (printf "%s%s" .Page.Path (.Get "name")) | truncate 6 "") -}}
+<form class="form"{{ with $action }} action="{{ . }}" method="post"{{ end }}>
+<input type="hidden" name="_formular" value="{{ .Get "name" }}">
+<div class="form__trap" aria-hidden="true"><label>Website <input name="_website" tabindex="-1" autocomplete="off"></label></div>
+<div class="form__grid">{{ .Inner }}</div>
+{{ with .Get "datenschutz" }}<p class="form__check"><input type="checkbox" id="{{ $id }}-ds" name="datenschutz" value="ja" required><label for="{{ $id }}-ds"><a href="{{ partial "url.html" . }}">Datenschutzerklärung</a> gelesen und akzeptiert <abbr title="{{ T "required" }}">*</abbr></label></p>{{ end }}
+{{ if not $action }}<p class="form__note">{{ T "noEndpoint" }}</p>{{ end }}
+<button class="btn" type="submit"{{ if not $action }} disabled{{ end }}>{{ T "send" }}</button>
+</form>

@@ -1,0 +1,27 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ if .IsHome }}{{ site.Title }}{{ else }}{{ .Title }} – {{ site.Title }}{{ end }}</title>
+{{ with .Description | default site.Params.description }}<meta name="description" content="{{ . }}">{{ end }}
+{{ if .Params.noindex }}<meta name="robots" content="noindex">{{ end }}
+<link rel="canonical" href="{{ .Permalink }}">
+<meta property="og:title" content="{{ .Title | default site.Title }}">
+<meta property="og:type" content="website">
+<meta property="og:url" content="{{ .Permalink }}">
+{{ with site.Params.favicon }}{{ with resources.Get . }}<link rel="icon" href="{{ .RelPermalink }}">{{ end }}{{ end }}
+{{- $p := site.Params -}}
+{{- $h := partial "header-config.html" . }}
+{{ range $p.fonts.faces }}{{ if .preload }}{{ with resources.Get .file }}<link rel="preload" as="font" type="font/woff2" crossorigin href="{{ .RelPermalink }}">
+{{ end }}{{ end }}{{ end -}}
+<style>
+{{ range $p.fonts.faces }}{{ $f := . }}{{ with resources.Get .file }}@font-face{font-family:"{{ $f.family | safeCSS }}";src:url("{{ .RelPermalink | safeURL }}") format("woff2");font-weight:{{ $f.weight | default "400" | safeCSS }};font-style:{{ $f.style | default "normal" | safeCSS }};font-display:swap}
+{{ end }}{{ end -}}
+:root{
+{{ range $k, $v := dict "primary" $p.colors.primary "on-primary" $p.colors.onprimary "text" $p.colors.text "heading" $p.colors.heading "bg" $p.colors.background "surface" $p.colors.surface "topbar" $p.colors.topbar "footer" $p.colors.footer "footer-text" $p.colors.footertext "font-body" $p.fonts.body "font-heading" $p.fonts.heading "font-script" $p.fonts.script "font-size" $p.fonts.size "container" $p.layout.container "radius" $p.layout.radius "bar-h" $h.height "bar-h-small" $h.heightsmall "logo-h" $h.logoheight "banner-h" $p.banner.height "banner-overlay" $p.banner.overlay }}--{{ $k | safeCSS }}:{{ $v | string | safeCSS }};{{ end }}
+}
+</style>
+{{- $css := slice (resources.Get "css/base.css") (resources.Get "css/header.css") (resources.Get "css/components.css") -}}
+{{- with resources.Get "css/custom.css" }}{{ $css = $css | append . }}{{ end -}}
+{{- $css = $css | resources.Concat "css/theme.css" | minify | fingerprint }}
+<link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}">
+{{- $js := resources.Get "js/main.js" | js.Build (dict "minify" true "target" "es2020" "format" "esm" "targetPath" "js/theme.js") | fingerprint }}
+<script type="module" src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}"></script>

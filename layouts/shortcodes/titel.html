@@ -1,0 +1,11 @@
+{{- /* @editor
+label: Zwischentitel mit Linien
+icon: ➖
+description: Zentrierte Überschrift mit Linie links und rechts.
+group: Text & Kästen
+summary: "{text}"
+params:
+  text: { type: string, label: Überschrift, required: true }
+  id: { type: string, label: Sprungmarke, help: "Für Links wie /#speisekarten" }
+*/ -}}
+<h2 class="ruled" id="{{ .Get "id" | default (.Get "text" | anchorize) }}"><span>{{ .Get "text" }}</span></h2>

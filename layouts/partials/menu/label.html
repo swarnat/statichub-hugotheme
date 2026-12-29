@@ -1,0 +1,2 @@
+{{- with .Params.icon }}{{ partial "icon.html" . }}{{ end -}}
+<span class="menu-label"><span class="menu-text">{{ .Name }}</span>{{ with .Params.badge }}<span class="badge">{{ . }}</span>{{ end }}{{ with .Params.description }}<small>{{ . }}</small>{{ end }}</span>

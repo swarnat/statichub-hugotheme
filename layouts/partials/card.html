@@ -1,0 +1,4 @@
+<a class="card" href="{{ .RelPermalink }}">
+  {{ with .Params.banner }}{{ if ne (printf "%T" .) "bool" }}{{ partial "img.html" (dict "page" $ "src" . "ratio" 0.6 "widths" (slice 400 800) "sizes" "(max-width: 700px) 100vw, 400px") }}{{ end }}{{ end }}
+  <strong>{{ .LinkTitle }}</strong>{{ with .Description }}<span>{{ . }}</span>{{ end }}
+</a>

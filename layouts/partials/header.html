@@ -1,0 +1,39 @@
+{{- $page := .page -}}{{- $c := .cfg -}}
+{{- $menu := site.Menus.main -}}
+{{- $mobile := site.Menus.mobile | default $menu -}}
+{{- $hasTop := or $c.topbar.left $c.topbar.right -}}
+<header class="header{{ if $hasTop }} has-topbar{{ end }}" data-layout="{{ $c.layout }}" data-mode="{{ $c.mode }}" data-hover="{{ $c.hover }}"{{ if $c.sticky }} data-sticky{{ if $c.shrink }} data-shrink{{ end }}{{ end }}>
+  {{- if $hasTop }}
+  <div class="topbar"><div class="container topbar__inner">
+    <div class="topbar__side">{{ range $c.topbar.left }}{{ partial "contact-item.html" . }}{{ end }}</div>
+    <div class="topbar__side">{{ range $c.topbar.right }}{{ partial "contact-item.html" . }}{{ end }}</div>
+  </div></div>
+  {{- end }}
+  <div class="bar"><div class="container bar__inner">
+    {{- $logo := partial "inline/logo-link.html" $c -}}
+    {{- if eq $c.layout "split" -}}
+      {{- /* Reihenfolge im DOM = Reihenfolge auf dem Bildschirm: Tab-Taste und Screenreader stimmen damit */ -}}
+      {{- $left := int ($c.splitafter | default (math.Ceil (div (float (len $menu)) 2))) }}
+      <nav class="nav nav--left" aria-label="{{ T "mainMenu" }}">{{ partial "menu/desktop.html" (dict "page" $page "entries" (first $left $menu)) }}</nav>
+      {{ $logo }}
+      <nav class="nav nav--right" aria-label="{{ T "mainMenu" }} 2">{{ partial "menu/desktop.html" (dict "page" $page "entries" (after $left $menu)) }}</nav>
+    {{- else }}
+      {{ $logo }}
+      <nav class="nav" aria-label="{{ T "mainMenu" }}">{{ partial "menu/desktop.html" (dict "page" $page "entries" $menu) }}</nav>
+    {{- end }}
+    <button class="burger" type="button" aria-haspopup="dialog" aria-controls="mobile-menu" aria-label="{{ T "openMenu" }}"><span></span></button>
+  </div></div>
+</header>
+<dialog class="drawer drawer--{{ $c.mobile.side }}" id="mobile-menu" aria-label="{{ T "mainMenu" }}">
+  <form method="dialog"><button class="drawer__close" aria-label="{{ T "close" }}">{{ partial "icon.html" "x" }}</button></form>
+  <nav aria-label="{{ T "mainMenu" }}">{{ partial "menu/mobile.html" (dict "page" $page "entries" $mobile) }}</nav>
+  {{- if $hasTop }}
+  <div class="drawer__contact">{{ range $c.topbar.left }}{{ partial "contact-item.html" . }}{{ end }}{{ range $c.topbar.right }}{{ partial "contact-item.html" . }}{{ end }}</div>
+  {{- end }}
+</dialog>
+
+{{- define "partials/inline/logo-link.html" -}}
+<a class="logo" href="{{ site.Home.RelPermalink }}">
+  {{- with .logo }}{{ partial "logo.html" (dict "src" . "alt" site.Title) }}{{ else }}<span class="logo__text">{{ site.Title }}</span>{{ end -}}
+</a>
+{{- end -}}

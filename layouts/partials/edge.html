@@ -1,0 +1,7 @@
+{{- /* Untere Kante eines Blocks: legt eine SVG-Form über den Block darüber.
+       form = Name in assets/kanten/ (Theme oder Site), groesse, farbe (Hex), spiegeln, class */ -}}
+{{- $o := . -}}{{- $f := printf "kanten/%s.svg" .form -}}
+{{- with resources.Get $f -}}
+{{- $svg := .Content | replaceRE `(?s)^.*?<svg` `<svg preserveAspectRatio="none" aria-hidden="true" focusable="false"` -}}
+<div class="edge edge--{{ $o.groesse | default "mittel" }}{{ if $o.spiegeln }} edge--flip{{ end }} {{ $o.class }}"{{ with $o.farbe }}{{ if findRE `^#[0-9a-fA-F]{3,8}$` . }} style="--edge-fill:{{ . | safeCSS }}"{{ end }}{{ end }}>{{ $svg | replaceRE `\s*\n\s*` " " | safeHTML }}</div>
+{{- else }}{{ errorf "Kante %q nicht gefunden (erwartet: assets/%s)" .form $f }}{{ end -}}

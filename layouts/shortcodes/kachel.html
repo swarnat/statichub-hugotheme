@@ -1,0 +1,16 @@
+{{- /* @editor
+label: Kachel
+icon: ▪
+group: Bilder
+parents: [kacheln]
+palette: false
+imageDrop: bild
+summary: "{text|titel|bild}"
+params:
+  bild: { type: image, label: Bild }
+  titel: { type: string, label: Bildunterschrift }
+  text: { type: string, label: Text statt Bild }
+*/ -}}
+{{- with .Get "bild" }}{{ $img := partial "img.html" (dict "page" $.Page "src" . "alt" ($.Get "titel") "ratio" 1 "widths" (slice 320 640) "sizes" "(max-width: 700px) 50vw, 300px") -}}
+{{- partial "lightbox-link.html" (dict "page" $.Page "src" . "caption" ($.Get "titel") "group" (printf "k%d" $.Parent.Ordinal) "inner" $img) -}}
+{{- else }}<div class="tile-text"><span>{{ .Get "text" }}</span></div>{{ end -}}

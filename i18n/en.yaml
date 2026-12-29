@@ -1,0 +1,19 @@
+skip: Skip to content
+mainMenu: Main menu
+openMenu: Open menu
+submenu: "Submenu {{ .name }}"
+overview: Overview
+close: Close
+prev: Previous
+next: Next
+pause: Pause automatic rotation
+slide: Image
+lightbox: Image viewer
+breadcrumbs: Breadcrumbs
+home: Home
+toTop: Back to top
+notFound: Page not found
+required: required
+choose: Please choose
+send: Send
+noEndpoint: "Preview: no recipient is configured for this form yet (params.forms.action)."

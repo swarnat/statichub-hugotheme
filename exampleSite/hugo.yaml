@@ -1,0 +1,42 @@
+baseURL: https://example.org/
+title: Musterhaus
+languageCode: de-DE
+defaultContentLanguage: de
+theme: hugo-statichub
+themesDir: ../..
+disableKinds: [taxonomy, term, rss]
+markup: { goldmark: { renderer: { unsafe: true } } }
+
+params:
+  colors: { primary: "#2d5f8b", topbar: "#16283a" }
+  header:
+    logo: images/logo.svg
+    logoHeight: 48px
+    topbar:
+      left:
+        - { icon: phone, text: 01234 567890, url: "tel:+491234567890" }
+      right:
+        - { icon: mail, label: E-Mail, url: "mailto:info@example.org" }
+  banner: { edge: schraege }
+  footer:
+    edge: berge
+    copyright: Musterhaus
+    columns:
+      - { title: Musterhaus, text: "Musterweg 1\\\n12345 Musterstadt" }
+      - { title: Geöffnet, hours: [{ day: Mo–Fr, time: ["9:00 – 17:00 Uhr"] }] }
+      - { title: Seiten, menu: footer }
+
+menus:
+  main:
+    - { identifier: leistungen, name: Leistungen, pageRef: /leistungen, weight: 10, params: { mega: true } }
+    - { parent: leistungen, name: Beratung, pageRef: /leistungen/beratung, weight: 1, params: { icon: info, description: Zuhören und planen } }
+    - { parent: leistungen, name: Umsetzung, pageRef: /leistungen/umsetzung, weight: 2, params: { icon: star, description: Sauber bauen } }
+    - { name: Bausteine, pageRef: /bausteine, weight: 20 }
+    - { identifier: header, name: Header, pageRef: /header, weight: 30 }
+    - { identifier: varianten, parent: header, name: Varianten, weight: 1 }
+    - { parent: varianten, name: Logo mittig, pageRef: /header/links, weight: 1 }
+    - { parent: varianten, name: Logo oben, pageRef: /header/oben, weight: 2 }
+    - { name: Kontakt, pageRef: /kontakt, weight: 40, params: { button: true } }
+  footer:
+    - { name: Bausteine, pageRef: /bausteine }
+    - { name: Kontakt, pageRef: /kontakt }

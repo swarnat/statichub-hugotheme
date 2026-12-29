@@ -1,0 +1,4 @@
+name = "StaticHub"
+license = "proprietär"
+description = "Konfigurierbares Hugo-Theme mit Header-Varianten, Mega-Menü, Slider und Lightbox – ohne externe Abhängigkeiten."
+min_version = "0.144.0"

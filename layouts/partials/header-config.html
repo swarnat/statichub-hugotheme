@@ -1,0 +1,4 @@
+{{- /* Site-Einstellungen, von der Seite über "header:" im Front Matter überschreibbar */ -}}
+{{- $cfg := site.Params.header -}}
+{{- with .Params.header }}{{ $cfg = merge $cfg . }}{{ end -}}
+{{- return $cfg -}}

@@ -1,0 +1,16 @@
+{{- /* Beliebig tief verschachtelt. params am Menüeintrag: mega, columns, icon, badge, description, button */ -}}
+{{- $page := .page -}}{{- $sub := .sub -}}
+<ul class="{{ .class | default "menu" }}"{{ with .id }} id="{{ . }}"{{ end }}{{ with .columns }} style="--cols:{{ . }}"{{ end }}>
+{{- range .entries }}
+  {{- $mega := and (not $sub) .Params.mega -}}
+  {{- $id := printf "sub-%s" (md5 (printf "%s%s%s" .Menu .KeyName .URL) | truncate 8 "") }}
+  <li class="{{ if .HasChildren }}has-sub{{ end }}{{ if $mega }} has-mega{{ end }}{{ if .Params.button }} is-button{{ end }}">
+    {{- if .URL }}<a {{ partial "menu/attrs.html" (dict "page" $page "entry" .) }}>{{ partial "menu/label.html" . }}</a>
+    {{- else }}<span class="menu-heading">{{ partial "menu/label.html" . }}</span>{{ end }}
+    {{- if .HasChildren }}
+      <button class="sub-toggle" type="button" aria-expanded="false" aria-controls="{{ $id }}" aria-label="{{ T "submenu" (dict "name" .Name) }}">{{ partial "icon.html" "chevron-down" }}</button>
+      {{ partial "menu/desktop.html" (dict "page" $page "entries" .Children "sub" true "id" $id "class" (cond (eq $mega true) "sub mega" "sub") "columns" (cond (eq $mega true) (.Params.columns | default (len .Children)) nil)) }}
+    {{- end }}
+  </li>
+{{- end }}
+</ul>

@@ -1,0 +1,19 @@
+skip: Zum Inhalt springen
+mainMenu: Hauptmenü
+openMenu: Menü öffnen
+submenu: "Untermenü {{ .name }}"
+overview: Übersicht
+close: Schließen
+prev: Zurück
+next: Weiter
+pause: Automatischen Wechsel anhalten
+slide: Bild
+lightbox: Bildansicht
+breadcrumbs: Pfad
+home: Start
+toTop: Nach oben
+notFound: Seite nicht gefunden
+required: Pflichtfeld
+choose: Bitte wählen
+send: Absenden
+noEndpoint: "Vorschau: Für dieses Formular ist noch kein Empfänger eingerichtet (params.forms.action)."

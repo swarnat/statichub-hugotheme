@@ -1,0 +1,14 @@
+{{- $page := .page -}}
+<ul class="mmenu">
+{{- range .entries }}
+  <li>
+  {{- if .HasChildren }}
+    <details{{ if or ($page.HasMenuCurrent .Menu .) ($page.IsMenuCurrent .Menu .) }} open{{ end }}>
+      <summary>{{ partial "menu/label.html" . }}{{ partial "icon.html" "chevron-down" }}</summary>
+      {{- if and .URL (not .Params.mobileskip) }}<ul class="mmenu"><li><a {{ partial "menu/attrs.html" (dict "page" $page "entry" .) }}>{{ T "overview" }}</a></li></ul>{{ end }}
+      {{ partial "menu/mobile.html" (dict "page" $page "entries" .Children) }}
+    </details>
+  {{- else }}<a {{ partial "menu/attrs.html" (dict "page" $page "entry" .) }}>{{ partial "menu/label.html" . }}</a>{{ end }}
+  </li>
+{{- end }}
+</ul>

@@ -1,0 +1,2 @@
+{{- $n := printf "icons/%s.svg" . -}}
+{{- with resources.Get $n }}<span class="icon" aria-hidden="true">{{ .Content | safeHTML }}</span>{{ else }}{{ warnf "Icon %q fehlt (erwartet: assets/%s)" $ $n }}{{ end -}}

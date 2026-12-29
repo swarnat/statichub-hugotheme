@@ -1,0 +1,7 @@
+{{- /* Linkattribute samt aktivem Zustand. Anker und Dateien gelten nie als "aktuelle Seite".
+       Muss per return geliefert werden: Als gerenderter Text würde Hugo die Anführungszeichen maskieren. */ -}}
+{{- $e := .entry -}}{{- $a := printf "href=%q" $e.URL -}}
+{{- if .page.IsMenuCurrent $e.Menu $e }}{{ $a = print $a ` aria-current="page"` }}
+{{- else if .page.HasMenuCurrent $e.Menu $e }}{{ $a = print $a ` data-ancestor="true"` }}{{ end -}}
+{{- if hasPrefix $e.URL "http" }}{{ $a = print $a ` target="_blank" rel="noopener"` }}{{ end -}}
+{{- return (safeHTMLAttr $a) -}}

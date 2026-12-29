@@ -1,0 +1,2 @@
+{{- with site.Params.floatingButton }}{{ if and .url (ne $.RelPermalink (partial "url.html" .url)) }}<a class="floating" href="{{ partial "url.html" .url }}">{{ with .icon }}{{ partial "icon.html" . }}{{ end }}<span>{{ .text }}</span></a>{{ end }}{{ end }}
+{{ if site.Params.backToTop }}<a class="to-top" href="#" aria-label="{{ T "toTop" }}">{{ partial "icon.html" "arrow-up" }}</a>{{ end }}

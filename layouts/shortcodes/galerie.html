@@ -1,0 +1,25 @@
+{{- /* @editor
+label: Galerie
+icon: 🏞
+description: Alle passenden Bilder dieser Seite als Galerie mit Großansicht.
+group: Bilder
+paired: false
+summary: "{bilder}"
+params:
+  bilder: { type: string, label: Bilder, required: true, help: "Muster für Dateinamen, z. B. galerie-*", default: "galerie-*" }
+  stil: { type: select, label: Anordnung, options: ["", reihen, raster] }
+  hoehe: { type: number, label: Zeilenhöhe (px), default: "230" }
+*/ -}}
+{{- $p := .Page -}}{{- $h := int (.Get "hoehe" | default 230) -}}{{- $grid := eq (.Get "stil") "raster" -}}
+{{- $group := printf "g%d" .Ordinal -}}
+{{- $res := .Page.Resources.Match (.Get "bilder") -}}
+{{- if not $res }}{{ warnf "Galerie: keine Bilder für %q (%s)" (.Get "bilder") .Position }}{{ end -}}
+<div class="gallery gallery--{{ cond $grid "grid" "rows" }}" style="--h:{{ $h }}px">
+{{- range $res -}}
+{{- $r := partialCached "find-image.html" (dict "page" $p "src" .Name) $p.Path .Name -}}
+{{- $ratio := div (float $r.Width) $r.Height -}}
+{{- $cap := .Params.caption | default (cond (ne .Title .Name) .Title "") -}}
+{{- $img := partial "img.html" (dict "page" $p "src" .Name "alt" $cap "ratio" (cond $grid 1 nil) "widths" (slice 400 800) "sizes" "(max-width: 700px) 50vw, 400px") -}}
+{{- partial "lightbox-link.html" (dict "page" $p "src" .Name "caption" $cap "group" $group "inner" $img "style" (printf "--r:%.4f" $ratio | safeCSS)) -}}
+{{- end -}}
+</div>

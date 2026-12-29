@@ -1,0 +1,4 @@
+{{- /* Interne Links "/pfad" auch dann richtig, wenn die Site in einem Unterverzeichnis liegt */ -}}
+{{- $u := . -}}
+{{- if and (hasPrefix . "/") (not (hasPrefix . "//")) }}{{ $u = strings.TrimPrefix "/" . | relURL }}{{ end -}}
+{{- return $u -}}

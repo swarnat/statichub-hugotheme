@@ -1,0 +1,9 @@
+{{- /* sucht erst im Page Bundle, dann in assets/ */ -}}
+{{- $r := .page.Resources.Get .src -}}
+{{- if not $r }}{{ $r = resources.Get .src }}{{ end -}}
+{{- if not $r }}{{ errorf "Bild %q nicht gefunden (Seite %s)" .src .page.Path }}{{ end -}}
+{{- if $r }}{{ if eq $r.MediaType.SubType "jpeg" -}}
+  {{- /* Handyfotos liegen oft gedreht vor */ -}}
+  {{- with $r.Exif }}{{ with .Tags.Orientation }}{{ if gt (int .) 1 }}{{ $r = $r.Filter images.AutoOrient }}{{ end }}{{ end }}{{ end -}}
+{{- end }}{{ end -}}
+{{- return $r -}}

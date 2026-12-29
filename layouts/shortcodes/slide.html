@@ -1,0 +1,33 @@
+{{- /* @editor
+label: Slide
+icon: 🖼
+description: "Ein Bild im Slider. Entweder Titel und Text ausfüllen oder Ebenen frei platzieren."
+group: Slider
+parents: [slider]
+palette: false
+imageDrop: bild
+children: [ebene, text, button]
+summary: "{titel|bild}"
+params:
+  bild: { type: image, label: Bild, required: true }
+  alt: { type: string, label: Alternativtext }
+  titel: { type: string, label: Titel, help: "Senkrechter Strich | beginnt eine neue Zeile." }
+  text: { type: text, label: Text unter dem Titel }
+  stil: { type: select, label: Anordnung, options: ["", mitte, links] }
+  zoom: { type: boolean, label: Langsam hineinzoomen }
+*/ -}}
+{{- $first := eq .Ordinal 0 -}}
+<div class="slide slide--{{ .Get "stil" | default "mitte" }}{{ if $first }} is-active{{ end }}{{ if eq (printf "%v" (.Get "zoom")) "true" }} slide--zoom{{ end }}" role="group" aria-roledescription="slide">
+{{ partial "img.html" (dict "page" .Page "src" (.Get "bild") "alt" (.Get "alt") "class" "slide__img" "eager" (and $first (eq .Parent.Ordinal 0)) "sizes" "100vw") }}
+{{- /* Ebenen kommen auf eine Bühne mit festem Seitenverhältnis, alles andere in den einfachen Textblock */ -}}
+{{- $in := trim .Inner "\n " -}}
+{{- if findRE `<div class="layer ` $in 1 }}
+<div class="stage">{{ $in | safeHTML }}</div>
+{{- else }}
+<div class="slide__text container">
+{{ with .Get "titel" }}<p class="slide__title" data-anim="sanft" style="--delay:.2s">{{ range split . "|" }}<span>{{ trim . " " }}</span> {{ end }}</p>{{ end }}
+{{ with .Get "text" }}<p class="slide__sub" data-anim="sanft" style="--delay:.45s">{{ . }}</p>{{ end }}
+{{ with $in }}<div class="slide__actions" data-anim="sanft" style="--delay:.7s">{{ . | $.Page.RenderString (dict "display" "block") }}</div>{{ end }}
+</div>
+{{- end }}
+</div>

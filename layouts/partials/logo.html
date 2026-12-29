@@ -1,0 +1,2 @@
+{{- /* Logo in Originalgröße; Parameter: src, alt */ -}}
+{{- with resources.Get .src }}<img src="{{ .RelPermalink }}" alt="{{ $.alt }}"{{ if ne .MediaType.SubType "svg" }} width="{{ .Width }}" height="{{ .Height }}"{{ end }}>{{ else }}{{ errorf "Logo %q nicht in assets/ gefunden" .src }}{{ end -}}

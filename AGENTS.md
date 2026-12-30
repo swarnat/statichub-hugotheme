@@ -83,5 +83,6 @@ Ein erfolgreicher Build sagt nichts über das Aussehen. Sichtbare Änderungen im
 
 - `main` ist der Stand, den Kundenseiten übernehmen. Dort muss alles bauen.
 - Änderungen an `pages/` auf `main` veröffentlichen die Doku auf GitHub Pages.
+- Änderungen am Theme oder an `exampleSite` auf `main` veröffentlichen die Demo auf https://hugo-demo.stefanwarnat.de (`demo.yml`).
 - Commit-Texte auf Deutsch, eine Änderung pro Commit. Nur committen und pushen, wenn es beauftragt ist.
 - Nicht einchecken: `exampleSite/public/`, `resources/`, `node_modules/`, `jsconfig.json`.

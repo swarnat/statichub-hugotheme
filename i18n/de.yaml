@@ -13,6 +13,22 @@ gallery: Bildergalerie
 showImage: "Bild {{ . }} anzeigen"
 ofTotal: "{current} von {total}"
 lightbox: Bildansicht
+reviews: Rezensionen
+reviewCount: { one: "{{ .Count }} Rezension", other: "{{ .Count }} Rezensionen" }
+reviewsAll: "Alle auf {{ .source }} lesen"
+reviewsAllPlain: Alle Rezensionen lesen
+reviewOn: "Rezension von {{ .name }} auf {{ .source }} ansehen"
+stars: "{{ .n }} von 5 Sternen"
+numberFormat: "- , ."
+verified: Verifiziert
+readMore: Weiterlesen
+readLess: Weniger anzeigen
+offers: Angebote
+moreInfo: Mehr Infos
+search: Suchen
+overlay: Buchung
+openInTab: In neuem Tab öffnen
+loading: Wird geladen …
 breadcrumbs: Pfad
 home: Start
 toTop: Nach oben

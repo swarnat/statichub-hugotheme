@@ -79,3 +79,39 @@ Text in columns is regular **Markdown**, including [links](/contact/) and lists:
 {{< /tab >}}
 {{< tab title="Directions" >}}Take the second exit and follow the signs.{{< /tab >}}
 {{< /tabs >}}
+
+{{< heading text="Reviews" id="reviews" >}}
+
+{{< reviews >}}
+
+{{< reviews layout="grid" columns="3" limit="3" lines="0" summary="false" >}}
+
+{{< reviews columns="5"  lines="0" full="true" summary="false" >}}
+
+{{< heading text="Teasers" id="teasers" >}}
+
+{{< teasers >}}
+{{< teaser image="images/lake.jpg" subtitle="Need to cool down?" title="A swim before breakfast, right outside the door" link="/services/" >}}
+{{< teaser image="images/city.jpg" subtitle="Discover the area" title="City lights" link="/services/advice/" >}}
+{{< teaser image="images/balloons.jpg" subtitle="Up early" title="Balloons take off behind the house at sunrise" link="/services/delivery/" >}}
+{{< /teasers >}}
+
+{{< heading text="Offers" id="offers" >}}
+
+{{< offers full="true" >}}
+{{< offer image="images/lake.jpg" title="Week at the lake" link="/contact/" images="images/coast.jpg, images/forest.jpg, images/balloons.jpg" >}}
+{{< offer image="images/forest.jpg" title="Forest retreat" text="Three nights with breakfast" badge="from 189 €" link="/contact/" images="images/*.jpg" >}}
+{{< offer image="images/coast.jpg" title="Coast tour" link="/contact/" button="Book now" images="images/sunset.jpg, images/lake.jpg" >}}
+{{< offer image="images/balloons.jpg" title="Balloon ride" link="/services/" >}}
+{{< /offers >}}
+
+{{< heading text="Hero" id="hero" >}}
+
+{{< hero image="images/forest.jpg" title="Days in the forest" text="Fresh air, long walks and a warm stove in the evening" overlay="50" ornament="sun" ornamentColor="#c4523c" >}}
+{{< button text="See our offers" link="/contact/" style="large" >}}
+{{< searchbar action="/contact/" color="#4a7d1f" >}}
+{{< searchfield name="arrival" label="Check-in" type="date" value="today" >}}
+{{< searchfield name="nights" label="Nights" type="select" options="1=1 night|2=2 nights|3=3 nights|7=1 week" >}}
+{{< searchfield name="guests" label="Guests" type="select" options="1-1=1 room / 1 adult|1-2=1 room / 2 adults|2-4=2 rooms / 4 adults" value="1-2" >}}
+{{< /searchbar >}}
+{{< /hero >}}

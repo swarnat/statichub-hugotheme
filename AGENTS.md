@@ -15,10 +15,10 @@ Demo-Bilder sind generiert.
 | `hugo.yaml` | Alle Standardwerte. Eine Site überschreibt nur, was abweicht. |
 | `layouts/shortcodes/` | Bausteine für Redakteure, jeweils mit `@editor`-Beschreibung |
 | `layouts/partials/` | Header, Menü, Footer, Bilder, Galerie (`gallery.html` und `gallery/`) |
-| `assets/css/` | `base`, `header`, `components`, `gallery`, `forms`; wird in `head.html` zu einer Datei verbunden |
+| `assets/css/` | `base`, `header`, `components`, `gallery`, `forms`, `reviews`, `teasers`, `hero`; wird in `head.html` zu einer Datei verbunden |
 | `assets/js/` | `main.js` startet die Module, gebündelt mit `js.Build` |
-| `assets/edges/`, `assets/icons/` | SVG-Formen und Icons |
-| `data/` (in der Site) | Angaben, die Laien pflegen, als JSON: `opening-hours.json`. Nicht in `hugo.yaml`, jede falsche Angabe mit Datei und Stelle melden. |
+| `assets/edges/`, `assets/ornaments/`, `assets/icons/` | SVG-Kanten, Schmuckformen und Icons |
+| `data/` (in der Site) | Angaben, die Laien pflegen, als JSON: `opening-hours.json`, `reviews.json`. Nicht in `hugo.yaml`, jede falsche Angabe mit Datei und Stelle melden. |
 | `exampleSite/` | Demo und Quelle aller Screenshots |
 | `pages/` | Dokumentation (VitePress, Englisch) |
 | `scripts/migrate-shortcodes.py` | Stellt alte Inhalte auf die englischen Namen um |

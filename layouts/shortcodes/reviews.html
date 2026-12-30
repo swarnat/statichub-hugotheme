@@ -1,0 +1,19 @@
+{{- /* @editor
+label: Rezensionen
+icon: ⭐
+description: Bewertungen von Gästen oder Kunden. Die Texte stehen in data/reviews.json.
+group: Text & Kästen
+paired: false
+summary: "{file}"
+badge: layout
+params:
+  layout: { type: select, label: Anordnung, options: ["", carousel, grid], help: "carousel zum Blättern, grid zeigt alle untereinander" }
+  columns: { type: number, label: Karten nebeneinander, help: "1 bis 5 auf großen Bildschirmen, sonst weniger" }
+  limit: { type: number, label: Höchstens anzeigen, help: Leer zeigt alle }
+  lines: { type: number, label: Zeilen bis „Weiterlesen“, help: "0 zeigt immer den ganzen Text" }
+  summary: { type: select, label: Gesamtnote zeigen, options: ["", "true", "false"] }
+  full: { type: boolean, label: Volle Fensterbreite, help: "Nur direkt auf der Seite, nicht in Spalten oder Reitern" }
+  file: { type: string, label: Datei, help: "Name in data/ ohne .json, Standard reviews" }
+*/ -}}
+{{- if and .Parent (eq (printf "%v" (.Get "full")) "true") }}{{ errorf "reviews: full geht nur direkt auf der Seite, nicht in %s (%s)" .Parent.Name .Position }}{{ end -}}
+{{- partial "reviews.html" (dict "page" .Page "options" .Params "position" (string .Position)) -}}

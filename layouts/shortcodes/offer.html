@@ -1,0 +1,41 @@
+{{- /* @editor
+label: Angebot
+icon: 🔖
+group: Aufbau
+parents: [offers]
+palette: false
+imageDrop: image
+summary: "{title} → {link}"
+params:
+  image: { type: image, label: Großes Bild, required: true }
+  title: { type: string, label: Titel, required: true }
+  link: { type: url, label: Ziel }
+  button: { type: string, label: Text auf dem Knopf, help: "Standard: Mehr Infos" }
+  text: { type: string, label: Kurzer Text }
+  badge: { type: string, label: Schild oben rechts, help: "z. B. ab 89 €" }
+  images: { type: string, label: Kleine runde Bilder, help: "Dateinamen oder Muster mit Komma, die ersten drei sind zu sehen, alle öffnen sich groß" }
+  alt: { type: string, label: Bildbeschreibung }
+*/ -}}
+{{- $in := false }}{{ with .Parent }}{{ $in = eq .Name "offers" }}{{ end -}}
+{{- if not $in }}{{ errorf "offer gehört in offers (%s)" .Position }}{{ end -}}
+{{- range slice "image" "title" }}{{ if not ($.Get .) }}{{ errorf "offer: %s fehlt (%s)" . $.Position }}{{ end }}{{ end -}}
+{{- $id := partial "form/id.html" . | replaceRE "^f" "o" -}}
+{{- if $in }}{{ .Parent.Store.Add "offers" (slice (dict "id" $id "title" (.Get "title"))) }}{{ end -}}
+{{- $l := .Get "link" -}}
+{{- $thumbs := slice -}}
+{{- with .Get "images" }}{{ range split . "," }}{{ $p := trim . " " }}{{ with $p -}}
+  {{- $found := $.Page.Resources.Match . }}{{ if not $found }}{{ $found = resources.Match . }}{{ end -}}
+  {{- if not $found }}{{ warnf "offer: keine Bilder für %q (%s)" $p $.Position }}{{ end -}}
+  {{- range $found }}{{ if and (eq .ResourceType "image") (not (in $thumbs .Name)) }}{{ $thumbs = $thumbs | append .Name }}{{ end }}{{ end -}}
+{{- end }}{{ end }}{{ end -}}
+<li class="offer" id="{{ $id }}">
+{{- with .Get "image" }}{{ partial "img.html" (dict "page" $.Page "src" . "alt" ($.Get "alt") "class" "offer__image" "widths" (slice 480 800 1200 1600) "sizes" "(max-width: 800px) 88vw, 710px") }}{{ end -}}
+{{- with .Get "badge" }}<span class="offer__badge">{{ . }}</span>{{ end -}}
+<div class="offer__body"><h3>{{ if $l }}<a href="{{ partial "url.html" $l }}"{{ if hasPrefix $l "http" }} target="_blank" rel="noopener"{{ end }}>{{ .Get "title" }}</a>{{ else }}{{ .Get "title" }}{{ end }}</h3>
+{{- with .Get "text" }}<p>{{ . }}</p>{{ end -}}
+{{- if $l }}<span class="btn" aria-hidden="true">{{ .Get "button" | default (T "moreInfo") }}</span>{{ end -}}
+{{- if $thumbs }}<div class="offer__thumbs">{{ range $i, $src := $thumbs -}}
+{{ if eq $i 3 }}<span hidden>{{ end -}}
+{{ partial "lightbox-link.html" (dict "page" $.Page "src" $src "group" $id "label" (printf "%s: %s" ($.Get "title") (T "showImage" (add $i 1))) "inner" (partial "img.html" (dict "page" $.Page "src" $src "alt" "" "ratio" 1 "widths" (slice 70 140 210) "sizes" "70px"))) -}}
+{{ end }}{{ if gt (len $thumbs) 3 }}</span><span class="offer__count" aria-hidden="true">+{{ sub (len $thumbs) 3 }}</span>{{ end }}</div>{{ end -}}
+</div></li>

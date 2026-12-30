@@ -1,0 +1,21 @@
+{{- /* @editor
+label: Angebote
+icon: 🏷
+description: Große Bilder zum Blättern, mit kleinen runden Bildern, Titel und Knopf.
+group: Aufbau
+children: [offer]
+template: '{{< offer image="" title="Überschrift" link="/" >}}'
+params:
+  height: { type: number, label: Höhe (px), help: "200 bis 900, Standard 500, auf dem Handy niedriger" }
+  full: { type: boolean, label: Volle Fensterbreite, help: "Nur direkt auf der Seite, nicht in Spalten oder Reitern" }
+*/ -}}
+{{- $full := eq (printf "%v" (.Get "full")) "true" -}}
+{{- if and .Parent $full }}{{ errorf "offers: full geht nur direkt auf der Seite, nicht in %s (%s)" .Parent.Name .Position }}{{ end -}}
+{{- $h := string (.Get "height" | default 500) -}}
+{{- if not (findRE `^([2-8][0-9]{2}|900)$` $h) }}{{ errorf "offers: height=%q, erwartet wird eine Zahl von 200 bis 900 (%s)" $h .Position }}{{ $h = "500" }}{{ end -}}
+{{- $items := .Inner -}}{{- /* erst die Einträge ausführen, sie melden sich in .Store an */ -}}
+<div class="offers{{ if $full }} full{{ end }}" style="--h:{{ int $h }}px"><div class="strip" data-strip>
+<div class="strip__view" tabindex="0" role="region" aria-label="{{ T "offers" }}"><ul class="offers__items" role="list">{{ $items }}</ul></div>
+<div class="strip__nav" hidden><button type="button" data-prev aria-label="{{ T "prev" }}">{{ partial "icon.html" "chevron-left" }}</button><button type="button" data-next aria-label="{{ T "next" }}">{{ partial "icon.html" "chevron-right" }}</button></div>
+<ul class="strip__dots" role="list">{{ range .Store.Get "offers" }}<li><a href="#{{ .id }}" aria-label="{{ .title }}"></a></li>{{ end }}</ul>
+</div></div>

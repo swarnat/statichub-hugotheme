@@ -13,6 +13,22 @@ gallery: Image gallery
 showImage: "Show image {{ . }}"
 ofTotal: "{current} of {total}"
 lightbox: Image viewer
+reviews: Reviews
+reviewCount: { one: "{{ .Count }} review", other: "{{ .Count }} reviews" }
+reviewsAll: "Read all on {{ .source }}"
+reviewsAllPlain: Read all reviews
+reviewOn: "View the review by {{ .name }} on {{ .source }}"
+stars: "{{ .n }} out of 5 stars"
+numberFormat: "- . ,"
+verified: Verified
+readMore: Read more
+readLess: Show less
+offers: Offers
+moreInfo: More info
+search: Search
+overlay: Booking
+openInTab: Open in a new tab
+loading: Loading …
 breadcrumbs: Breadcrumbs
 home: Home
 toTop: Back to top

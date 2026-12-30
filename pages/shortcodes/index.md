@@ -18,6 +18,8 @@ Some blocks contain others and need a closing tag:
 | Shortcode | Purpose |
 | --- | --- |
 | [`slider`](/shortcodes/slider), `slide`, `layer` | Large picture slider with animated text |
+| [`hero`](/shortcodes/hero) | One large picture with darkening, ornament, title and buttons |
+| [`searchbar`](/shortcodes/hero#searchbar), `searchfield` | Narrow bar with fields, for example for a booking system |
 | [`edge`](/shortcodes/edge) | Wave, slant or other shape at the end of a section |
 | [`columns`](/shortcodes/structure#columns), `column` | Content side by side |
 | [`cards`](/shortcodes/structure#cards), `card` | Row of linked cards |
@@ -26,6 +28,9 @@ Some blocks contain others and need a closing tag:
 | [`button`](/shortcodes/content#button) | Link that stands out |
 | [`image`](/shortcodes/content#image) | Single picture with a large view |
 | [`tiles`](/shortcodes/content#tiles), `tile` | Square tiles with pictures and text |
+| [`teasers`](/shortcodes/teasers), `teaser` | Picture, small line, heading and link side by side |
+| [`offers`](/shortcodes/teasers#offers), `offer` | Carousel with large pictures, for offers and packages |
+| [`reviews`](/shortcodes/reviews) | Reviews from a JSON file, as a carousel or grid |
 | [`form`](/shortcodes/forms), `step`, `field` | Forms with steps, columns and conditions |
 | [`gallery`](/galleries/) | Pictures in twelve layouts |
 

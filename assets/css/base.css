@@ -22,7 +22,7 @@ main:focus{outline:none}
 .content>*{width:min(100% - 40px,var(--container));margin-inline:auto}
 .content>.full{width:100%}
 .content>.full+*{margin-top:56px}
-.content>:is(.cols,.gallery,.tiles,.linkcards,.tabs,.ruled,.cards){margin-block:36px}
+.content>:is(.cols,.gallery,.tiles,.linkcards,.tabs,.ruled,.cards,.reviews,.teasers,.offers){margin-block:36px}
 .page-title{padding-top:56px;margin-bottom:-40px}
 
 table{border-collapse:collapse;margin-bottom:1em}

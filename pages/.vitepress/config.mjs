@@ -33,9 +33,12 @@ export default defineConfig({
         items: [
           { text: 'Overview', link: '/shortcodes/' },
           { text: 'Slider and layers', link: '/shortcodes/slider' },
+          { text: 'Hero and search bar', link: '/shortcodes/hero' },
           { text: 'Edge', link: '/shortcodes/edge' },
           { text: 'Structure', link: '/shortcodes/structure' },
           { text: 'Text and images', link: '/shortcodes/content' },
+          { text: 'Teasers and offers', link: '/shortcodes/teasers' },
+          { text: 'Reviews', link: '/shortcodes/reviews' },
           { text: 'Forms', link: '/shortcodes/forms' },
         ],
       },

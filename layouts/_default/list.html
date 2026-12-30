@@ -1,6 +1,6 @@
 {{ define "main" }}
 {{ partial "banner.html" . }}
-<div class="content">
+<div class="content{{ if eq .Params.banner "none" }} content--home{{ end }}">
   {{ .Content }}
   {{ with .Pages }}<div class="cards">{{ range . }}{{ partial "card.html" . }}{{ end }}</div>{{ end }}
 </div>

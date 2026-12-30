@@ -12,6 +12,10 @@ Hugo looks for a file in your site first and in the theme second. To replace som
 
 `--primary`, `--on-primary`, `--text`, `--heading`, `--bg`, `--surface`, `--font-body`, `--font-heading`, `--font-script`, `--container` and `--radius` are the most useful ones.
 
+## JavaScript
+
+`assets/js/custom.js` in your site is added to every page automatically. It is a module: to make a function available for [`call`](/shortcodes/hero#with-your-own-javascript), attach it to `window`.
+
 ## Icons
 
 The theme ships a small selection of [Lucide](https://lucide.dev) icons:

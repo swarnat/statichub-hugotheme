@@ -1,0 +1,23 @@
+{{- /* @editor
+label: Suchleiste
+icon: 🔎
+description: Schmale Leiste mit Feldern, z. B. für die Zimmersuche. Schickt die Angaben an die Adresse eines Buchungssystems.
+group: Formular
+children: [searchfield]
+template: '{{< searchfield name="arrival" label="Anreise" type="date" value="today" >}}'
+params:
+  action: { type: url, label: Adresse der Buchungsseite, required: true }
+  button: { type: string, label: Text auf dem Knopf, help: Leer zeigt nur eine Lupe }
+  color: { type: color, label: Farbe des Knopfs }
+  open: { type: select, label: Öffnen, options: ["", tab, overlay], help: "tab öffnet einen neuen Tab, overlay ein Fenster über der Seite" }
+  call: { type: string, label: JavaScript-Funktion, help: "Name einer eigenen Funktion, z. B. openBooking. Die Adresse gilt, falls sie fehlt." }
+*/ -}}
+{{- $a := .Get "action" | default "" -}}
+{{- if not (findRE `^(https?://|/)` $a) }}{{ errorf "searchbar: action muss mit https:// oder / beginnen, nicht %q (%s)" $a .Position }}{{ end -}}
+{{- $color := "" }}{{ with .Get "color" }}{{ if findRE `^#[0-9a-fA-F]{3,8}$` . }}{{ $color = . }}{{ else }}{{ errorf "searchbar: color=%q ist keine Farbe wie #6fae2e (%s)" . $.Position }}{{ end }}{{ end -}}
+{{- /* Der Browser wirft bei GET alles hinter dem ? weg, deshalb wandern diese Angaben in verborgene Felder */ -}}
+{{- $u := urls.Parse $a -}}
+<form class="searchbar" method="get" action="{{ partial "url.html" (replaceRE `\?[^#]*` "" $a) }}" role="search" {{ partial "open.html" (dict "page" .Page "open" (.Get "open") "call" (.Get "call") "who" "searchbar" "position" (string .Position)) }}{{ with $color }} style="--btn:{{ . | safeCSS }}"{{ end }}>
+{{- range $k, $v := $u.Query }}{{ range $v }}<input type="hidden" name="{{ $k }}" value="{{ . }}">{{ end }}{{ end -}}
+{{ trim .Inner "\n " | safeHTML -}}
+<button type="submit"{{ if not (.Get "button") }} aria-label="{{ T "search" }}"{{ end }}>{{ partial "icon.html" "search" }}{{ with .Get "button" }}<span>{{ . }}</span>{{ end }}</button></form>

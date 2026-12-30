@@ -1,0 +1,17 @@
+{{- /* @editor
+label: Teaser
+icon: 🖼
+description: Bild, kleine Zeile, Überschrift und Link nebeneinander. Überschriften und Links stehen auf gleicher Höhe.
+group: Aufbau
+children: [teaser]
+layout: row
+template: '{{< teaser image="" title="Überschrift" link="/" >}}'
+params:
+  columns: { type: select, label: Nebeneinander, options: ["", "2", "3", "4"] }
+  ratio: { type: select, label: Bildformat, options: ["", "3:2", "4:3", "16:9", "1:1"] }
+  center: { type: boolean, label: Text zentrieren }
+*/ -}}
+{{- $cols := string (.Get "columns" | default 3) -}}
+{{- if not (in (slice "2" "3" "4") $cols) }}{{ errorf "teasers: columns=%q gibt es nicht, nur 2, 3 und 4 (%s)" $cols .Position }}{{ end -}}
+{{- if not (in (slice "" "3:2" "4:3" "16:9" "1:1") (.Get "ratio" | default "")) }}{{ errorf "teasers: ratio=%q gibt es nicht, nur 3:2, 4:3, 16:9 und 1:1 (%s)" (.Get "ratio") .Position }}{{ end -}}
+<ul class="teasers teasers--{{ $cols }}{{ if eq (printf "%v" (.Get "center")) "true" }} teasers--center{{ end }}" role="list">{{ .Inner }}</ul>

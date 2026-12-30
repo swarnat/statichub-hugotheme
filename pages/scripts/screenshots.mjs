@@ -39,6 +39,11 @@ const shots = [
   ['images', '/elements/', section('images')],
   ['tiles', '/elements/', section('tiles')],
   ['tabs', '/elements/', section('tabs')],
+  ['hero', '/headers/hero/'],
+  ['overlay', '/headers/hero/', (page) => page.locator('.searchbar button').click()],
+  ['teasers', '/elements/', section('teasers')],
+  ['offers', '/elements/', section('offers')],
+  ['reviews', '/elements/', section('reviews')],
   ['form', '/contact/'],
   ['form-steps', '/forms/', async (page) => {
     const form = page.locator('#steps + form');

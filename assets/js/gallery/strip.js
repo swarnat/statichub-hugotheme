@@ -1,10 +1,11 @@
-// Karussell und Fokus-Galerie: Der Browser scrollt und rastet selbst, hier kommen nur Knöpfe, Zähler und Vorschaubilder dazu.
+// Karussell, Fokus-Galerie, Rezensionen und Angebote: Der Browser scrollt und rastet selbst, hier kommen nur Knöpfe, Zähler und Vorschaubilder dazu.
 export default function strip(root) {
   const view = root.querySelector('.strip__view');
-  const items = [...view.querySelectorAll('.gallery__item')];
+  const items = [...view.querySelector('ul').children];
   const nav = root.querySelector('.strip__nav');
   const status = root.querySelector('.strip__status');
-  const thumbs = [...root.querySelectorAll('.strip__thumbs a')];
+  const thumbs = [...root.querySelectorAll('.strip__thumbs a, .strip__dots a')];
+  const dots = root.querySelector('.strip__dots');
   const centered = getComputedStyle(items[0]).scrollSnapAlign.includes('center');
   let index = -1;
 
@@ -29,7 +30,13 @@ export default function strip(root) {
       nav.hidden = max() < 3;
       nav.querySelector('[data-prev]').setAttribute('aria-disabled', x < 3);
       nav.querySelector('[data-next]').setAttribute('aria-disabled', end);
-      nav.style.setProperty('--mid', `${items[next].querySelector('.lb').offsetHeight / 2}px`);
+      nav.style.setProperty('--mid', `${(items[next].querySelector(':scope > .lb') ?? view).offsetHeight / 2}px`);
+    }
+    if (dots) {
+      // Mehrere Karten sind zugleich zu sehen: nur so viele Punkte, wie es Haltestellen gibt
+      const stops = Math.min(items.length, items.filter((el) => offset(el) < max() - 2).length + 1);
+      thumbs.forEach((t, i) => { t.parentElement.hidden = i >= stops || stops < 2; });
+      next = Math.min(next, stops - 1);
     }
     if (next === index) return;
     index = next;
@@ -38,7 +45,7 @@ export default function strip(root) {
     const box = root.querySelector('.strip__thumbs');
     const thumb = thumbs[index]?.parentElement;
     // Nur die Leiste scrollen, nicht die Seite
-    if (thumb) {
+    if (box && thumb) {
       box.scrollTo({
         left: thumb.offsetLeft - box.offsetLeft - (box.clientWidth - thumb.offsetWidth) / 2,
         top: thumb.offsetTop - box.offsetTop - (box.clientHeight - thumb.offsetHeight) / 2,

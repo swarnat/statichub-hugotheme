@@ -1,0 +1,22 @@
+{
+  "source": "Google",
+  "link": "https://example.org/",
+  "rating": 4.7,
+  "count": 128,
+  "note": {
+    "en": "These are invented examples. This is the place to say whether and how you check reviews.",
+    "de": "Dies sind erfundene Beispiele. Hier steht, ob und wie Rezensionen geprüft werden."
+  },
+  "reviews": [
+    { "name": "Alex S.", "stars": 5, "date": "2026-10-12", "photo": "images/sunset.jpg", "text": { "en": "Friendly from the first call to the last day. Everything was explained in plain words, and the price was exactly the one we had agreed on. We would book again at any time.", "de": "Freundlich vom ersten Anruf bis zum letzten Tag. Alles wurde verständlich erklärt, und der Preis war genau der vereinbarte. Wir würden jederzeit wieder buchen." } },
+    { "name": "Kim Sample", "stars": 5, "date": "2026-09", "text": { "en": "Quick, tidy, reliable.", "de": "Schnell, sauber, zuverlässig." } },
+    { "name": "Robin T.", "stars": 4, "date": "2026-08-03", "text": { "en": "Very good advice. We had to wait a week longer than planned, but were told so early on. The result makes up for it, and the workshop was left spotless.", "de": "Sehr gute Beratung. Es dauerte eine Woche länger als geplant, das wurde uns aber früh gesagt. Das Ergebnis entschädigt dafür, und alles wurde sauber hinterlassen." } },
+    { "name": "Jo Example", "stars": 4.5, "date": "2026-06-21", "source": "Newspaper", "text": { "en": "A visit is worth the trip.\nAsk for the garden!", "de": "Der Weg lohnt sich.\nUnbedingt nach dem Garten fragen!" } },
+    { "name": "Charlie M.", "stars": 5, "date": "2026-05-30", "link": "https://example.org/", "text": { "en": "We came with twelve people and a dog. Nobody blinked, everybody was looked after, and there was even a bowl of water waiting.", "de": "Wir kamen zu zwölft und mit Hund. Niemand hat mit der Wimper gezuckt, alle wurden umsorgt, und sogar ein Wassernapf stand bereit." } },
+    { "name": "Sam", "stars": 5 },
+    { "name": "Taylor B.", "stars": 5, "date": "2026-04-18", "text": "We asked for a small change on the very last day and expected a sigh. Instead it was done within the hour, with a smile and without an extra bill. That is how it should be." },
+    { "name": "Morgan Example", "stars": 4, "date": "2026-03-07", "text": "Lovely place and helpful people. Parking is a little tight, so come early." },
+    { "name": "Casey W.", "stars": 5, "date": "2026-02", "text": "Third time here, and still as good as the first." },
+    { "name": "Jamie Placeholder", "stars": 3.5, "date": "2026-01-15", "text": "Good work in the end, but it took two phone calls to get an appointment. Once things were moving, everything went smoothly and the team kept us informed at every step." }
+  ]
+}

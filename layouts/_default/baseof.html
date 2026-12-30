@@ -9,5 +9,7 @@
   {{ partial "footer.html" . }}
   {{ partial "floating.html" . }}
   {{ partial "lightbox.html" . }}
+  {{- /* nach dem Inhalt: Erst dann steht fest, ob ein Baustein das Fenster braucht */ -}}
+  {{ partial "overlay.html" . }}
 </body>
 </html>

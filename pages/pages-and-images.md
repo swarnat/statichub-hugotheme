@@ -8,7 +8,7 @@
 | `headline` | Different heading in the title area |
 | `subtitle` | Line below the heading |
 | `description` | For search engines and for the cards on overview pages |
-| `banner` | Picture behind the title. `false` shows a plain heading instead of the title area. |
+| `banner` | Picture behind the title. `false` shows a plain heading instead of the title area. `none` shows neither, for pages that begin with a [hero](/shortcodes/hero). |
 | `header` | Overrides the [header](/header-and-menu) on this page |
 | `noindex` | `true` keeps the page out of search engines |
 | `resources` | Titles and options of [pictures](#titles-and-options) |

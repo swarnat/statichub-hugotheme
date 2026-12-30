@@ -53,6 +53,7 @@ menus:
     - { identifier: variants, parent: headers, name: Variants, weight: 1 }
     - { parent: variants, name: Logo in the middle, pageRef: /headers/split, weight: 1 }
     - { parent: variants, name: Logo on top, pageRef: /headers/center, weight: 2 }
+    - { parent: variants, name: Hero with booking bar, pageRef: /headers/hero, weight: 3 }
     - { name: Contact, pageRef: /contact, weight: 50, params: { button: true } }
   footer:
     - { name: Galleries, pageRef: /galleries }

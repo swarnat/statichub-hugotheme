@@ -1,0 +1,36 @@
+{{- /* Eine Rezension. page, review, where (für Meldungen), source, lines */ -}}
+{{- $r := .review -}}{{- $where := .where -}}{{- $page := .page -}}
+{{- $name := string ($r.name | default "?") -}}
+{{- $stars := 0.0 -}}
+{{- if isset $r "stars" }}{{ $stars = partial "inline/review-stars" (dict "value" $r.stars "where" (printf "%s, stars" $where)) }}{{ else }}{{ errorf "%s: stars fehlt, zum Beispiel \"stars\": 5." $where }}{{ end -}}
+{{- $text := "" }}{{ with $r.text }}{{ $text = partial "inline/review-text" (dict "text" .) }}{{ end -}}
+
+{{- $date := "" -}}
+{{- with $r.date -}}
+  {{- $d := string . -}}
+  {{- with findRESubmatch `^(\d{1,2})\.(\d{1,2})\.(\d{4})$` $d }}{{ $m := index . 0 }}{{ $d = printf "%s-%02s-%02s" (index $m 3) (index $m 2) (index $m 1) }}{{ end -}}
+  {{- $month := findRE `^\d{4}-\d{2}$` $d -}}
+  {{- $t := try (time.AsTime (cond (gt (len $month) 0) (printf "%s-01" $d) $d)) -}}
+  {{- if or $t.Err (not (findRE `^\d{4}-\d{2}(-\d{2})?$` $d)) }}{{ errorf "%s: %q ist kein Datum. Richtig ist 14.03.2026, 2026-03-14 oder nur der Monat: 2026-03." $where (string .) -}}
+  {{- else }}{{ $date = dict "iso" $d "text" ($t.Value | time.Format (cond (gt (len $month) 0) "January 2006" ":date_long")) }}{{ end -}}
+{{- end -}}
+
+{{- /* Farbe hängt am Namen, damit sie bei jedem Build gleich bleibt; alle Farben tragen weiße Schrift */ -}}
+{{- $colors := slice "#5f3dc4" "#455a64" "#2e7d32" "#ad1457" "#1565c0" "#a8431a" "#00695c" -}}
+{{- $color := index $colors (mod (hash.FNV32a $name) (len $colors)) -}}
+<li class="review"><div class="review__head">
+{{- with $r.photo -}}
+  {{- if findRE `^(https?:)?//` . }}{{ errorf "%s: photo darf keine Adresse aus dem Internet sein, sonst erfährt der fremde Server von jedem Besuch. Bitte das Bild in assets/ ablegen und den Dateinamen angeben." $where -}}
+  {{- else }}<span class="review__avatar">{{ partial "img.html" (dict "page" $page "src" . "alt" "" "ratio" 1 "widths" (slice 44 88 132) "sizes" "44px") }}</span>{{ end -}}
+{{- else }}<span class="review__avatar" style="--c:{{ $color | safeCSS }}" aria-hidden="true">{{ upper (substr $name 0 1) }}</span>{{ end -}}
+<div class="review__who"><strong>{{ $name }}</strong>{{ with $date }}<time datetime="{{ .iso }}">{{ .text }}</time>{{ end }}</div>
+{{- with .source -}}
+  {{- $label := string . -}}{{- $icon := lower $label | anchorize -}}
+  {{- $mark := $label }}{{ if resources.Get (printf "icons/%s.svg" $icon) }}{{ $mark = partial "icon.html" $icon }}{{ end -}}
+  {{- if $r.link }}<a class="review__source" href="{{ $r.link }}" target="_blank" rel="noopener" aria-label="{{ T "reviewOn" (dict "source" $label "name" $name) }}">{{ $mark }}</a>
+  {{- else }}<span class="review__source"{{ if ne $mark $label }} role="img" aria-label="{{ $label }}" title="{{ $label }}"{{ end }}>{{ $mark }}</span>{{ end -}}
+{{- end -}}
+</div><p class="review__stars">{{ if $stars }}{{ partial "stars.html" $stars }}{{ end }}{{ if eq $r.verified true }}<span class="review__verified" role="img" aria-label="{{ T "verified" }}" title="{{ T "verified" }}">{{ partial "icon.html" "badge-check" }}</span>{{ end }}</p>
+{{- with $text }}<div class="review__text">{{ . }}</div>{{ if $.lines }}<button class="review__more" type="button" aria-expanded="false" data-less="{{ T "readLess" }}" data-name="{{ $name }}">{{ T "readMore" }}</button>{{ end }}{{ end -}}
+</li>
+{{- /**/ -}}

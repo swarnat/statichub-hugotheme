@@ -1,0 +1,51 @@
+{{- /* @editor
+label: Hero-Bild
+icon: 🌄
+description: Ein großes Bild in voller Breite mit Verdunkelung, Schmuckform, Titel, Knöpfen und Suchleiste.
+group: Slider
+children: [button, searchbar]
+imageDrop: image
+summary: "{title}"
+template: '{{< button text="Mehr erfahren" link="/" style="large" >}}'
+params:
+  image: { type: image, label: Bild, required: true }
+  alt: { type: string, label: Bildbeschreibung }
+  title: { type: string, label: Titel, help: "Senkrechter Strich | beginnt eine neue Zeile." }
+  text: { type: text, label: Text unter dem Titel }
+  height: { type: select, label: Höhe, options: ["", full, medium, small] }
+  overlay: { type: number, label: Verdunkelung (%), help: "0 bis 90, Standard 45" }
+  focus: { type: string, label: Bildausschnitt, help: "Welche Stelle sichtbar bleibt, z. B. 50% 20%" }
+  ornament: { type: string, label: Schmuckform, help: "sun oder eine eigene Datei: Name aus assets/ornaments oder Bild wie logo.png" }
+  ornamentColor: { type: color, label: Farbe der Schmuckform }
+  ornamentSize: { type: number, label: Größe der Schmuckform (%), help: "20 bis 150, bezogen auf die Höhe, Standard 100" }
+*/ -}}
+{{- $pos := .Position -}}
+{{- if .Parent }}{{ errorf "hero geht nur direkt auf der Seite, nicht in %s (%s)" .Parent.Name $pos }}{{ end -}}
+{{- if not (.Get "image") }}{{ errorf "hero: image fehlt (%s)" $pos }}{{ end -}}
+{{- $height := .Get "height" | default "medium" -}}
+{{- if not (in (slice "full" "medium" "small") $height) }}{{ errorf "hero: height=%q gibt es nicht, nur full, medium und small (%s)" $height $pos }}{{ end -}}
+{{- $n := dict -}}
+{{- $params := .Params -}}
+{{- range slice (slice "overlay" 45 0 90) (slice "ornamentSize" 100 20 150) -}}
+  {{- $k := index . 0 -}}{{- $v := string (index . 1) -}}
+  {{- if isset $params $k }}{{ with string (index $params $k) }}{{ $v = . }}{{ end }}{{ end -}}
+  {{- if not (findRE `^[0-9]{1,3}$` $v) }}{{ errorf "hero: %s=%q ist keine ganze Zahl (%s)" $k $v $pos }}{{ $v = "50" }}{{ end -}}
+  {{- $n = merge $n (dict $k (math.Max (index . 2) (math.Min (index . 3) (int (strings.TrimLeft "0" $v | default "0"))))) -}}
+{{- end -}}
+{{- $css := printf "--dark:%.2f;--orn:%.2f" (div $n.overlay 100.0) (div $n.ornamentSize 100.0) -}}
+{{- with .Get "ornamentColor" }}{{ if findRE `^#[0-9a-fA-F]{3,8}$` . }}{{ $css = printf "%s;--orn-color:%s" $css . }}{{ else }}{{ errorf "hero: ornamentColor=%q ist keine Farbe wie #c2571a (%s)" . $pos }}{{ end }}{{ end -}}
+{{- with .Get "focus" }}{{ if findRE `^[0-9.]+% [0-9.]+%$` . }}{{ $css = printf "%s;--focus:%s" $css . }}{{ else }}{{ errorf "hero: focus=%q, erwartet wird z. B. \"50%% 20%%\" (%s)" . $pos }}{{ end }}{{ end -}}
+{{- $first := eq .Ordinal 0 -}}
+{{- /* Startseite und Seiten mit banner: none haben keinen Seitenkopf, dort ist der Titel des ersten Bausteins die Hauptüberschrift */ -}}
+{{- $h := cond (and $first (or .Page.IsHome (eq .Page.Params.banner "none"))) "h1" "h2" -}}
+<section class="hero full hero--{{ $height }}" style="{{ $css | safeCSS }}">
+{{- with .Get "image" }}{{ partial "img.html" (dict "page" $.Page "src" . "alt" ($.Get "alt") "class" "hero__img" "eager" $first "sizes" "100vw") }}{{ end -}}
+{{- with .Get "ornament" -}}
+  {{- if in . "." }}<div class="hero__ornament">{{ partial "img.html" (dict "page" $.Page "src" . "alt" "" "widths" (slice 600 1200) "sizes" "(max-width: 700px) 100vw, 800px") }}</div>
+  {{- else }}{{ $f := printf "ornaments/%s.svg" . }}{{ with resources.Get $f }}<div class="hero__ornament">{{ .Content | replaceRE `(?s)^.*?<svg` `<svg aria-hidden="true" focusable="false"` | replaceRE `\s*\n\s*` " " | safeHTML }}</div>{{ else }}{{ errorf "hero: Schmuckform %q nicht gefunden (erwartet: assets/%s, %s)" . $f $pos }}{{ end }}{{ end -}}
+{{- end -}}
+<div class="hero__body container">
+{{- with .Get "title" }}{{ printf "<%s class=\"hero__title\">" $h | safeHTML }}{{ range $i, $l := split . "|" }}{{ if $i }}<br>{{ end }}{{ trim $l " " }}{{ end }}{{ printf "</%s>" $h | safeHTML }}{{ end -}}
+{{- with .Get "text" }}<p class="hero__text">{{ . }}</p>{{ end -}}
+{{- with trim .Inner "\n " }}<div class="hero__actions">{{ . | safeHTML }}</div>{{ end -}}
+</div></section>

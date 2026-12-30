@@ -1,0 +1,35 @@
+{{- /* @editor
+label: Suchfeld
+icon: ⌨
+group: Formular
+parents: [searchbar]
+palette: false
+summary: "{label}"
+params:
+  name: { type: string, label: Technischer Name, required: true, help: So wie ihn das Buchungssystem erwartet }
+  label: { type: string, label: Beschriftung }
+  type: { type: select, label: Art, options: ["", text, date, number, select, hidden] }
+  options: { type: string, label: Auswahl, help: "Für select: 1=1 Nacht|2=2 Nächte" }
+  value: { type: string, label: Vorbelegung, help: "Bei date auch today oder today+1" }
+  min: { type: number, label: Kleinster Wert, help: "Für number, Standard 1" }
+  max: { type: number, label: Größter Wert, help: "Für number" }
+*/ -}}
+{{- $n := .Get "name" -}}{{- $l := .Get "label" -}}{{- $t := .Get "type" | default "text" -}}{{- $v := string (.Get "value" | default "") -}}{{- $pos := .Position -}}
+{{- $in := false }}{{ with .Parent }}{{ $in = eq .Name "searchbar" }}{{ end -}}
+{{- if not $in }}{{ errorf "searchfield gehört in searchbar (%s)" $pos }}{{ end -}}
+{{- if not $n }}{{ errorf "searchfield: name fehlt (%s)" $pos }}{{ end -}}
+{{- if not (in (slice "text" "date" "number" "select" "hidden") $t) }}{{ errorf "searchfield %q: type %q gibt es nicht, nur text, date, number, select und hidden (%s)" $n $t $pos }}{{ end -}}
+{{- if and (not $l) (ne $t "hidden") }}{{ errorf "searchfield %q: label fehlt (%s)" $n $pos }}{{ end -}}
+{{- if eq $t "hidden" }}<input type="hidden" name="{{ $n }}" value="{{ $v }}">
+{{- else }}<label class="searchbar__field"><span>{{ $l }}</span>
+{{- if eq $t "select" -}}
+  {{- with .Get "options" }}<select name="{{ $n }}">{{ range split . "|" }}{{ $p := split . "=" }}{{ $key := trim (index $p 0) " " }}{{ $text := cond (gt (len $p) 1) (trim (delimit (after 1 $p) "=") " ") $key }}<option value="{{ $key }}"{{ if eq $key $v }} selected{{ end }}>{{ $text }}</option>{{ end }}</select>
+  {{- else }}{{ errorf "searchfield %q: select braucht options (%s)" $n $pos }}{{ end -}}
+{{- else if eq $t "date" -}}
+  {{- /* Das heutige Datum kennt erst der Browser: Beim Bauen eingesetzt, wäre es am nächsten Tag falsch */ -}}
+  {{- $today := findRESubmatch `^today(?:\+(\d{1,3}))?$` $v -}}
+  {{- if and $v (not $today) (not (findRE `^\d{4}-\d{2}-\d{2}$` $v)) }}{{ errorf "searchfield %q: value=%q, erwartet wird today, today+1 oder 2026-03-14 (%s)" $n $v $pos }}{{ end -}}
+  <input type="date" name="{{ $n }}" required{{ if $today }} data-today="{{ index $today 0 1 | default "0" }}"{{ else if $v }} value="{{ $v }}"{{ end }}>
+{{- else }}<input type="{{ $t }}" name="{{ $n }}"{{ with $v }} value="{{ . }}"{{ end }}{{ if eq $t "number" }} min="{{ .Get "min" | default 1 }}"{{ with .Get "max" }} max="{{ . }}"{{ end }} inputmode="numeric"{{ end }}>{{ end -}}
+</label>{{ end -}}
+{{- /**/ -}}

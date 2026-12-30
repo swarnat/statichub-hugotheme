@@ -8,8 +8,13 @@ params:
   text: { type: string, label: Beschriftung, required: true }
   link: { type: url, label: Ziel, required: true }
   style: { type: select, label: Aussehen, options: ["", outline, large] }
+  open: { type: select, label: Öffnen, options: ["", tab, overlay], help: "tab öffnet einen neuen Tab, overlay ein Fenster über der Seite" }
+  call: { type: string, label: JavaScript-Funktion, help: "Name einer eigenen Funktion, z. B. openBooking. Die Adresse gilt, falls sie fehlt." }
   icon: { type: string, label: Symbol, help: Name aus assets/icons }
 */ -}}
-{{- $l := .Get "link" -}}{{- $ext := hasPrefix $l "http" -}}
-<a class="btn{{ with .Get "style" }} btn--{{ . }}{{ end }}" href="{{ partial "url.html" $l }}"{{ if $ext }} target="_blank" rel="noopener"{{ end }}>{{ with .Get "icon" }}{{ partial "icon.html" . }}{{ end }}{{ .Get "text" }}</a>
+{{- $l := .Get "link" -}}
+{{- $open := .Get "open" -}}
+{{- /* Fremde Seiten öffnen von sich aus einen neuen Tab */ -}}
+{{- if and (not $open) (hasPrefix $l "http") }}{{ $open = "tab" }}{{ end -}}
+<a class="btn{{ with .Get "style" }} btn--{{ . }}{{ end }}" href="{{ partial "url.html" $l }}"{{ partial "open.html" (dict "page" .Page "open" $open "call" (.Get "call") "who" "button" "position" (string .Position)) }}>{{ with .Get "icon" }}{{ partial "icon.html" . }}{{ end }}{{ .Get "text" }}</a>
 {{- /**/ -}}

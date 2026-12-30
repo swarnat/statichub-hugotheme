@@ -25,6 +25,8 @@ A centred heading with a line on both sides. It is an anchor you can link to.
 | `text`, `link` | Required |
 | `style` | `outline` or `large` |
 | `icon` | Name of an [icon](/customizing#icons) |
+| `open` | `tab` for a new tab (default for other websites), `overlay` for a [window on top of the page](/shortcodes/hero#opening-a-booking-system-on-top-of-the-page) |
+| `call` | Name of [your own JavaScript function](/shortcodes/hero#with-your-own-javascript) |
 
 ## image
 

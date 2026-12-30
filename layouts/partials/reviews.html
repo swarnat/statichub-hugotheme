@@ -1,0 +1,74 @@
+{{- /* Rezensionen aus data/<file>.json der Site. Parameter: page, options (wie beim Shortcode reviews), position.
+       Die Datei pflegen auch Laien: Jede falsche Angabe bricht den Build mit einem Satz ab, der Datei und Rezension nennt. */ -}}
+{{- $page := .page -}}{{- $o := .options | default dict -}}{{- $pos := .position | default .page.Path -}}
+{{- range $k, $_ := $o }}{{ if not (in (slice "layout" "columns" "limit" "lines" "summary" "full" "file") $k) }}{{ errorf "reviews: den Parameter %q gibt es nicht (%s)" $k $pos }}{{ end }}{{ end -}}
+{{- $layout := $o.layout | default "carousel" -}}
+{{- if not (in (slice "carousel" "grid") $layout) }}{{ errorf "reviews: layout=%q gibt es nicht, nur carousel und grid (%s)" $layout $pos }}{{ end -}}
+{{- $n := dict -}}
+{{- range slice (slice "columns" 4 1 5) (slice "limit" 0 0 1000) (slice "lines" 4 0 30) -}}
+  {{- $k := index . 0 -}}{{- $v := string (index . 1) -}}
+  {{- if isset $o $k }}{{ with string (index $o $k) }}{{ $v = . }}{{ end }}{{ end -}}
+  {{- if not (findRE `^[0-9]{1,4}$` $v) }}{{ errorf "reviews: %s=%q ist keine ganze Zahl (%s)" $k $v $pos }}{{ $v = "1" }}{{ end -}}
+  {{- $n = merge $n (dict $k (int (math.Max (index . 2) (math.Min (index . 3) (int (strings.TrimLeft "0" $v | default "0")))))) -}}
+{{- end -}}
+
+{{- $key := $o.file | default "reviews" -}}
+{{- $file := printf "data/%s.json" $key -}}
+{{- $data := index site.Data $key -}}
+{{- $list := slice -}}
+{{- if or (not $data) (not (reflect.IsMap $data)) -}}
+  {{- errorf "%s fehlt, ist leer, enthält einen Schreibfehler (Komma, Klammer oder Anführungszeichen) oder beginnt nicht mit { \"reviews\": [ … ] } (%s)" $file $pos -}}
+{{- else -}}
+  {{- range $k, $_ := $data }}{{ if not (in (slice "source" "link" "rating" "count" "note" "reviews") $k) }}{{ errorf "%s: %q gibt es nicht, nur source, link, rating, count, note und reviews." $file $k }}{{ end }}{{ end -}}
+  {{- $list = $data.reviews | default slice -}}
+  {{- if not (reflect.IsSlice $list) }}{{ errorf "%s: reviews muss eine Liste sein: \"reviews\": [ { … }, { … } ]" $file }}{{ $list = slice }}{{ end -}}
+  {{- if not $list }}{{ warnf "%s enthält keine Rezensionen (%s)" $file $pos }}{{ end -}}
+{{- end -}}
+{{- if $n.limit }}{{ $list = first $n.limit $list }}{{ end -}}
+
+{{- with $list -}}
+{{- $full := eq (printf "%v" $o.full) "true" -}}
+{{- $style := printf "--c2:%d;--c3:%d;--c4:%d;--lines:%d" (int (math.Min 2 $n.columns)) (int (math.Min 3 $n.columns)) $n.columns $n.lines -}}
+<div class="reviews reviews--{{ $layout }}{{ if $full }} full{{ end }}{{ if $n.lines }} reviews--clamp{{ end }}" style="{{ $style | safeCSS }}" data-reviews>
+{{- if and (ne (printf "%v" $o.summary) "false") $data.rating -}}
+  {{- $rating := partial "inline/review-stars" (dict "value" $data.rating "where" (printf "%s, rating" $file)) -}}
+  {{- $number := lang.FormatNumberCustom (cond (eq (math.Round $rating) $rating) 0 1) $rating (T "numberFormat") -}}
+  <p class="reviews__summary"><strong>{{ $number }}</strong>{{ partial "stars.html" $rating }}
+  {{- with $data.count }}{{ $c := printf "%v" . }}{{ if not (findRE `^[0-9]+$` $c) }}{{ errorf "%s: count muss eine ganze Zahl sein, nicht %q." $file $c }}{{ else }}<span>{{ T "reviewCount" (int $c) }}</span>{{ end }}{{ end }}
+  {{- with $data.link }}<a href="{{ . }}" target="_blank" rel="noopener">{{ if $data.source }}{{ T "reviewsAll" (dict "source" $data.source) }}{{ else }}{{ T "reviewsAllPlain" }}{{ end }}</a>{{ end }}</p>
+{{- end -}}
+{{- $cards := slice -}}
+{{- range $i, $r := . -}}
+  {{- $where := printf "%s, Rezension %d" $file (add $i 1) -}}
+  {{- if not (reflect.IsMap $r) }}{{ errorf "%s: erwartet wird { \"name\": \"…\", \"stars\": 5, \"text\": \"…\" }." $where -}}
+  {{- else -}}
+    {{- with $r.name }}{{ $where = printf "%s (%s)" $where . }}{{ else }}{{ errorf "%s: name fehlt." $where }}{{ end -}}
+    {{- range $k, $_ := $r }}{{ if not (in (slice "name" "stars" "text" "date" "photo" "source" "link" "verified") $k) }}{{ errorf "%s: %q gibt es nicht, nur name, stars, text, date, photo, source, link und verified." $where $k }}{{ end }}{{ end -}}
+    {{- $cards = $cards | append (partial "review.html" (dict "page" $page "review" $r "where" $where "source" ($r.source | default $data.source) "lines" $n.lines)) -}}
+  {{- end -}}
+{{- end -}}
+{{- if eq $layout "carousel" }}
+<div class="strip" data-strip data-status="{{ T "ofTotal" }}"><div class="strip__view" tabindex="0" role="region" aria-label="{{ T "reviews" }}"><ul class="reviews__items" role="list">{{ range $cards }}{{ . }}{{ end }}</ul></div>
+<div class="strip__nav" hidden><button type="button" data-prev aria-label="{{ T "prev" }}">{{ partial "icon.html" "chevron-left" }}</button><button type="button" data-next aria-label="{{ T "next" }}">{{ partial "icon.html" "chevron-right" }}</button></div></div>
+{{- else }}
+<ul class="reviews__items" role="list">{{ range $cards }}{{ . }}{{ end }}</ul>
+{{- end -}}
+{{- with $data.note }}<p class="reviews__note">{{ partial "inline/review-text" (dict "text" . "where" (printf "%s, note" $file)) }}</p>{{ end -}}
+</div>
+{{- end -}}
+
+{{- /* Text oder { "de": "…", "en": "…" }. Fehlt eine Sprache, bleibt der Text im Original: Eine Rezension übersetzt nicht jeder. */ -}}
+{{- define "partials/inline/review-text" -}}
+{{- $t := .text -}}
+{{- if reflect.IsMap $t }}{{ $t = index .text site.Language.Lang }}
+  {{- if not $t }}{{ range .text }}{{ if not $t }}{{ $t = . }}{{ end }}{{ end }}{{ end }}{{ end -}}
+{{- return (trim (string $t) " \n\r\t") -}}
+{{- end -}}
+
+{{- /* 1 bis 5, auch 4.5 oder "4,5" */ -}}
+{{- define "partials/inline/review-stars" -}}
+{{- $v := replace (printf "%v" .value) "," "." -}}
+{{- $out := 0.0 -}}
+{{- if findRE `^([1-4](\.[0-9]+)?|5(\.0+)?)$` $v }}{{ $out = float $v }}{{ else }}{{ errorf "%s: %q ist keine Bewertung. Erlaubt sind 1 bis 5, auch 4.5." .where $v }}{{ end -}}
+{{- return $out -}}
+{{- end -}}

@@ -1,5 +1,6 @@
-{{- /* Front Matter: banner: bild.jpg | false, subtitle */ -}}
-{{- if ne .Params.banner false }}
+{{- /* Front Matter: banner: bild.jpg | false (nur Überschrift) | none (gar nichts, der Titel steht im Inhalt), subtitle */ -}}
+{{- if eq .Params.banner "none" }}
+{{- else if ne .Params.banner false }}
 <section class="banner{{ if .Params.banner }} banner--image{{ end }}">
   {{ with .Params.banner }}{{ partial "img.html" (dict "page" $ "src" . "class" "banner__img" "eager" true "sizes" "100vw") }}{{ end }}
   <div class="container banner__text">

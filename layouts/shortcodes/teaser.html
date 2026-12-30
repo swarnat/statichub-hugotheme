@@ -1,0 +1,30 @@
+{{- /* @editor
+label: Teaser-Eintrag
+icon: ▫
+group: Aufbau
+parents: [teasers]
+palette: false
+imageDrop: image
+summary: "{title} → {link}"
+params:
+  image: { type: image, label: Bild, required: true }
+  title: { type: string, label: Überschrift, required: true }
+  subtitle: { type: string, label: Kleine Zeile darüber }
+  text: { type: text, label: Text }
+  link: { type: url, label: Ziel }
+  button: { type: string, label: Linktext, help: "Standard: Mehr Infos" }
+  alt: { type: string, label: Bildbeschreibung }
+*/ -}}
+{{- $in := false }}{{ with .Parent }}{{ $in = eq .Name "teasers" }}{{ end -}}
+{{- if not $in }}{{ errorf "teaser gehört in teasers (%s)" .Position }}{{ end -}}
+{{- range slice "image" "title" }}{{ if not ($.Get .) }}{{ errorf "teaser: %s fehlt (%s)" . $.Position }}{{ end }}{{ end -}}
+{{- $l := .Get "link" -}}
+{{- $n := 3 }}{{ $ratio := 0.66667 -}}
+{{- with .Parent }}{{ $n = int (.Get "columns" | default 3) }}{{ with .Get "ratio" }}{{ $ratio = index (dict "3:2" 0.66667 "4:3" 0.75 "16:9" 0.5625 "1:1" 1.0) . | default 0.66667 }}{{ end }}{{ end -}}
+<li class="teaser">
+{{- with .Get "image" }}<div class="teaser__image">{{ partial "img.html" (dict "page" $.Page "src" . "alt" ($.Get "alt") "ratio" $ratio "widths" (slice 400 600 800 1200) "sizes" (printf "(max-width: 600px) 100vw, (max-width: 900px) 50vw, %dpx" (int (div 1200 $n)))) }}</div>{{ end -}}
+{{- with .Get "subtitle" }}<p class="teaser__subtitle">{{ . }}</p>{{ end -}}
+<h3>{{ if $l }}<a href="{{ partial "url.html" $l }}"{{ if hasPrefix $l "http" }} target="_blank" rel="noopener"{{ end }}>{{ .Get "title" }}</a>{{ else }}{{ .Get "title" }}{{ end }}</h3>
+{{- with .Get "text" }}<p class="teaser__text">{{ . }}</p>{{ end -}}
+{{- if $l }}<span class="teaser__more" aria-hidden="true">{{ .Get "button" | default (T "moreInfo") }}</span>{{ end -}}
+</li>

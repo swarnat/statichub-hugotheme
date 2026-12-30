@@ -1,0 +1,7 @@
+{{- /* Fenster für fremde Seiten. Der iFrame entsteht erst beim Öffnen, vorher erfährt der andere Server nichts. */ -}}
+{{- if .Store.Get "overlay" -}}
+<dialog class="overlay" aria-label="{{ T "overlay" }}">
+<div class="overlay__bar"><a href="#" target="_blank" rel="noopener">{{ T "openInTab" }}{{ partial "icon.html" "external-link" }}</a><button type="button" data-close aria-label="{{ T "close" }}">{{ partial "icon.html" "x" }}</button></div>
+<div class="overlay__frame"><p>{{ T "loading" }}</p></div>
+</dialog>
+{{- end -}}

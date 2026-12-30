@@ -79,3 +79,37 @@ Text in Spalten ist normales **Markdown**, auch mit [Links](/contact/) und Liste
 {{< /tab >}}
 {{< tab title="Anfahrt" >}}Zweite Ausfahrt nehmen und den Schildern folgen.{{< /tab >}}
 {{< /tabs >}}
+
+{{< heading text="Rezensionen" id="reviews" >}}
+
+{{< reviews >}}
+
+{{< reviews layout="grid" columns="3" limit="3" lines="0" summary="false" >}}
+
+{{< heading text="Teaser" id="teasers" >}}
+
+{{< teasers >}}
+{{< teaser image="images/lake.jpg" subtitle="Abkühlung gefällig?" title="Schwimmen vor dem Frühstück, direkt vor der Tür" link="/services/" >}}
+{{< teaser image="images/city.jpg" subtitle="Entdecken Sie die Region" title="Lichter der Stadt" link="/services/advice/" >}}
+{{< teaser image="images/balloons.jpg" subtitle="Früh auf" title="Bei Sonnenaufgang starten hinter dem Haus die Ballone" link="/services/delivery/" >}}
+{{< /teasers >}}
+
+{{< heading text="Angebote" id="offers" >}}
+
+{{< offers full="true" >}}
+{{< offer image="images/lake.jpg" title="Woche am See" link="/contact/" images="images/coast.jpg, images/forest.jpg, images/balloons.jpg" >}}
+{{< offer image="images/forest.jpg" title="Auszeit im Wald" text="Drei Nächte mit Frühstück" badge="ab 189 €" link="/contact/" images="images/*.jpg" >}}
+{{< offer image="images/coast.jpg" title="Küstentour" link="/contact/" button="Jetzt buchen" images="images/sunset.jpg, images/lake.jpg" >}}
+{{< offer image="images/balloons.jpg" title="Ballonfahrt" link="/services/" >}}
+{{< /offers >}}
+
+{{< heading text="Hero-Bild" id="hero" >}}
+
+{{< hero image="images/forest.jpg" title="Urlaub im Wald" text="Frische Luft, lange Wege und abends ein warmer Ofen" overlay="50" ornament="sun" ornamentColor="#c4523c" >}}
+{{< button text="Zu den Angeboten" link="/contact/" style="large" >}}
+{{< searchbar action="/contact/" color="#4a7d1f" >}}
+{{< searchfield name="arrival" label="Check-in" type="date" value="today" >}}
+{{< searchfield name="nights" label="Nächte" type="select" options="1=1 Nacht|2=2 Nächte|3=3 Nächte|7=1 Woche" >}}
+{{< searchfield name="guests" label="Gäste" type="select" options="1-1=1 Zimmer / 1 Erwachsener|1-2=1 Zimmer / 2 Erwachsene|2-4=2 Zimmer / 4 Erwachsene" value="1-2" >}}
+{{< /searchbar >}}
+{{< /hero >}}

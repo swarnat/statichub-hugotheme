@@ -1,0 +1,13 @@
+{{- /* Wie sich ein Knopf oder eine Suchleiste öffnet. Parameter: page, open, call, who und position (für Meldungen).
+       Liefert die Attribute. Adresse und Ziel bleiben immer im HTML: Fehlt das Skript, geht es ganz normal weiter. */ -}}
+{{- $a := "" -}}
+{{- $open := .open | default "" -}}
+{{- if not (in (slice "" "tab" "overlay") $open) }}{{ errorf "%s: open=%q gibt es nicht, nur tab und overlay (%s)" .who $open .position }}{{ end -}}
+{{- if and .call (eq $open "overlay") }}{{ errorf "%s: entweder open=\"overlay\" oder call, beides zusammen geht nicht (%s)" .who .position }}{{ end -}}
+{{- if eq $open "tab" }}{{ $a = ` target="_blank" rel="noopener"` }}{{ end -}}
+{{- if eq $open "overlay" }}{{ $a = " data-overlay" }}{{ .page.Store.Set "overlay" true }}{{ end -}}
+{{- with .call -}}
+  {{- if findRE `^[A-Za-z_$][\w$]*(\.[A-Za-z_$][\w$]*)*$` . }}{{ $a = printf `%s data-call="%s"` $a . -}}
+  {{- else }}{{ errorf "%s: call=%q ist kein Name einer Funktion. Richtig ist zum Beispiel openBooking oder Booking.open, ohne Klammern (%s)" $.who . $.position }}{{ end -}}
+{{- end -}}
+{{- return (safeHTMLAttr $a) -}}

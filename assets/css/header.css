@@ -109,7 +109,7 @@ li.is-open>.mega,html:not(.js) .has-mega:is(:hover,:focus-within)>.mega{display:
 .mmenu a[aria-current]{color:var(--primary)}
 .drawer__contact{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-top:28px;font-size:.9375rem}
 .drawer__contact .contact--icon{color:var(--primary);width:44px;height:44px;font-size:1rem}
-html:has(.drawer[open]),html:has(.lightbox[open]){overflow:hidden}
+html:has(.drawer[open]),html:has(.lightbox[open]),html:has(.overlay[open]){overflow:hidden}
 
 /* Umbruchpunkt ist einstellbar, Media Queries können aber keine Variablen: daher drei feste Stufen */
 @media(max-width:1280px){.bp-1280 .nav{display:none}.bp-1280 .burger{display:block}}

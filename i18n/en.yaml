@@ -21,3 +21,14 @@ choose: Please choose
 send: Send
 privacy: 'I have read and accept the <a href="{{ .url }}">privacy policy</a>'
 noEndpoint: "Preview: no recipient is configured for this form yet (params.forms.action)."
+monday: Monday
+tuesday: Tuesday
+wednesday: Wednesday
+thursday: Thursday
+friday: Friday
+saturday: Saturday
+sunday: Sunday
+holiday: Holidays
+sundayHoliday: Sunday, holidays
+closed: closed
+timeRange: "{{ .from }} – {{ .to }}"

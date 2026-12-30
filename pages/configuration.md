@@ -59,9 +59,7 @@ params:
     columns:
       - { title: Sample House, image: images/logo.svg, text: "1 Sample Street\\\n12345 Sampletown", width: 2 }
       - title: Opening hours
-        hours:
-          - { day: Mon–Fri, time: ["9 am – 12 pm", "1 pm – 5 pm"] }
-          - { day: Sat, time: [closed] }
+        hours: grouped               # times are in data/opening-hours.json
       - { title: Pages, menu: footer }
 menus:
   footer:
@@ -69,6 +67,8 @@ menus:
 ```
 
 ![Footer with three columns and a mountain edge](/screenshots/footer.webp)
+
+`hours` shows the [opening hours](/opening-hours). `grouped` combines equal days ("Monday – Friday"), `daily` gives every day its own line.
 
 ## Galleries
 

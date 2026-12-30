@@ -18,6 +18,7 @@ Demo-Bilder sind generiert.
 | `assets/css/` | `base`, `header`, `components`, `gallery`; wird in `head.html` zu einer Datei verbunden |
 | `assets/js/` | `main.js` startet die Module, gebündelt mit `js.Build` |
 | `assets/edges/`, `assets/icons/` | SVG-Formen und Icons |
+| `data/` (in der Site) | Angaben, die Laien pflegen, als JSON: `opening-hours.json`. Nicht in `hugo.yaml`, jede falsche Angabe mit Datei und Stelle melden. |
 | `exampleSite/` | Demo und Quelle aller Screenshots |
 | `pages/` | Dokumentation (VitePress, Englisch) |
 | `scripts/migrate-shortcodes.py` | Stellt alte Inhalte auf die englischen Namen um |

@@ -21,6 +21,7 @@ export default defineConfig({
           { text: 'Getting started', link: '/getting-started' },
           { text: 'Configuration', link: '/configuration' },
           { text: 'Header and menu', link: '/header-and-menu' },
+          { text: 'Opening hours', link: '/opening-hours' },
           { text: 'Pages and images', link: '/pages-and-images' },
           { text: 'Customizing', link: '/customizing' },
           { text: 'Migrating to English names', link: '/migration' },

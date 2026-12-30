@@ -1,0 +1,73 @@
+{{- /* Öffnungszeiten aus data/opening-hours.json der Site. Aufruf mit "daily" (jeder Tag eine Zeile) oder "grouped"
+       (gleiche Tage hintereinander zusammengefasst). Die Datei pflegen auch Laien: jede falsche Angabe bricht den Build
+       mit einem Satz ab, der Datei und Tag nennt, statt still falsche Zeiten zu zeigen. */ -}}
+{{- $mode := . -}}
+{{- $file := "data/opening-hours.json" -}}
+{{- $data := index site.Data "opening-hours" -}}
+{{- $days := slice "monday" "tuesday" "wednesday" "thursday" "friday" "saturday" "sunday" "holiday" -}}
+{{- /* Deutsche Tagesnamen gelten unabhängig von der Sprache der Site, damit eine Datei überall gleich gelesen wird */ -}}
+{{- $german := dict "montag" "monday" "dienstag" "tuesday" "mittwoch" "wednesday" "donnerstag" "thursday" "freitag" "friday" "samstag" "saturday" "sonnabend" "saturday" "sonntag" "sunday" "feiertag" "holiday" -}}
+{{- $written := dict -}}
+{{- $rows := slice -}}
+{{- if not (in (slice "daily" "grouped") $mode) -}}
+  {{- errorf "footer.columns: hours muss daily oder grouped sein. Die Zeiten selbst stehen in %s, siehe pages/opening-hours.md im Theme." $file -}}
+{{- else if or (not $data) (not (reflect.IsMap $data)) -}}
+  {{- errorf "%s fehlt, ist leer oder enthält einen Schreibfehler (Komma, Klammer oder Anführungszeichen)." $file -}}
+{{- else -}}
+  {{- range $k, $_ := $data -}}
+    {{- $day := lower $k -}}
+    {{- $day = index $german $day | default $day -}}
+    {{- if not (in $days $day) -}}
+      {{- errorf "%s: %q ist kein Tag. Erlaubt sind Montag bis Sonntag und Feiertag, auf Deutsch oder Englisch (%s)." $file $k (delimit $days ", ") -}}
+    {{- else if isset $written $day -}}
+      {{- errorf "%s: %q und %q sind derselbe Tag. Bitte einen davon löschen." $file (index $written $day) $k -}}
+    {{- else -}}
+      {{- $written = merge $written (dict $day $k) -}}
+    {{- end -}}
+  {{- end -}}
+  {{- range $day := $days -}}
+    {{- with index $written $day -}}
+      {{- $name := . -}}
+      {{- $entry := index $data $name -}}
+      {{- if not (reflect.IsMap $entry) -}}
+        {{- errorf "%s, %s: erwartet wird { \"times\": [\"09:00-17:00\"] } oder { \"note\": \"Ruhetag\" }." $file $name -}}
+      {{- else -}}
+        {{- range $k, $_ := $entry }}{{ if not (in (slice "times" "note") $k) }}{{ errorf "%s, %s: %q gibt es nicht, nur times und note." $file $name $k }}{{ end }}{{ end -}}
+        {{- $times := $entry.times | default slice -}}
+        {{- if not (reflect.IsSlice $times) }}{{ $times = slice $times }}{{ end -}}
+        {{- $lines := slice -}}
+        {{- range $times -}}
+          {{- $m := findRESubmatch `^\s*((?:[01]?\d|2[0-3]):[0-5]\d)\s*[-–]\s*((?:[01]?\d|2[0-3]):[0-5]\d|24:00)\s*$` (string .) -}}
+          {{- if $m -}}
+            {{- $lines = $lines | append (i18n "timeRange" (dict "from" (index $m 0 1) "to" (index $m 0 2))) -}}
+          {{- else -}}
+            {{- errorf "%s, %s: %q ist keine gültige Zeit. Richtig ist zum Beispiel \"09:00-17:00\"." $file $name (string .) -}}
+          {{- end -}}
+        {{- end -}}
+        {{- with $entry.note }}{{ $lines = $lines | append (string .) }}{{ end -}}
+        {{- if not $lines }}{{ $lines = slice (i18n "closed") }}{{ end -}}
+        {{- $rows = $rows | append (dict "first" $day "last" $day "lines" $lines "key" (jsonify $lines)) -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+
+{{- /* Aufeinanderfolgend heißt: im Kalender benachbart. Fehlt ein Tag, darf "Montag – Mittwoch" ihn nicht einschließen. */ -}}
+{{- $index := dict -}}
+{{- range $i, $d := $days }}{{ $index = merge $index (dict $d $i) }}{{ end -}}
+{{- $out := slice -}}
+{{- $prev := dict -}}
+{{- range $rows -}}
+  {{- $same := and $prev (eq .key $prev.key) (eq (index $index .first) (add (index $index $prev.last) 1)) -}}
+  {{- if and $same (eq .first "holiday") (eq $prev.first "sunday") -}}
+    {{- $prev = merge $prev (dict "label" (i18n "sundayHoliday")) -}}
+  {{- else if and $same (eq $mode "grouped") (ne .first "holiday") -}}
+    {{- $prev = merge $prev (dict "last" .last "label" (printf "%s – %s" (i18n $prev.first) (i18n .last))) -}}
+  {{- else -}}
+    {{- with $prev }}{{ $out = $out | append . }}{{ end -}}
+    {{- $prev = merge . (dict "label" (i18n .first)) -}}
+  {{- end -}}
+{{- end -}}
+{{- with $prev }}{{ $out = $out | append . }}{{ end -}}
+
+{{- with $out }}<dl class="hours">{{ range . }}<div><dt>{{ .label }}</dt><dd>{{ range .lines }}<span>{{ . }}</span>{{ end }}</dd></div>{{ end }}</dl>{{ end -}}

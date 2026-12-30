@@ -23,7 +23,7 @@ params:
     copyright: Sample House
     columns:
       - { title: Sample House, text: "1 Sample Street\\\n12345 Sampletown" }
-      - { title: Opening hours, hours: [{ day: Mon–Fri, time: ["9 am – 5 pm"] }] }
+      - { title: Opening hours, hours: grouped }
       - { title: Pages, menu: footer }
 
 menus:

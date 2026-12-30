@@ -58,3 +58,7 @@ It does not touch these places, change them by hand:
 - `banner.edge` and `footer.edge` in `hugo.yaml` use the new shape names.
 - CSS classes in `custom.css`, for example `.btn--kontur` → `.btn--outline`.
 - Forms send the hidden subject as `_form` instead of `_formular`, and the consent as `privacy=yes` instead of `datenschutz=ja`.
+
+## Opening hours
+
+`hours` in `footer.columns` used to contain the list of days. The times now live in [`data/opening-hours.json`](/opening-hours), and `hours` is only `daily` or `grouped`. The script does not convert them.

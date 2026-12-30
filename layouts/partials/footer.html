@@ -9,7 +9,7 @@
       {{- /* Eine Spalte kann mehrere Elemente mischen; gerendert wird in dieser Reihenfolge */ -}}
       {{- with .image }}{{ partial "logo.html" (dict "src" . "alt" "") }}{{ end }}
       {{- with .text }}<div>{{ . | $page.RenderString (dict "display" "block") }}</div>{{ end }}
-      {{- with .hours }}<dl class="hours">{{ range . }}<div><dt>{{ .day }}</dt><dd>{{ range .time }}<span>{{ . }}</span>{{ end }}</dd></div>{{ end }}</dl>{{ end }}
+      {{- with .hours }}{{ partial "opening-hours.html" . }}{{ end }}
       {{- with .menu }}{{ with index site.Menus . }}<ul class="footer__menu">{{ range . }}<li><a {{ partial "menu/attrs.html" (dict "page" $page "entry" .) }}>{{ .Name }}</a></li>{{ end }}</ul>{{ end }}{{ end }}
     </div>
     {{- end }}

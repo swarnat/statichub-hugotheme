@@ -1,0 +1,10 @@
+{
+  "montag":    { "times": ["09:00-17:00"] },
+  "tuesday":   { "times": ["09:00-17:00"] },
+  "wednesday": { "times": ["09:00-17:00"] },
+  "thursday":  { "times": ["09:00-17:00"] },
+  "friday":    { "times": ["09:00-17:00"] },
+  "saturday":  { "times": ["10:00-12:00", "14:00-16:00"] },
+  "sunday":    { "note": "by appointment" },
+  "holiday":   { "note": "by appointment" } 
+}

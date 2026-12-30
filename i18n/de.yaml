@@ -21,3 +21,14 @@ choose: Bitte wählen
 send: Absenden
 privacy: '<a href="{{ .url }}">Datenschutzerklärung</a> gelesen und akzeptiert'
 noEndpoint: "Vorschau: Für dieses Formular ist noch kein Empfänger eingerichtet (params.forms.action)."
+monday: Montag
+tuesday: Dienstag
+wednesday: Mittwoch
+thursday: Donnerstag
+friday: Freitag
+saturday: Samstag
+sunday: Sonntag
+holiday: Feiertag
+sundayHoliday: Sonn-/Feiertag
+closed: geschlossen
+timeRange: "{{ .from }} – {{ .to }} Uhr"

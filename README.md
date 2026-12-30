@@ -53,4 +53,16 @@ Alle Einstellungen, Shortcodes und die zwölf Galerie-Layouts mit Screenshots:
 
 Sites mit den alten deutschen Shortcode-Namen: [Umstellung](pages/migration.md).
 
+## Skill für KI-Agenten
+
+[skills/hugo-theme-statichub](skills/hugo-theme-statichub/SKILL.md) erklärt KI-Agenten alle Bausteine und verweist für
+Einzelheiten auf die Dokumentation. In Claude Code genügt es, den Ordner in die Site zu kopieren:
+
+```bash
+mkdir -p .claude/skills && cp -r themes/hugo-statichub/skills/hugo-theme-statichub .claude/skills/
+```
+
+Der Skill richtet auch neue Sites ein. Dann gibt es das Submodul noch nicht, er muss also vorher für alle Projekte
+bereitliegen: denselben Ordner aus einem Klon des Themes nach `~/.claude/skills/` kopieren.
+
 Regeln für die Arbeit am Theme stehen in [AGENTS.md](AGENTS.md).

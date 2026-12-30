@@ -21,6 +21,7 @@ Demo-Bilder sind generiert.
 | `data/` (in der Site) | Angaben, die Laien pflegen, als JSON: `opening-hours.json`, `reviews.json`. Nicht in `hugo.yaml`, jede falsche Angabe mit Datei und Stelle melden. |
 | `exampleSite/` | Demo und Quelle aller Screenshots |
 | `pages/` | Dokumentation (VitePress, Englisch) |
+| `skills/hugo-theme-statichub/` | Skill für KI-Agenten, die Sites mit dem Theme bauen (Englisch) |
 | `scripts/migrate-shortcodes.py` | Stellt alte Inhalte auf die englischen Namen um |
 
 ## Regeln
@@ -61,6 +62,7 @@ Demo-Bilder sind generiert.
 2. Beispiel in `exampleSite/content/`.
 3. Eintrag in `pages/`: Beispiel, Tabelle aller Parameter mit Standardwert, Screenshot.
 4. Screenshot in `pages/scripts/screenshots.mjs` ergänzen und neu erzeugen.
+5. Tabelle und Tag-Listen in `skills/hugo-theme-statichub/SKILL.md` ergänzen.
 
 Für ein neues Galerie-Layout zusätzlich: Liste in `layouts/partials/gallery.html`, Auswahl in `gallery.html` (Shortcode),
 Bildgröße in `gallery/item.html`, Abschnitt in `assets/css/gallery.css`.

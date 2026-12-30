@@ -20,7 +20,7 @@ Hugo looks for a file in your site first and in the theme second. To replace som
 
 The theme ships a small selection of [Lucide](https://lucide.dev) icons:
 
-`arrow-right` `arrow-up` `bed-double` `calendar-days` `chevron-down` `chevron-left` `chevron-right` `clock` `download` `external-link` `facebook` `info` `instagram` `mail` `map-pin` `menu` `pause` `phone` `play` `star` `utensils` `x` `youtube`
+`arrow-right` `arrow-up` `badge-check` `bed-double` `calendar-days` `chevron-down` `chevron-left` `chevron-right` `clock` `download` `external-link` `facebook` `google` `info` `instagram` `mail` `map-pin` `menu` `pause` `phone` `play` `search` `star` `utensils` `x` `youtube`
 
 Add your own as `assets/icons/<name>.svg`. Use `currentColor` in the file so that it takes the colour of the text.
 

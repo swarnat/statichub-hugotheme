@@ -25,6 +25,7 @@ Change only what is between the quotation marks.
 | Open twice, with a break | `"times": ["09:00-12:00", "13:00-17:00"]` |
 | Closed | `"times": []` |
 | Your own text | `"note": "by appointment"` |
+| A text per language | `"note": { "en": "by appointment", "de": "nach Vereinbarung" }` |
 | Times and a text | `"times": ["09:00-17:00"], "note": "kitchen until 16:00"` |
 
 - Times use the 24-hour clock: `17:00`, not `5 pm`.

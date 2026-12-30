@@ -44,7 +44,14 @@
             {{- errorf "%s, %s: %q ist keine gültige Zeit. Richtig ist zum Beispiel \"09:00-17:00\"." $file $name (string .) -}}
           {{- end -}}
         {{- end -}}
-        {{- with $entry.note }}{{ $lines = $lines | append (string .) }}{{ end -}}
+        {{- with $entry.note -}}
+          {{- $note := . -}}
+          {{- if reflect.IsMap . -}}
+            {{- $note = index . site.Language.Lang -}}
+            {{- if not $note }}{{ errorf "%s, %s: note fehlt für die Sprache %q." $file $name site.Language.Lang }}{{ end -}}
+          {{- end -}}
+          {{- with $note }}{{ $lines = $lines | append (string .) }}{{ end -}}
+        {{- end -}}
         {{- if not $lines }}{{ $lines = slice (i18n "closed") }}{{ end -}}
         {{- $rows = $rows | append (dict "first" $day "last" $day "lines" $lines "key" (jsonify $lines)) -}}
       {{- end -}}

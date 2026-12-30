@@ -1,0 +1,8 @@
+{{- /* Adresse eines Menüeintrags. pageRef auf eine Seite, die es in dieser Sprache nicht gibt, hat bei Hugo keine Adresse */ -}}
+{{- $u := .URL -}}
+{{- if not .Page -}}
+  {{- if .PageRef }}{{ $u = partial "url.html" (print "/" (strings.TrimPrefix "/" .PageRef)) -}}
+  {{- /* Hugo hat das Unterverzeichnis der Site schon davorgesetzt, url.html täte es noch einmal */ -}}
+  {{- else if and (hasPrefix $u "/") (not (hasPrefix $u "//")) }}{{ $u = partial "url.html" (print "/" (strings.TrimPrefix (relURL "") $u)) }}{{ end -}}
+{{- end -}}
+{{- return $u -}}

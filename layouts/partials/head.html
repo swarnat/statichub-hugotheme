@@ -4,7 +4,9 @@
 {{ with .Description | default site.Params.description }}<meta name="description" content="{{ . }}">{{ end }}
 {{ if .Params.noindex }}<meta name="robots" content="noindex">{{ end }}
 <link rel="canonical" href="{{ .Permalink }}">
-<meta property="og:title" content="{{ .Title | default site.Title }}">
+{{ if and .IsTranslated (ne .Kind "404") (not .Params.noindex) }}{{ range .AllTranslations }}<link rel="alternate" hreflang="{{ .Language.Lang }}" href="{{ .Permalink }}">
+{{ end }}{{ $main := index .AllTranslations 0 }}{{ range .AllTranslations }}{{ if eq .Language.Lang site.Sites.Default.Language.Lang }}{{ $main = . }}{{ end }}{{ end }}<link rel="alternate" hreflang="x-default" href="{{ $main.Permalink }}">
+{{ end }}<meta property="og:title" content="{{ .Title | default site.Title }}">
 <meta property="og:type" content="website">
 <meta property="og:url" content="{{ .Permalink }}">
 {{ with site.Params.favicon }}{{ with resources.Get . }}<link rel="icon" href="{{ .RelPermalink }}">{{ end }}{{ end }}

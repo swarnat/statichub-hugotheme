@@ -9,6 +9,8 @@
 {{- /* Angezeigte Bildbreite am Desktop in px und am Handy in vw, daraus wählt der Browser die Bildgröße */ -}}
 {{- $px := div 1200.0 (index $c.cols 2) -}}{{- $vw := div 100 (index $c.cols 0) -}}
 {{- $crop := true -}}
+{{- /* Bildbreite folgt der Galerie; nur bei fester Zeilenhöhe ist sie überall gleich */ -}}
+{{- $fluid := not (in (slice "justified" "carousel") $l) -}}
 {{- if eq $l "justified" }}{{ $px = mul $c.n.height $it.ar 1.3 }}{{ $vw = 60 }}{{ $crop = false -}}
 {{- else if eq $l "carousel" }}{{ $px = mul $c.n.height $it.ar }}{{ $vw = 95 }}{{ $crop = false -}}
 {{- else if eq $l "focus" }}{{ $px = 1200 }}{{ $vw = 95 }}{{ $crop = false -}}
@@ -18,6 +20,7 @@
 {{- else if in (slice "mosaic" "bubbles" "shattered") $l }}{{ $px = div (mul 1500 (math.Sqrt $it.emphasis)) (math.Sqrt $c.count) }}{{ $vw = 50 }}{{ end -}}
 {{- if $crop }}{{ $px = mul $px (math.Max 1 $it.ar) }}{{ end -}}
 {{- $sizes := printf "(max-width: 600px) %dvw, %.0fpx" (int $vw) (math.Min 1920 $px) -}}
+{{- if and $c.full $fluid }}{{ $sizes = printf "(max-width: 600px) %dvw, %.0fvw" (int $vw) (math.Min 100 (div $px 12.0)) }}{{ end -}}
 
 {{- if eq $l "honeycomb" -}}
   {{- range $k, $n := $c.cols }}{{ if modBool (add (int (math.Floor (div (float $i) $n))) 1) 2 }}{{ $style = $style | append (printf "--o%d:1" (add $k 1)) }}{{ end }}{{ end -}}

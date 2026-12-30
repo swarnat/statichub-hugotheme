@@ -51,6 +51,8 @@ Demo-Bilder sind generiert.
 - Verschachtelte Bausteine, die Markdown und HTML mischen, laufen über `form/inner.html`: Einrückung und Leerzeilen zerlegen sonst das HTML.
 - Feldnamen verdecken Eigenschaften des Formulars (`name="action"`). In `form.js` nur `getAttribute` und Selektoren verwenden.
 - Container-Queries wirken nur auf Nachkommen des Containers. `cqw` auf dem Container selbst meint den nächsthöheren.
+- Interne Adressen immer durch `url.html` (im Menü `menu/url.html`) schicken, sonst springen Links in die Standardsprache.
+- `site.Home.AllTranslations` liefert alle Sprachen, `.AllTranslations` nur die, in denen es die Seite gibt.
 - Zufällige Anordnungen brauchen einen festen Startwert (`gallery/random.html`, `random.js`), sonst ändert sich die Seite bei jedem Build.
 
 ## Neuer oder geänderter Shortcode

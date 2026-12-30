@@ -1,4 +1,14 @@
-{{- /* Interne Links "/pfad" auch dann richtig, wenn die Site in einem Unterverzeichnis liegt */ -}}
+{{- /* Interne Links "/pfad": bleiben in der Sprache der Seite und stimmen auch, wenn die Site in einem Unterverzeichnis liegt.
+       Gibt es die Seite nur in einer anderen Sprache, führt der Link dorthin statt ins Leere. */ -}}
 {{- $u := . -}}
-{{- if and (hasPrefix . "/") (not (hasPrefix . "//")) }}{{ $u = strings.TrimPrefix "/" . | relURL }}{{ end -}}
+{{- if and (hasPrefix . "/") (not (hasPrefix . "//")) -}}
+  {{- $u = strings.TrimPrefix "/" . | relURL -}}
+  {{- $path := replaceRE `[?#].*$` "" . -}}
+  {{- $rest := strings.TrimPrefix $path . -}}
+  {{- $ref := strings.TrimSuffix "/" $path | default "/" -}}
+  {{- /* Nur Seiten: /karte.pdf aus static/ hat in jeder Sprache dieselbe Adresse */ -}}
+  {{- $target := site.GetPage $ref -}}
+  {{- if not $target }}{{ range site.Home.AllTranslations }}{{ if not $target }}{{ $target = .Site.GetPage $ref }}{{ end }}{{ end }}{{ end -}}
+  {{- with $target }}{{ if .RelPermalink }}{{ $u = print .RelPermalink $rest }}{{ end }}{{ end -}}
+{{- end -}}
 {{- return $u -}}

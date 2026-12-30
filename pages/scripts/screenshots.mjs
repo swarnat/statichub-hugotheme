@@ -33,6 +33,7 @@ const shots = [
   ['menu-mobile', '/', (page) => page.locator('.burger').click(), { width: 390, height: 844 }],
   ['header-split', '/headers/split/'],
   ['header-center', '/headers/center/'],
+  ['languages', '/de/services/'],
   ['layers', '/elements/', section('animations')],
   ['columns', '/elements/', section('columns')],
   ['images', '/elements/', section('images')],
@@ -70,6 +71,7 @@ const shots = [
   gallery('bubbles'),
   gallery('shattered'),
   gallery('magazine'),
+  gallery('full'),
   ['lightbox', '/galleries/', async (page) => {
     await page.locator('#justified + .gallery .lb').first().click();
     await page.locator('.lightbox [data-next]').click();

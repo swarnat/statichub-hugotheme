@@ -98,3 +98,5 @@ params:
 ## Languages
 
 Labels such as "Close" or "Next" exist in German and English. Hugo picks them by `defaultContentLanguage`. For another language, copy `i18n/en.yaml` to `i18n/<code>.yaml` in your site and translate it.
+
+A website in more than one language: see [Several languages](/languages).

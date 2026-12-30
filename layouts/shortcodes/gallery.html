@@ -9,6 +9,7 @@ badge: layout
 params:
   images: { type: string, label: Bilder, required: true, default: "*.jpg", help: "Dateinamen oder Muster mit Komma, z. B. haus.jpg, zimmer-*" }
   layout: { type: select, label: Anordnung, options: ["", grid, justified, masonry, carousel, focus, honeycomb, jigsaw, scattered, mosaic, bubbles, shattered, magazine] }
+  full: { type: boolean, label: Volle Fensterbreite, help: "Nur direkt auf der Seite, nicht in Spalten oder Reitern" }
   columns: { type: string, label: Spalten, help: "grid, masonry, honeycomb, jigsaw, scattered: 4 oder 2,3,4 für Handy, Tablet, Desktop" }
   gap: { type: number, label: Abstand (px) }
   radius: { type: number, label: Eckenradius (px) }
@@ -29,4 +30,5 @@ params:
   snap: { type: select, label: Einrasten, options: ["", start, center], help: carousel }
   variation: { type: number, label: Variante, help: "Andere Zahl, andere Anordnung: jigsaw, scattered, mosaic, shattered, magazine, bubbles" }
 */ -}}
+{{- if and .Parent (eq (printf "%v" (.Get "full")) "true") }}{{ errorf "gallery: full geht nur direkt auf der Seite, nicht in %s (%s)" .Parent.Name .Position }}{{ end -}}
 {{- partial "gallery.html" (dict "page" .Page "options" .Params "position" (string .Position) "id" (printf "g%s-%d" (md5 .Page.Path | truncate 6 "") .Ordinal)) -}}

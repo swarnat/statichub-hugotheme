@@ -115,6 +115,10 @@
 .linkcard:hover{transform:translateY(-3px);box-shadow:0 6px 16px #0004}
 .linkcard__text{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:8px 14px;text-align:center}
 .linkcard strong{font:400 2.4rem/1.1 var(--font-script);-webkit-text-stroke:.5px}
+/* Lange deutsche Wörter würden sonst auf schmalen Handys aus Karte und Kachel ragen */
+.linkcard__text{min-width:0}
+.linkcard strong,.tile-text>*{max-width:100%;overflow-wrap:anywhere;hyphens:auto}
+@media(max-width:360px){.linkcard strong{font-size:1.9rem}.tile-text{font-size:1.4rem}}
 .linkcard small{color:var(--text)}
 .linkcard img{width:92px;object-fit:cover}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:24px}

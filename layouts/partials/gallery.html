@@ -6,7 +6,7 @@
 {{- $layout := $o.layout | default $site.layout -}}
 {{- if not (in $layouts $layout) }}{{ errorf "gallery: layout=%q gibt es nicht, möglich sind %s (%s)" $layout (delimit $layouts ", ") $pos }}{{ end -}}
 
-{{- $known := slice "images" "layout" "columns" "gap" "radius" "captions" "ratio" "height" "lastRow" "shape" "tab" "tilt" "overlap" "border" "float" "rhythm" "thumbs" "thumbSize" "buttons" "snap" "variation" -}}
+{{- $known := slice "images" "layout" "columns" "gap" "radius" "captions" "ratio" "height" "lastRow" "shape" "tab" "tilt" "overlap" "border" "float" "rhythm" "thumbs" "thumbSize" "buttons" "snap" "variation" "full" -}}
 {{- range $k, $_ := $o }}{{ if not (in $known $k) }}{{ errorf "gallery: den Parameter %q gibt es nicht (%s)" $k $pos }}{{ end }}{{ end -}}
 
 {{- /* Zahlen prüfen und begrenzen: Name, Standard, kleinster, größter Wert */ -}}
@@ -60,9 +60,10 @@
 {{- /* Unter dem Bild ist nur in Anordnungen mit freier Höhe Platz */ -}}
 {{- if and (eq $captions "below") (not (in (slice "grid" "justified" "carousel" "focus") $layout)) }}{{ $captions = "fade" }}{{ end -}}
 
+{{- $full := eq (printf "%v" $o.full) "true" -}}
 {{- $css := printf "--gap:%.0fpx;--r:%.0fpx;--c1:%d;--c2:%d;--c3:%d" $n.gap $n.radius (index $cols 0) (index $cols 1) (index $cols 2) -}}
-{{- $mods := slice -}}
-{{- $ctx := dict "page" $page "group" $id "captions" $captions "layout" $layout "cols" $cols "n" $n "count" $count "ratio" $ratio "id" $id "rhythm" ($o.rhythm | default "balanced") -}}
+{{- $mods := slice -}}{{- if $full }}{{ $mods = $mods | append "full" }}{{ end -}}
+{{- $ctx := dict "page" $page "group" $id "captions" $captions "layout" $layout "cols" $cols "n" $n "count" $count "ratio" $ratio "id" $id "full" $full "rhythm" ($o.rhythm | default "balanced") -}}
 {{- $data := "" -}}
 {{- if and $ratio (in (slice "grid" "focus") $layout) }}{{ $css = printf "%s;--ratio:%.5f" $css $ratio }}{{ $mods = $mods | append "gallery--ratio" }}{{ end -}}
 {{- if in (slice "justified" "carousel" "magazine") $layout }}{{ $css = printf "%s;--h:%.0f" $css $n.height }}{{ end -}}
@@ -73,7 +74,8 @@
 {{- if and (eq $layout "bubbles") (eq (printf "%v" $o.float) "true") }}{{ $mods = $mods | append "gallery--float" }}{{ end -}}
 {{- if in (slice "mosaic" "bubbles" "shattered") $layout -}}
   {{- /* Die Fläche hat schon ohne JavaScript ihr endgültiges Format, darin steht ein schlichtes Raster (--g) */ -}}
-  {{- $wide := $ratio | default 1.6 -}}
+  {{- /* Über die ganze Fensterbreite wäre 16:10 höher als der Bildschirm */ -}}
+  {{- $wide := $ratio | default (cond $full 2.4 1.6) -}}
   {{- range $k, $a := slice (math.Min 0.8 $wide) (math.Min 1 $wide) $wide -}}
     {{- $css = printf "%s;--a%d:%.4f;--g%d:%.0f" $css (add $k 1) $a (add $k 1) (math.Max 1 (math.Round (math.Sqrt (mul $count (float $a))))) -}}
   {{- end -}}

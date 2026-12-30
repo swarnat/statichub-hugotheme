@@ -1,6 +1,5 @@
 baseURL: https://example.org/
 title: Sample House
-languageCode: en
 defaultContentLanguage: en
 theme: hugo-statichub
 themesDir: ../..
@@ -59,3 +58,31 @@ menus:
     - { name: Galleries, pageRef: /galleries }
     - { name: Elements, pageRef: /elements }
     - { name: Contact, pageRef: /contact }
+
+# Deutsch steht in Dateien mit .de.md. Was hier fehlt, gilt aus den Angaben oben weiter.
+languages:
+  en: { languageName: English, languageCode: en, weight: 1 }
+  de:
+    languageName: Deutsch
+    languageCode: de
+    weight: 2
+    title: Musterhaus
+    params:
+      footer:
+        copyright: Musterhaus
+        columns:
+          - { title: Musterhaus, text: "Musterstraße 1\\\n12345 Musterstadt" }
+          - { title: Öffnungszeiten, hours: grouped }
+          - { title: Seiten, menu: footer }
+    menus:
+      main:
+        - { identifier: services, name: Leistungen, pageRef: /services, weight: 10 }
+        - { parent: services, name: Beratung, pageRef: /services/advice, weight: 1 }
+        - { parent: services, name: Umsetzung, pageRef: /services/delivery, weight: 2 }
+        - { name: Galerien, pageRef: /galleries, weight: 20 }
+        - { identifier: elements, name: Bausteine, pageRef: /elements, weight: 30 }
+        - { parent: elements, name: Kacheln, url: "/elements/#tiles", weight: 1 }
+        - { name: Kontakt, pageRef: /contact, weight: 50, params: { button: true } }
+      footer:
+        - { name: Bausteine, pageRef: /elements }
+        - { name: Kontakt, pageRef: /contact }

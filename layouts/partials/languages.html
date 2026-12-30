@@ -1,0 +1,12 @@
+{{- /* Sprachumschalter. Fehlt die Übersetzung einer Seite, führt er zur Startseite der anderen Sprache. */ -}}
+{{- $page := . -}}
+<nav class="languages" aria-label="{{ T "languages" }}"><ul role="list">
+{{- range site.Home.AllTranslations -}}
+  {{- $lang := .Language.Lang -}}
+  {{- $target := . -}}
+  {{- range $page.AllTranslations }}{{ if eq .Language.Lang $lang }}{{ $target = . }}{{ end }}{{ end -}}
+  {{- $name := .Language.LanguageName | default (upper $lang) -}}
+  <li><a href="{{ $target.RelPermalink }}" lang="{{ $lang }}" hreflang="{{ $lang }}" title="{{ $name }}" aria-label="{{ $name }}"{{ if eq $lang $page.Language.Lang }} aria-current="true"{{ end }}>{{ upper $lang }}</a></li>
+{{- end -}}
+</ul></nav>
+{{- /**/ -}}

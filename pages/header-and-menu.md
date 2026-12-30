@@ -28,6 +28,7 @@ params:
 | `hover` | `underline`, `fill`, `none` | `underline` |
 | `mobile.breakpoint` | Up to this width the menu is a button: `768`, `1024`, `1280` | `1024` |
 | `mobile.side` | Side the menu slides in from: `right`, `left` | `right` |
+| `languages` | Place of the [language switcher](/languages#language-switcher): `menu`, `topbar`, `none`. Empty: in the menu, with `split` in the top bar if there is one. | empty |
 | `topbar.left`, `topbar.right` | Entries with `icon`, `text`, `url`, `label` | empty |
 
 A topbar entry without `text` becomes a round icon button. Give it a `label` for screen readers.

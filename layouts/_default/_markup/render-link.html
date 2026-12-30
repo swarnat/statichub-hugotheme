@@ -1,0 +1,9 @@
+{{- /* Links im Fließtext wie in den Bausteinen: /pfad bleibt in der Sprache der Seite. Verweise auf .md-Dateien löst Hugo auf. */ -}}
+{{- $u := .Destination -}}
+{{- if hasPrefix $u "/" }}{{ $u = partial "url.html" $u -}}
+{{- else if findRE `^[^:?#]+\.md([?#]|$)` $u -}}
+  {{- $path := replaceRE `[?#].*$` "" $u -}}
+  {{- with .PageInner.GetPage $path }}{{ $u = print .RelPermalink (strings.TrimPrefix $path $u) }}{{ else }}{{ errorf "Link auf %q: diese Seite gibt es nicht (%s)" $u .Page.Path }}{{ end -}}
+{{- end -}}
+<a href="{{ $u | safeURL }}"{{ with .Title }} title="{{ . }}"{{ end }}>{{ .Text }}</a>
+{{- /**/ -}}

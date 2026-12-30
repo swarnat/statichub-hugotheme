@@ -1,0 +1,24 @@
+{{- /* Spaltensatz ohne JavaScript: Jedes Bild kommt in die gerade kürzeste Spalte. Position und Höhe hängen nur von der
+       Spaltenbreite ab und werden deshalb als Vielfache davon ausgegeben (--m Spalte, --t Höhe darüber, --k Bilder darüber). */ -}}
+{{- $items := .items -}}{{- $css := slice -}}{{- $out := newScratch -}}
+{{- range $i, $_ := $items }}{{ $out.SetInMap "css" (printf "%d" $i) "" }}{{ end -}}
+{{- range $k, $c := .cols -}}
+  {{- $heights := slice }}{{ $counts := slice }}{{ range $c }}{{ $heights = $heights | append 0.0 }}{{ $counts = $counts | append 0 }}{{ end -}}
+  {{- $v := add $k 1 -}}
+  {{- range $i, $it := $items -}}
+    {{- $best := 0 -}}
+    {{- range $j, $h := $heights }}{{ if lt $h (sub (index $heights $best) 0.001) }}{{ $best = $j }}{{ end }}{{ end -}}
+    {{- $key := printf "%d" $i -}}
+    {{- $out.SetInMap "css" $key (printf "%s--m%d:%d;--t%d:%.4f;--k%d:%d;" (index ($out.Get "css") $key) $v $best $v (index $heights $best) $v (index $counts $best)) -}}
+    {{- $nh := slice }}{{ $nc := slice -}}
+    {{- range $j, $h := $heights -}}
+      {{- if eq $j $best }}{{ $nh = $nh | append (add $h (div 1.0 $it.ar)) }}{{ $nc = $nc | append (add (index $counts $j) 1) -}}
+      {{- else }}{{ $nh = $nh | append $h }}{{ $nc = $nc | append (index $counts $j) }}{{ end -}}
+    {{- end -}}
+    {{- $heights = $nh }}{{ $counts = $nc -}}
+  {{- end -}}
+  {{- $terms := slice }}{{ range $j, $h := $heights }}{{ $terms = $terms | append (printf "%.4f*var(--w) + %d*var(--gap)" $h (math.Max 0 (sub (index $counts $j) 1) | int)) }}{{ end -}}
+  {{- $css = $css | append (printf "--h%d:max(%s)" $v (delimit $terms ",")) -}}
+{{- end -}}
+{{- $list := slice }}{{ range $i, $_ := $items }}{{ $list = $list | append (index ($out.Get "css") (printf "%d" $i) | strings.TrimSuffix ";") }}{{ end -}}
+{{- return (dict "css" (delimit $css ";") "items" $list) -}}

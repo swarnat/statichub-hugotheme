@@ -1,7 +1,7 @@
 baseURL: https://example.org/
-title: Musterhaus
-languageCode: de-DE
-defaultContentLanguage: de
+title: Sample House
+languageCode: en
+defaultContentLanguage: en
 theme: hugo-statichub
 themesDir: ../..
 disableKinds: [taxonomy, term, rss]
@@ -16,27 +16,41 @@ params:
       left:
         - { icon: phone, text: 01234 567890, url: "tel:+491234567890" }
       right:
-        - { icon: mail, label: E-Mail, url: "mailto:info@example.org" }
-  banner: { edge: schraege }
+        - { icon: mail, label: E-mail, url: "mailto:info@example.org" }
+  banner: { edge: slant }
   footer:
-    edge: berge
-    copyright: Musterhaus
+    edge: mountains
+    copyright: Sample House
     columns:
-      - { title: Musterhaus, text: "Musterweg 1\\\n12345 Musterstadt" }
-      - { title: Geöffnet, hours: [{ day: Mo–Fr, time: ["9:00 – 17:00 Uhr"] }] }
-      - { title: Seiten, menu: footer }
+      - { title: Sample House, text: "1 Sample Street\\\n12345 Sampletown" }
+      - { title: Opening hours, hours: [{ day: Mon–Fri, time: ["9 am – 5 pm"] }] }
+      - { title: Pages, menu: footer }
 
 menus:
   main:
-    - { identifier: leistungen, name: Leistungen, pageRef: /leistungen, weight: 10, params: { mega: true } }
-    - { parent: leistungen, name: Beratung, pageRef: /leistungen/beratung, weight: 1, params: { icon: info, description: Zuhören und planen } }
-    - { parent: leistungen, name: Umsetzung, pageRef: /leistungen/umsetzung, weight: 2, params: { icon: star, description: Sauber bauen } }
-    - { name: Bausteine, pageRef: /bausteine, weight: 20 }
-    - { identifier: header, name: Header, pageRef: /header, weight: 30 }
-    - { identifier: varianten, parent: header, name: Varianten, weight: 1 }
-    - { parent: varianten, name: Logo mittig, pageRef: /header/links, weight: 1 }
-    - { parent: varianten, name: Logo oben, pageRef: /header/oben, weight: 2 }
-    - { name: Kontakt, pageRef: /kontakt, weight: 40, params: { button: true } }
+    - { identifier: services, name: Services, pageRef: /services, weight: 10 }
+    - { parent: services, name: Advice, pageRef: /services/advice, weight: 1 }
+    - { parent: services, name: Delivery, pageRef: /services/delivery, weight: 2 }
+    - { identifier: galleries, name: Galleries, pageRef: /galleries, weight: 20, params: { mega: true, columns: 4 } }
+    - { parent: galleries, name: Grid, url: "/galleries/#grid", weight: 1, params: { description: Regular columns } }
+    - { parent: galleries, name: Justified, url: "/galleries/#justified", weight: 2, params: { description: Rows of equal height } }
+    - { parent: galleries, name: Masonry, url: "/galleries/#masonry", weight: 3, params: { description: Columns without gaps } }
+    - { parent: galleries, name: Carousel, url: "/galleries/#carousel", weight: 4, params: { description: Swipe sideways } }
+    - { parent: galleries, name: Focus, url: "/galleries/#focus", weight: 5, params: { description: Stage and thumbnails } }
+    - { parent: galleries, name: Honeycomb, url: "/galleries/#honeycomb", weight: 6, params: { description: Interlocking cells } }
+    - { parent: galleries, name: Jigsaw, url: "/galleries/#jigsaw", weight: 7, params: { description: Puzzle pieces } }
+    - { parent: galleries, name: Scattered, url: "/galleries/#scattered", weight: 8, params: { description: Prints on a table } }
+    - { parent: galleries, name: Mosaic, url: "/galleries/#mosaic", weight: 9, params: { description: Tiles by weight } }
+    - { parent: galleries, name: Bubbles, url: "/galleries/#bubbles", weight: 10, params: { description: Packed circles } }
+    - { parent: galleries, name: Shattered, url: "/galleries/#shattered", weight: 11, params: { description: Broken glass } }
+    - { parent: galleries, name: Magazine, url: "/galleries/#magazine", weight: 12, params: { description: Rows like a photo book } }
+    - { name: Elements, pageRef: /elements, weight: 30 }
+    - { identifier: headers, name: Headers, pageRef: /headers, weight: 40 }
+    - { identifier: variants, parent: headers, name: Variants, weight: 1 }
+    - { parent: variants, name: Logo in the middle, pageRef: /headers/split, weight: 1 }
+    - { parent: variants, name: Logo on top, pageRef: /headers/center, weight: 2 }
+    - { name: Contact, pageRef: /contact, weight: 50, params: { button: true } }
   footer:
-    - { name: Bausteine, pageRef: /bausteine }
-    - { name: Kontakt, pageRef: /kontakt }
+    - { name: Galleries, pageRef: /galleries }
+    - { name: Elements, pageRef: /elements }
+    - { name: Contact, pageRef: /contact }

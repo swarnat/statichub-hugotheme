@@ -1,4 +1,8 @@
-public/
+/public/
+exampleSite/public/
 resources/
 .hugo_build.lock
 jsconfig.json
+node_modules/
+pages/.vitepress/cache/
+pages/.vitepress/dist/

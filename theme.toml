@@ -1,4 +1,4 @@
 name = "StaticHub"
 license = "GPL-3.0"
-description = "Konfigurierbares Hugo-Theme mit Header-Varianten, Mega-Menü, Slider und Lightbox – ohne externe Abhängigkeiten."
+description = "Konfigurierbares Hugo-Theme mit Header-Varianten, Mega-Menü, Slider, zwölf Galerie-Layouts und Lightbox – ohne externe Abhängigkeiten."
 min_version = "0.144.0"

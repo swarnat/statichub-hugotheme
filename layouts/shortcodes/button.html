@@ -7,9 +7,9 @@ summary: "{text} → {link}"
 params:
   text: { type: string, label: Beschriftung, required: true }
   link: { type: url, label: Ziel, required: true }
-  stil: { type: select, label: Aussehen, options: ["", kontur, gross] }
+  style: { type: select, label: Aussehen, options: ["", outline, large] }
   icon: { type: string, label: Symbol, help: Name aus assets/icons }
 */ -}}
 {{- $l := .Get "link" -}}{{- $ext := hasPrefix $l "http" -}}
-<a class="btn{{ with .Get "stil" }} btn--{{ . }}{{ end }}" href="{{ partial "url.html" $l }}"{{ if $ext }} target="_blank" rel="noopener"{{ end }}>{{ with .Get "icon" }}{{ partial "icon.html" . }}{{ end }}{{ .Get "text" }}</a>
+<a class="btn{{ with .Get "style" }} btn--{{ . }}{{ end }}" href="{{ partial "url.html" $l }}"{{ if $ext }} target="_blank" rel="noopener"{{ end }}>{{ with .Get "icon" }}{{ partial "icon.html" . }}{{ end }}{{ .Get "text" }}</a>
 {{- /**/ -}}

@@ -1,0 +1,73 @@
+{{- /* Teilt die Bilder ohne Umsortieren in Zeilen auf. Gesucht ist die Folge von Zeilenmustern, bei der am wenigsten
+       beschnitten wird und sich Muster nicht wiederholen (dynamische Programmierung von hinten).
+       Muster: Name, Ruhe/Betonung, Höhe, Plätze als [Breitenanteil, Seitenverhältnis] in Lesefolge.
+       Raster und Höhe je Muster stehen in assets/css/gallery.css (.row--…). */ -}}
+{{- $rows := partialCached "inline/magazine-rows.html" . "rows" -}}
+{{- $items := .items -}}{{- $count := len $items -}}{{- $seed := .seed -}}{{- $rhythm := .rhythm -}}
+{{- if not (in (slice "balanced" "calm" "bold") $rhythm) }}{{ errorf "gallery: rhythm=%q gibt es nicht" $rhythm }}{{ end -}}
+{{- $total := len $rows -}}
+{{- $best := newScratch -}}{{- $choice := newScratch -}}
+{{- $zero := slice }}{{ range add $total 1 }}{{ $zero = $zero | append 0.0 }}{{ end -}}
+{{- $best.Set (string $count) $zero -}}
+{{- range $back := seq 1 $count -}}
+  {{- $i := sub $count $back -}}
+  {{- $options := slice -}}
+  {{- range $t, $row := $rows -}}
+    {{- $size := len $row.slots -}}{{- $next := add $i $size -}}
+    {{- if le $next $count -}}
+      {{- $cost := 0.0 -}}
+      {{- range $s, $slot := $row.slots }}{{ $cost = add $cost (math.Abs (math.Log (div $slot.ar (index $items (add $i $s)).ar))) }}{{ end -}}
+      {{- if eq $next $count }}{{ $cost = mul $cost 1.5 }}{{ if eq $size 1 }}{{ $cost = add $cost 0.4 }}{{ end }}{{ end -}}
+      {{- if eq $size 1 }}{{ $cost = add $cost 0.3 }}{{ end -}}
+      {{- if eq $row.name "solo" }}{{ $cost = add $cost 0.35 }}{{ end -}}
+      {{- if and (ne $rhythm "balanced") (ne $rhythm $row.group) }}{{ $cost = add $cost 0.25 }}{{ end -}}
+      {{- $cost = add $cost (mul 0.05 (partial "gallery/random.html" (printf "%v:%d:%s" $seed $i $row.name))) (index ($best.Get (string $next)) $t) -}}
+      {{- $options = $options | append (dict "t" $t "cost" $cost "tall" $row.tall) -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $costs := slice }}{{ $picks := slice -}}
+  {{- range $p := add $total 1 -}}
+    {{- $min := 1e9 }}{{ $pick := 0 }}{{ $tall := false }}{{ if lt $p $total }}{{ $tall = (index $rows $p).tall }}{{ end -}}
+    {{- range $options -}}
+      {{- $cost := .cost }}{{ if eq .t $p }}{{ $cost = add $cost 0.6 }}{{ end }}{{ if and $tall .tall }}{{ $cost = add $cost 0.15 }}{{ end -}}
+      {{- if lt $cost $min }}{{ $min = $cost }}{{ $pick = .t }}{{ end -}}
+    {{- end -}}
+    {{- $costs = $costs | append $min }}{{ $picks = $picks | append $pick -}}
+  {{- end -}}
+  {{- $best.Set (string $i) $costs }}{{ $choice.Set (string $i) $picks -}}
+{{- end -}}
+{{- $plan := slice }}{{ $i := 0 }}{{ $previous := $total -}}
+{{- range $count -}}
+  {{- if ge $i $count }}{{ break }}{{ end -}}
+  {{- $t := index ($choice.Get (string $i)) $previous }}{{ $row := index $rows $t -}}
+  {{- $plan = $plan | append (dict "name" $row.name "slots" $row.slots "start" $i) -}}
+  {{- $i = add $i (len $row.slots) }}{{ $previous = $t -}}
+{{- end -}}
+{{- return $plan -}}
+
+{{- define "partials/inline/magazine-rows.html" -}}
+  {{- $rows := slice -}}
+  {{- range slice
+    (slice "full" "bold" false 1 2.0)
+    (slice "panorama" "bold" false 1 3.0)
+    (slice "solo" "calm" true 0.5 0.833)
+    (slice "duo" "calm" false 0.5 1.5 0.5 1.5)
+    (slice "duo-split" "calm" false 0.667 1.667 0.333 0.833)
+    (slice "duo-split-r" "calm" false 0.333 0.833 0.667 1.667)
+    (slice "portrait-pair" "calm" true 0.5 0.852 0.5 0.852)
+    (slice "triptych" "calm" false 0.333 1.25 0.333 1.25 0.333 1.25)
+    (slice "portrait-trio" "calm" false 0.333 0.749 0.333 0.749 0.333 0.749)
+    (slice "hero-left" "bold" false 0.667 1.497 0.333 1.497 0.333 1.497)
+    (slice "hero-right" "bold" false 0.333 1.497 0.667 1.497 0.333 1.497)
+    (slice "tall-left" "bold" true 0.444 0.758 0.556 1.894 0.556 1.894)
+    (slice "tall-right" "bold" true 0.556 1.894 0.444 0.758 0.556 1.894)
+    (slice "quartet" "calm" false 0.25 0.75 0.25 0.75 0.25 0.75 0.25 0.75)
+    (slice "banner-three" "bold" true 1 2.5 0.333 1.25 0.333 1.25 0.333 1.25)
+    (slice "hero-four" "bold" false 0.5 1.0 0.5 2.0 0.25 1.0 0.25 1.0)
+    (slice "hero-five" "bold" false 0.5 1.0 0.25 1.0 0.25 1.0 0.25 1.0 0.25 1.0)
+    (slice "hero-five-right" "bold" false 0.25 1.0 0.25 1.0 0.5 1.0 0.25 1.0 0.25 1.0) -}}
+    {{- $r := . }}{{ $slots := slice }}{{ range $k := seq 3 2 (sub (len .) 1) }}{{ $slots = $slots | append (dict "w" (index $r $k) "ar" (index $r (add $k 1))) }}{{ end -}}
+    {{- $rows = $rows | append (dict "name" (index . 0) "group" (index . 1) "tall" (index . 2) "slots" $slots) -}}
+  {{- end -}}
+  {{- return $rows -}}
+{{- end -}}

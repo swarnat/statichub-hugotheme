@@ -1,5 +1,5 @@
 {{- $o := . -}}
 {{- with partialCached "find-image.html" (dict "page" .page "src" .src) .page.Path .src -}}
 {{- $big := . -}}{{- if gt .Width 1920 }}{{ $big = .Resize "1920x webp q82" }}{{ end -}}
-<a class="lb" href="{{ $big.RelPermalink }}" data-group="{{ $o.group }}"{{ with $o.caption }} data-caption="{{ . }}"{{ end }}{{ with $o.style }} style="{{ . }}"{{ end }}>{{ $o.inner }}</a>
+<a class="lb" href="{{ $big.RelPermalink }}" data-group="{{ $o.group }}"{{ with $o.caption }} data-caption="{{ . }}"{{ end }}{{ with $o.label }} aria-label="{{ . }}"{{ end }}{{ with $o.style }} style="{{ . }}"{{ end }}>{{ $o.inner }}</a>
 {{- end -}}

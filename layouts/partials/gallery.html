@@ -1,0 +1,120 @@
+{{- /* Galerie. Parameter: page, id, options (dict, Schlüssel wie beim Shortcode gallery), position (für Meldungen).
+       Kann auch direkt aus eigenen Templates aufgerufen werden. */ -}}
+{{- $page := .page -}}{{- $o := .options -}}{{- $id := .id -}}{{- $pos := .position | default .page.Path -}}
+{{- $site := site.Params.gallery -}}
+{{- $layouts := slice "grid" "justified" "masonry" "carousel" "focus" "honeycomb" "jigsaw" "scattered" "mosaic" "bubbles" "shattered" "magazine" -}}
+{{- $layout := $o.layout | default $site.layout -}}
+{{- if not (in $layouts $layout) }}{{ errorf "gallery: layout=%q gibt es nicht, möglich sind %s (%s)" $layout (delimit $layouts ", ") $pos }}{{ end -}}
+
+{{- $known := slice "images" "layout" "columns" "gap" "radius" "captions" "ratio" "height" "lastRow" "shape" "tab" "tilt" "overlap" "border" "float" "rhythm" "thumbs" "thumbSize" "buttons" "snap" "variation" -}}
+{{- range $k, $_ := $o }}{{ if not (in $known $k) }}{{ errorf "gallery: den Parameter %q gibt es nicht (%s)" $k $pos }}{{ end }}{{ end -}}
+
+{{- /* Zahlen prüfen und begrenzen: Name, Standard, kleinster, größter Wert */ -}}
+{{- $gap := cond (eq $layout "jigsaw") 0 $site.gap -}}
+{{- $n := dict -}}
+{{- range slice (slice "gap" $gap 0 64) (slice "radius" (cond (in (slice "scattered" "jigsaw") $layout) 0 $site.radius) 0 200) (slice "height" (index (dict "justified" 220 "magazine" 320) $layout | default 320) 60 1000)
+  (slice "tab" 18 8 30) (slice "tilt" 5 0 12) (slice "overlap" 12 0 20) (slice "border" 10 0 40) (slice "thumbSize" 80 40 200) (slice "variation" 0 0 999) -}}
+  {{- $k := index . 0 -}}{{- $v := string (index $o $k | default (index . 1)) -}}
+  {{- /* index … | default würde die 0 verschlucken */ -}}
+  {{- if isset $o $k }}{{ with string (index $o $k) }}{{ $v = . }}{{ end }}{{ end -}}
+  {{- if not (findRE `^[0-9]+$` $v) }}{{ errorf "gallery: %s=%q ist keine ganze Zahl (%s)" $k $v $pos }}{{ $v = "0" }}{{ end -}}
+  {{- $n = merge $n (dict $k (math.Max (index . 2) (math.Min (index . 3) (int (strings.TrimLeft "0" $v | default "0"))))) -}}
+{{- end -}}
+
+{{- /* Bilder in der Reihenfolge der Muster, jedes nur einmal; erst Page Bundle, dann assets/ */ -}}
+{{- $files := slice -}}{{- $seen := dict -}}
+{{- range split ($o.images | default "*.jpg") "," -}}
+  {{- $pattern := trim . " " -}}
+  {{- with $pattern -}}
+    {{- $found := $page.Resources.Match . -}}
+    {{- if not $found }}{{ $found = resources.Match . }}{{ end -}}
+    {{- if not $found }}{{ warnf "gallery: keine Bilder für %q (%s)" $pattern $pos }}{{ end -}}
+    {{- range $found -}}
+      {{- if and (eq .ResourceType "image") (not (index $seen .Name)) }}{{ $files = $files | append . }}{{ $seen = merge $seen (dict .Name true) }}{{ end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- $items := slice -}}
+{{- range $i, $f := $files -}}
+  {{- $r := partialCached "find-image.html" (dict "page" $page "src" .Name) $page.Path .Name -}}
+  {{- $title := cond (eq (path.Base .Title) (path.Base .Name)) "" .Title -}}
+  {{- $ar := 1.5 -}}{{- if ne $r.MediaType.SubType "svg" }}{{ $ar = div (float $r.Width) $r.Height }}{{ end -}}
+  {{- $focus := .Params.focus | default "" -}}
+  {{- if and $focus (not (findRE `^[0-9.]+% [0-9.]+%$` $focus)) }}{{ errorf "gallery: focus=%q bei %s, erwartet wird z. B. \"50%% 20%%\"" $focus .Name }}{{ $focus = "" }}{{ end -}}
+  {{- $items = $items | append (dict "i" $i "src" .Name "ar" $ar "title" $title "text" (.Params.caption | default "") "alt" (.Params.alt | default "") "focus" $focus "emphasis" (math.Max 1 (math.Min 3 (int (.Params.emphasis | default 1))))) -}}
+{{- end -}}
+{{- $count := len $items -}}
+
+{{- /* Spalten für Handy, Tablet, Desktop */ -}}
+{{- $cols := slice -}}
+{{- $raw := split (string ($o.columns | default (cond (in (slice "honeycomb" "jigsaw") $layout) 4 3))) "," -}}
+{{- range $raw }}{{ $c := trim . " " }}{{ if not (findRE `^[1-9][0-9]?$` $c) }}{{ errorf "gallery: columns=%q, erwartet wird 4 oder 2,3,4 (%s)" (delimit $raw ",") $pos }}{{ $c = "3" }}{{ end }}{{ $cols = $cols | append (int (math.Min 12 (int $c))) }}{{ end -}}
+{{- if eq (len $cols) 1 }}{{ $c := index $cols 0 }}{{ $cols = slice (int (math.Min 2 $c)) (int (math.Min 3 $c)) $c }}{{ end -}}
+{{- if eq (len $cols) 2 }}{{ $cols = $cols | append (index $cols 1) }}{{ end -}}
+
+{{- $ratios := dict "1:1" 1.0 "4:3" 1.33333 "3:2" 1.5 "16:9" 1.77778 "2:3" 0.66667 -}}
+{{- $ratio := 0.0 -}}
+{{- with $o.ratio }}{{ $ratio = index $ratios . }}{{ if not $ratio }}{{ errorf "gallery: ratio=%q gibt es nicht (%s)" . $pos }}{{ $ratio = 1.5 }}{{ end }}{{ end -}}
+{{- $captions := $o.captions | default $site.captions | default "none" -}}
+{{- if not (in (slice "none" "below" "slide-up" "slide-down" "cover" "fade") $captions) }}{{ errorf "gallery: captions=%q gibt es nicht (%s)" $captions $pos }}{{ end -}}
+{{- /* Unter dem Bild ist nur in Anordnungen mit freier Höhe Platz */ -}}
+{{- if and (eq $captions "below") (not (in (slice "grid" "justified" "carousel" "focus") $layout)) }}{{ $captions = "fade" }}{{ end -}}
+
+{{- $css := printf "--gap:%.0fpx;--r:%.0fpx;--c1:%d;--c2:%d;--c3:%d" $n.gap $n.radius (index $cols 0) (index $cols 1) (index $cols 2) -}}
+{{- $mods := slice -}}
+{{- $ctx := dict "page" $page "group" $id "captions" $captions "layout" $layout "cols" $cols "n" $n "count" $count "ratio" $ratio "id" $id "rhythm" ($o.rhythm | default "balanced") -}}
+{{- $data := "" -}}
+{{- if and $ratio (in (slice "grid" "focus") $layout) }}{{ $css = printf "%s;--ratio:%.5f" $css $ratio }}{{ $mods = $mods | append "gallery--ratio" }}{{ end -}}
+{{- if in (slice "justified" "carousel" "magazine") $layout }}{{ $css = printf "%s;--h:%.0f" $css $n.height }}{{ end -}}
+{{- if and (eq $layout "justified") (eq $o.lastRow "fill") }}{{ $mods = $mods | append "gallery--fill" }}{{ end -}}
+{{- if and (eq $layout "honeycomb") (eq $o.shape "diamond") }}{{ $mods = $mods | append "gallery--diamond" }}{{ end -}}
+{{- if and (eq $layout "carousel") (eq $o.snap "center") }}{{ $mods = $mods | append "gallery--snap-center" }}{{ end -}}
+{{- if eq $layout "focus" }}{{ $css = printf "%s;--thumb:%.0fpx" $css $n.thumbSize }}{{ if eq $o.thumbs "side" }}{{ $mods = $mods | append "gallery--side" }}{{ end }}{{ end -}}
+{{- if and (eq $layout "bubbles") (eq (printf "%v" $o.float) "true") }}{{ $mods = $mods | append "gallery--float" }}{{ end -}}
+{{- if in (slice "mosaic" "bubbles" "shattered") $layout -}}
+  {{- /* Die Fläche hat schon ohne JavaScript ihr endgültiges Format, darin steht ein schlichtes Raster (--g) */ -}}
+  {{- $wide := $ratio | default 1.6 -}}
+  {{- range $k, $a := slice (math.Min 0.8 $wide) (math.Min 1 $wide) $wide -}}
+    {{- $css = printf "%s;--a%d:%.4f;--g%d:%.0f" $css (add $k 1) $a (add $k 1) (math.Max 1 (math.Round (math.Sqrt (mul $count (float $a))))) -}}
+  {{- end -}}
+  {{- $data = printf ` data-plan="%s" data-seed="%.0f"` $layout $n.variation -}}
+{{- end -}}
+{{- if eq $layout "jigsaw" }}{{ $css = printf "%s;--tab:%.0f;--ar:%.5f" $css $n.tab ($ratio | default 1.0) }}{{ end -}}
+{{- if eq $layout "scattered" -}}
+  {{- $a := $ratio | default 1.5 -}}
+  {{- $s := add 1 (div $n.overlap 100.0) -}}{{- $t := mul $n.tilt 0.0174533 -}}{{- $off := div (math.Min 10 (mul $n.overlap 0.7)) 100.0 -}}
+  {{- $bx := add $off (sub (div (add (mul $s (math.Cos $t)) (div (mul $s (math.Sin $t)) $a)) 2) 0.5) -}}
+  {{- $by := add (div $off $a) (sub (div (add (mul $s (math.Sin $t)) (div (mul $s (math.Cos $t)) $a)) 2) (div 0.5 $a)) -}}
+  {{- $css = printf "%s;--ar:%.5f;--s:%.3f;--border:%.0fpx;--bx:%.3f;--by:%.3f" $css $a $s $n.border $bx $by -}}
+{{- end -}}
+{{- $masonry := dict -}}
+{{- if eq $layout "masonry" }}{{ $masonry = partial "gallery/masonry.html" (dict "items" $items "cols" $cols) }}{{ end -}}
+
+{{- if $count }}
+<div class="gallery gallery--{{ $layout }} gallery--cap-{{ $captions }}{{ range $mods }} {{ . }}{{ end }}"{{ $data | safeHTMLAttr }} style="{{ $css | safeCSS }}">
+{{- if eq $layout "jigsaw" }}{{ partial "gallery/jigsaw-paths.html" (dict "id" $id "tab" $n.tab "ratio" ($ratio | default 1.0) "count" $count "cols" $cols "seed" $n.variation) }}{{ end -}}
+{{- if in (slice "carousel" "focus") $layout }}
+{{ $isFocus := eq $layout "focus" -}}
+<div class="strip" data-strip data-status="{{ T "ofTotal" }}">
+<div class="strip__view" tabindex="0" role="region" aria-label="{{ T "gallery" }}">
+<ul class="gallery__items" role="list">{{ range $items }}{{ partial "gallery/item.html" (dict "item" . "ctx" $ctx) }}{{ end }}</ul></div>
+{{- if ne (printf "%v" $o.buttons) "false" }}
+<div class="strip__nav" hidden><button type="button" data-prev aria-label="{{ T "prev" }}">{{ partial "icon.html" "chevron-left" }}</button><button type="button" data-next aria-label="{{ T "next" }}">{{ partial "icon.html" "chevron-right" }}</button></div>
+{{- end }}
+{{- if $isFocus }}
+<ul class="strip__thumbs" role="list">{{ range $items }}<li><a href="#{{ $id }}-{{ .i }}" aria-label="{{ T "showImage" (add .i 1) }}">{{ partial "img.html" (dict "page" $page "src" .src "alt" "" "ratio" 1 "widths" (slice 160 320) "sizes" (printf "%.0fpx" $n.thumbSize)) }}</a></li>{{ end }}</ul>
+{{- else }}
+<p class="strip__status" aria-live="polite" hidden></p>
+{{- end }}
+</div>
+{{- else if eq $layout "magazine" }}
+<ul class="gallery__items" role="list">
+{{- range partial "gallery/magazine.html" (dict "items" $items "seed" $n.variation "rhythm" $ctx.rhythm) -}}
+<li class="gallery__row row--{{ .name }}"><ul role="list">{{ $row := . }}{{ range $k, $slot := .slots }}{{ $it := index $items (add $row.start $k) }}{{ partial "gallery/item.html" (dict "item" $it "ctx" $ctx "slot" $slot "area" (substr "abcde" $k 1)) }}{{ end }}</ul></li>
+{{- end -}}
+</ul>
+{{- else }}
+<ul class="gallery__items" role="list"{{ with $masonry.css }} style="{{ . | safeCSS }}"{{ end }}>{{ range $k, $_ := $items }}{{ partial "gallery/item.html" (dict "item" . "ctx" $ctx "css" (index ($masonry.items | default slice) $k)) }}{{ end }}</ul>
+{{- end }}
+</div>
+{{- end -}}

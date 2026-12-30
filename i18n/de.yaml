@@ -8,6 +8,9 @@ prev: Zurück
 next: Weiter
 pause: Automatischen Wechsel anhalten
 slide: Bild
+gallery: Bildergalerie
+showImage: "Bild {{ . }} anzeigen"
+ofTotal: "{current} von {total}"
 lightbox: Bildansicht
 breadcrumbs: Pfad
 home: Start
@@ -16,4 +19,5 @@ notFound: Seite nicht gefunden
 required: Pflichtfeld
 choose: Bitte wählen
 send: Absenden
+privacy: '<a href="{{ .url }}">Datenschutzerklärung</a> gelesen und akzeptiert'
 noEndpoint: "Vorschau: Für dieses Formular ist noch kein Empfänger eingerichtet (params.forms.action)."

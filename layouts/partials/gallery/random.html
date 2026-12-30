@@ -1,0 +1,2 @@
+{{- /* Zufallszahl 0 bis 1, für denselben Schlüssel immer dieselbe: Ein neuer Build ändert keine Anordnung. */ -}}
+{{- return (div (mod (hash.FNV32a (md5 .)) 100000) 100000.0) -}}

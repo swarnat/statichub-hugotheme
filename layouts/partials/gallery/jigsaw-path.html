@@ -1,0 +1,19 @@
+{{- $d := div .tab 100.0 -}}{{- $h := div 1.0 .ratio -}}{{- $bw := add 1 (mul 2 $d) -}}{{- $bh := add $h (mul 2 $d) -}}
+{{- /* Je Seite: Start x y, Richtung x y, Normale nach außen x y, Länge */ -}}
+{{- $edges := slice (slice $d $d 1 0 0 -1 1.0) (slice (add 1 $d) $d 0 1 1 0 $h) (slice (add 1 $d) (add $d $h) -1 0 0 1 1.0) (slice $d (add $d $h) 0 -1 -1 0 $h) -}}
+{{- /* Nase als Bézierkurven: u entlang der Seite, v nach außen (1 = volle Tiefe) */ -}}
+{{- $knob := slice "L" 0.37 0 "C" 0.41 0 " " 0.43 0.12 " " 0.42 0.30 "C" 0.41 0.45 " " 0.33 0.50 " " 0.33 0.72 "C" 0.33 0.95 " " 0.42 1 " " 0.5 1 "C" 0.58 1 " " 0.67 0.95 " " 0.67 0.72 "C" 0.67 0.50 " " 0.59 0.45 " " 0.58 0.30 "C" 0.57 0.12 " " 0.59 0 " " 0.63 0 "L" 1 0 -}}
+{{- $path := printf "M%.4f %.4f" (div $d $bw) (div $d $bh) -}}
+{{- $code := .code -}}
+{{- range $s, $e := $edges -}}
+  {{- $side := substr $code $s 1 -}}
+  {{- $sign := cond (eq $side "2") -1.0 1.0 -}}
+  {{- $points := cond (eq $side "0") (slice "L" 1 0) $knob -}}
+  {{- range $p := seq 0 3 (sub (len $points) 1) -}}
+    {{- $u := mul (index $points (add $p 1)) (index $e 6) -}}{{- $v := mul (index $points (add $p 2)) $sign $d -}}
+    {{- $x := add (index $e 0) (mul $u (index $e 2)) (mul $v (index $e 4)) -}}
+    {{- $y := add (index $e 1) (mul $u (index $e 3)) (mul $v (index $e 5)) -}}
+    {{- $path = printf "%s%s%.4f %.4f" $path (index $points $p) (div (float $x) $bw) (div (float $y) $bh) -}}
+  {{- end -}}
+{{- end -}}
+{{- return (printf "%sZ" $path) -}}

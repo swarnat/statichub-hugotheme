@@ -1,0 +1,34 @@
+{{- /* @editor
+label: Ebene
+icon: 🅰
+description: Frei platzierter Text oder Knopf auf einem Slide, der animiert erscheint.
+group: Slider
+parents: [slide]
+palette: false
+summary: "{text}"
+badge: from
+params:
+  text: { type: string, label: Text, required: true }
+  link: { type: url, label: Ziel, help: Mit Ziel wird die Ebene ein Knopf. }
+  x: { type: number, label: Position waagerecht (%), default: "50", help: "Mitte der Ebene: 0 = links, 100 = rechts" }
+  y: { type: number, label: Position senkrecht (%), default: "50", help: "0 = oben, 100 = unten" }
+  size: { type: number, label: Schriftgröße, help: In Prozent der Bühnenbreite. Titel etwa 7. }
+  from: { type: select, label: Erscheint, options: ["", left, right, top, bottom, rise, zoom, flip, tumble, spin, fade, none] }
+  start: { type: number, label: Beginn nach (Sekunden), default: "0" }
+  duration: { type: number, label: Dauer (Sekunden), default: "1.2" }
+  font: { type: select, label: Schrift, options: ["", heading, text, script] }
+  color: { type: color, label: Farbe }
+*/ -}}
+{{- $n := dict -}}
+{{- range $k, $d := dict "x" "50" "y" "50" "size" "" "start" "0" "duration" "1.2" -}}
+  {{- $v := replace (string ($.Get $k | default $d)) "," "." -}}
+  {{- if and $v (not (findRE `^-?[0-9.]+$` $v)) }}{{ errorf "layer: %s=%q ist keine Zahl (%s)" $k $v $.Position }}{{ end -}}
+  {{- $n = merge $n (dict $k $v) -}}
+{{- end -}}
+{{- $link := .Get "link" -}}
+{{- $style := printf "--x:%s%%;--y:%s%%;--delay:%ss;--dur:%ss" $n.x $n.y $n.start $n.duration -}}
+{{- with $n.size }}{{ $style = printf "%s;--size:%s" $style . }}{{ end -}}
+{{- with .Get "color" }}{{ if findRE `^#[0-9a-fA-F]{3,8}$` . }}{{ $style = printf "%s;color:%s" $style . }}{{ end }}{{ end -}}
+<div class="layer layer--{{ if $link }}button{{ else }}{{ .Get "font" | default "heading" }}{{ end }}" data-anim="{{ .Get "from" | default "rise" }}" style="{{ $style | safeCSS }}">
+{{- if $link }}<a class="btn btn--large" href="{{ partial "url.html" $link }}">{{ .Get "text" }}</a>{{ else }}{{ .Get "text" }}{{ end -}}
+</div>

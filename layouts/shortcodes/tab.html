@@ -4,11 +4,11 @@ icon: 📄
 group: Aufbau
 parents: [tabs]
 palette: false
-summary: "{titel}"
+summary: "{title}"
 params:
-  titel: { type: string, label: Beschriftung, required: true }
+  title: { type: string, label: Beschriftung, required: true }
 */ -}}
-{{- $t := .Get "titel" -}}
+{{- $t := .Get "title" -}}
 <section class="tab" id="{{ $t | anchorize }}"><h2 class="tab__title">{{ $t }}</h2>
 {{ .Inner | .Page.RenderString (dict "display" "block") }}
 </section>

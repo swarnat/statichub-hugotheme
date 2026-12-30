@@ -1,0 +1,12 @@
+{{- /* @editor
+label: Spalte
+icon: ▯
+group: Aufbau
+parents: [columns]
+palette: false
+params:
+  center: { type: boolean, label: Text zentrieren }
+*/ -}}
+<div class="col{{ if eq (printf "%v" (.Get "center")) "true" }} center{{ end }}">
+{{ .Inner | .Page.RenderString (dict "display" "block") }}
+</div>

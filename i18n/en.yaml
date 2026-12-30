@@ -8,6 +8,9 @@ prev: Previous
 next: Next
 pause: Pause automatic rotation
 slide: Image
+gallery: Image gallery
+showImage: "Show image {{ . }}"
+ofTotal: "{current} of {total}"
 lightbox: Image viewer
 breadcrumbs: Breadcrumbs
 home: Home
@@ -16,4 +19,5 @@ notFound: Page not found
 required: required
 choose: Please choose
 send: Send
+privacy: 'I have read and accept the <a href="{{ .url }}">privacy policy</a>'
 noEndpoint: "Preview: no recipient is configured for this form yet (params.forms.action)."

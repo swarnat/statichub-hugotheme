@@ -1,5 +1,5 @@
 {{- $page := . -}}
-{{ with site.Params.footer.edge }}{{ partial "edge.html" (dict "form" . "class" "edge--footer") }}{{ end }}
+{{ with site.Params.footer.edge }}{{ partial "edge.html" (dict "shape" . "class" "edge--footer") }}{{ end }}
 <footer class="footer">
   {{- with site.Params.footer.columns }}
   <div class="container footer__cols">

@@ -10,5 +10,5 @@
       <li aria-current="page">{{ .LinkTitle }}</li></ol></nav>{{ end }}
   </div>
 </section>
-{{ with site.Params.banner.edge }}{{ partial "edge.html" (dict "form" . "class" "") }}{{ end }}
+{{ with site.Params.banner.edge }}{{ partial "edge.html" (dict "shape" . "class" "") }}{{ end }}
 {{- else }}<div class="container page-title"><h1>{{ .Params.headline | default .Title }}</h1></div>{{ end -}}

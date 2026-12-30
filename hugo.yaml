@@ -39,11 +39,16 @@ params:
     height: 300px
     overlay: 0.35
     breadcrumbs: true
-    edge: ""             # Kante unter dem Seitenkopf: welle | schraege | bogen | berge | eigene aus assets/kanten/
+    edge: ""             # Kante unter dem Seitenkopf: wave | slant | arc | mountains | eigene aus assets/edges/
   footer:
     columns: []
     edge: ""             # Kante über dem Footer
     copyright: ""
+  gallery:               # Standard für alle Galerien, jede kann es überschreiben
+    layout: grid
+    gap: 8               # px
+    radius: 0            # px
+    captions: none       # none | below | slide-up | slide-down | cover | fade
   floatingButton: {}
   backToTop: true
   forms:

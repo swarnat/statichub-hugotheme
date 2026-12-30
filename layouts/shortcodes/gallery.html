@@ -1,0 +1,32 @@
+{{- /* @editor
+label: Galerie
+icon: 🏞
+description: Bilder als Galerie in zwölf Anordnungen, auf Klick groß.
+group: Bilder
+paired: false
+summary: "{images}"
+badge: layout
+params:
+  images: { type: string, label: Bilder, required: true, default: "*.jpg", help: "Dateinamen oder Muster mit Komma, z. B. haus.jpg, zimmer-*" }
+  layout: { type: select, label: Anordnung, options: ["", grid, justified, masonry, carousel, focus, honeycomb, jigsaw, scattered, mosaic, bubbles, shattered, magazine] }
+  columns: { type: string, label: Spalten, help: "grid, masonry, honeycomb, jigsaw, scattered: 4 oder 2,3,4 für Handy, Tablet, Desktop" }
+  gap: { type: number, label: Abstand (px) }
+  radius: { type: number, label: Eckenradius (px) }
+  captions: { type: select, label: Beschriftung, options: ["", none, below, slide-up, slide-down, cover, fade], help: Titel und Text der Bilder stehen im Front Matter unter resources. }
+  ratio: { type: select, label: Seitenverhältnis, options: ["", "1:1", "4:3", "3:2", "16:9", "2:3"], help: "Der Bilder (grid, jigsaw, scattered, focus) oder der ganzen Fläche (mosaic, bubbles, shattered)" }
+  height: { type: number, label: Zeilenhöhe (px), help: "justified, carousel, magazine" }
+  lastRow: { type: select, label: Letzte Zeile, options: ["", natural, fill], help: justified }
+  shape: { type: select, label: Wabenform, options: ["", hexagon, diamond], help: honeycomb }
+  tab: { type: number, label: Nasengröße (%), help: "jigsaw, 8 bis 30" }
+  tilt: { type: number, label: Neigung (Grad), help: "scattered, 0 bis 12" }
+  overlap: { type: number, label: Überlappung (%), help: "scattered, 0 bis 20" }
+  border: { type: number, label: Fotorand (px), help: scattered }
+  float: { type: boolean, label: Sanft schweben, help: bubbles }
+  rhythm: { type: select, label: Rhythmus, options: ["", balanced, calm, bold], help: magazine }
+  thumbs: { type: select, label: Vorschaubilder, options: ["", bottom, side], help: focus }
+  thumbSize: { type: number, label: Größe der Vorschaubilder (px), help: focus }
+  buttons: { type: select, label: Pfeile, options: ["", "true", "false"], help: carousel }
+  snap: { type: select, label: Einrasten, options: ["", start, center], help: carousel }
+  variation: { type: number, label: Variante, help: "Andere Zahl, andere Anordnung: jigsaw, scattered, mosaic, shattered, magazine, bubbles" }
+*/ -}}
+{{- partial "gallery.html" (dict "page" .Page "options" .Params "position" (string .Position) "id" (printf "g%s-%d" (md5 .Page.Path | truncate 6 "") .Ordinal)) -}}

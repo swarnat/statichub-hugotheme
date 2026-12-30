@@ -1,0 +1,14 @@
+{{- /* @editor
+label: Spalten
+icon: ▥
+description: Inhalte nebeneinander, auf dem Handy untereinander.
+group: Aufbau
+children: [column]
+layout: row
+template: '{{< column >}}Text{{< /column >}}{{< column >}}Text{{< /column >}}'
+params:
+  ratio: { type: select, label: Aufteilung, options: ["", "2:1", "1:2", "1:1:1", "1:1:1:1"] }
+  middle: { type: boolean, label: Senkrecht zentrieren }
+*/ -}}
+{{- $t := slice -}}{{- range split (.Get "ratio" | default "1:1") ":" }}{{ $t = $t | append (printf "minmax(0,%dfr)" (int .)) }}{{ end -}}
+<div class="cols{{ if eq (printf "%v" (.Get "middle")) "true" }} cols--middle{{ end }}" style="--tpl:{{ delimit $t " " | safeCSS }}">{{ .Inner }}</div>

@@ -1,0 +1,6 @@
+{{- /* Umrisse aller vorkommenden Puzzleteile als clipPath. Das Bild ist um die Nasentiefe größer als sein Feld. */ -}}
+{{- $o := . -}}{{- $codes := slice -}}
+{{- range $n := .cols }}{{ range $i := $o.count }}{{ $codes = $codes | append (partial "gallery/jigsaw-code.html" (dict "i" $i "count" $o.count "cols" $n "seed" $o.seed)) }}{{ end }}{{ end -}}
+<svg class="gallery__defs" width="0" height="0" aria-hidden="true" focusable="false"><defs>
+{{- range uniq $codes }}<clipPath id="{{ $o.id }}-{{ . }}" clipPathUnits="objectBoundingBox"><path d="{{ partialCached "gallery/jigsaw-path.html" (dict "code" . "tab" $o.tab "ratio" $o.ratio) . $o.tab $o.ratio }}"/></clipPath>{{ end -}}
+</defs></svg>

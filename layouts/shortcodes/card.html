@@ -1,0 +1,20 @@
+{{- /* @editor
+label: Link-Karte
+icon: 🗒
+group: Aufbau
+parents: [cards]
+palette: false
+imageDrop: image
+summary: "{title} → {link}"
+params:
+  title: { type: string, label: Titel, required: true }
+  link: { type: url, label: Ziel, required: true }
+  subtitle: { type: string, label: Untertitel }
+  image: { type: image, label: Bild }
+  color: { type: color, label: Akzentfarbe }
+*/ -}}
+{{- $l := .Get "link" -}}
+<a class="linkcard" href="{{ partial "url.html" $l }}"{{ with .Get "color" }} style="--accent:{{ . }}"{{ end }}{{ if strings.HasSuffix $l ".pdf" }} target="_blank"{{ end }}>
+<span class="linkcard__text"><strong>{{ .Get "title" }}</strong>{{ with .Get "subtitle" }}<small>{{ . }}</small>{{ end }}</span>
+{{ with .Get "image" }}{{ partial "img.html" (dict "page" $.Page "src" . "ratio" 1 "widths" (slice 100 200) "sizes" "100px") }}{{ end }}
+</a>

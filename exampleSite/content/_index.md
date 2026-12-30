@@ -1,22 +1,28 @@
 ---
-title: Musterhaus
+title: Sample House
 header: { mode: transparent }
 ---
 
-{{< slider hoehe="voll" >}}
-{{< slide bild="morgen.jpg" zoom="true" >}}
-{{< ebene text="Frei " x="30" y="25" groesse="9" von="links" start="0.2" >}}
-{{< ebene text="platzierte" x="55" y="38" groesse="6" von="wenden" start="0.5" >}}
-{{< ebene text="Ebenen" x="68" y="55" groesse="9" von="rechts" start="0.2" >}}
-{{< ebene text="Alle Bausteine" link="/bausteine/" x="50" y="85" von="unten" start="1.2" >}}
+{{< slider height="full" >}}
+{{< slide image="images/sunset.jpg" zoom="true" >}}
+{{< layer text="Freely" x="30" y="25" size="9" from="left" start="0.2" >}}
+{{< layer text="placed" x="55" y="38" size="6" from="flip" start="0.5" >}}
+{{< layer text="Layers" x="68" y="55" size="9" from="right" start="0.2" >}}
+{{< layer text="See all elements" link="/elements/" x="50" y="85" from="bottom" start="1.2" >}}
 {{< /slide >}}
-{{< slide bild="wald.jpg" titel="Oder ganz einfach" text="Titel, Text und Knopf ohne Positionen" >}}
-{{< button text="Kontakt" link="/kontakt/" stil="gross" >}}
+{{< slide image="images/alps.jpg" title="Or keep it simple" text="Title, text and button without any positions" >}}
+{{< button text="Contact" link="/contact/" style="large" >}}
 {{< /slide >}}
 {{< /slider >}}
 
-{{< kante form="welle" >}}
+{{< edge shape="wave" >}}
 
-<h1 class="center">Demo des StaticHub-Themes</h1>
+<h1 class="center">StaticHub theme demo</h1>
 
-Alle Bilder dieser Demo sind generiert.
+<p class="center">Header variants, mega menu, slider, twelve gallery layouts and forms. All pictures on this site are generated.</p>
+
+{{< cards >}}
+{{< card title="Galleries" subtitle="Twelve layouts" link="/galleries/" image="images/aurora.jpg" >}}
+{{< card title="Elements" subtitle="Every shortcode" link="/elements/" image="images/alps.jpg" color="#c2571a" >}}
+{{< card title="Headers" subtitle="Per page" link="/headers/" image="images/sunset.jpg" color="#7a3b8f" >}}
+{{< /cards >}}

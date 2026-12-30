@@ -1,0 +1,98 @@
+// Takes all documentation screenshots (1920x1080) from exampleSite.
+//   npm run screenshots                 all
+//   npm run screenshots -- gallery-     only names starting with "gallery-"
+// Needs Hugo extended, and once: npx playwright install chromium
+import { spawn } from 'node:child_process';
+import { createServer } from 'node:net';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { chromium } from 'playwright';
+import sharp from 'sharp';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '../..');
+const out = join(root, 'pages/public/screenshots');
+const only = process.argv[2] ?? '';
+
+// The section below a heading, right under the sticky header
+const section = (id) => async (page) => {
+  await page.locator(`#${id}`).evaluate((el) => scrollTo({ top: el.getBoundingClientRect().top + scrollY - 110, behavior: 'instant' }));
+};
+const gallery = (name, id = name, action) => [`gallery-${name}`, '/galleries/', async (page) => {
+  await section(id)(page);
+  await action?.(page);
+}];
+
+const shots = [
+  ['home', '/'],
+  ['slider-simple', '/', (page) => page.locator('.slider [data-next]').click()],
+  ['menu-mega', '/', (page) => page.locator('.nav a', { hasText: 'Galleries' }).first().hover()],
+  ['menu-nested', '/headers/', async (page) => {
+    await page.locator('.nav a', { hasText: 'Headers' }).first().hover();
+    await page.locator('.nav').getByText('Variants', { exact: true }).hover();
+  }],
+  ['menu-mobile', '/', (page) => page.locator('.burger').click(), { width: 390, height: 844 }],
+  ['header-split', '/headers/split/'],
+  ['header-center', '/headers/center/'],
+  ['layers', '/elements/', section('animations')],
+  ['columns', '/elements/', section('columns')],
+  ['images', '/elements/', section('images')],
+  ['tiles', '/elements/', section('tiles')],
+  ['tabs', '/elements/', section('tabs')],
+  ['form', '/contact/'],
+  ['footer', '/elements/', (page) => page.evaluate(() => scrollTo({ top: 1e6, behavior: 'instant' }))],
+  gallery('grid'),
+  gallery('grid-square', 'grid-square', (page) => page.locator('#grid-square + .gallery .lb').nth(1).hover()),
+  gallery('justified'),
+  gallery('masonry'),
+  gallery('carousel'),
+  gallery('focus'),
+  gallery('focus-side'),
+  gallery('honeycomb', 'honeycomb', (page) => page.locator('#honeycomb + .gallery .lb').nth(6).hover()),
+  gallery('diamond'),
+  gallery('jigsaw', 'jigsaw', (page) => page.locator('#jigsaw + .gallery .lb').nth(7).hover()),
+  gallery('scattered'),
+  gallery('mosaic'),
+  gallery('bubbles'),
+  gallery('shattered'),
+  gallery('magazine'),
+  ['lightbox', '/galleries/', async (page) => {
+    await page.locator('#justified + .gallery .lb').first().click();
+    await page.locator('.lightbox [data-next]').click();
+  }],
+].filter(([name]) => name.startsWith(only));
+
+const port = await new Promise((resolve) => {
+  const s = createServer().listen(0, () => { const { port } = s.address(); s.close(() => resolve(port)); });
+});
+const base = `http://localhost:${port}`;
+const server = spawn('hugo', ['server', '-s', join(root, 'exampleSite'), '-p', String(port), '-b', base, '--disableLiveReload', '--quiet'], { stdio: 'inherit' });
+
+let browser;
+try {
+  for (let i = 0; ; i++) {
+    try { await fetch(base); break; } catch (e) { if (i > 100) throw e; await new Promise((r) => { setTimeout(r, 200); }); }
+  }
+  browser = await chromium.launch();
+  const queue = [...shots];
+  // Four pages at a time
+  await Promise.all([1, 2, 3, 4].map(async () => {
+    for (let shot; (shot = queue.shift());) {
+      const [name, path, action, size] = shot;
+      const page = await browser.newPage({ viewport: size ?? { width: 1920, height: 1080 } });
+      await page.goto(base + path);
+      await page.evaluate(async () => {
+        document.querySelectorAll('img').forEach((i) => { i.loading = 'eager'; });
+        await Promise.all([...document.images].map((i) => i.decode().catch(() => {})));
+      });
+      await action?.(page);
+      await page.waitForTimeout(2600); // entrance animations
+      const file = join(out, `${name}.webp`);
+      await sharp(await page.screenshot()).webp({ quality: 86 }).toFile(file);
+      console.log(name);
+      await page.close();
+    }
+  }));
+} finally {
+  await browser?.close();
+  server.kill();
+}

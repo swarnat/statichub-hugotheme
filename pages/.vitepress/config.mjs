@@ -1,0 +1,54 @@
+import { defineConfig } from 'vitepress';
+
+export default defineConfig({
+  title: 'StaticHub Theme',
+  description: 'Documentation of the StaticHub theme for Hugo',
+  lang: 'en',
+  base: '/statichub-hugotheme/',
+  srcExclude: ['README.md'],
+  // Hugo's shortcode syntax inside Markdown
+  markdown: { languageAlias: { hugo: 'md', 'go-html-template': 'html' } },
+  themeConfig: {
+    nav: [
+      { text: 'Guide', link: '/getting-started' },
+      { text: 'Shortcodes', link: '/shortcodes/' },
+      { text: 'Galleries', link: '/galleries/' },
+    ],
+    sidebar: [
+      {
+        text: 'Guide',
+        items: [
+          { text: 'Getting started', link: '/getting-started' },
+          { text: 'Configuration', link: '/configuration' },
+          { text: 'Header and menu', link: '/header-and-menu' },
+          { text: 'Pages and images', link: '/pages-and-images' },
+          { text: 'Customizing', link: '/customizing' },
+          { text: 'Migrating to English names', link: '/migration' },
+        ],
+      },
+      {
+        text: 'Shortcodes',
+        items: [
+          { text: 'Overview', link: '/shortcodes/' },
+          { text: 'Slider and layers', link: '/shortcodes/slider' },
+          { text: 'Edge', link: '/shortcodes/edge' },
+          { text: 'Structure', link: '/shortcodes/structure' },
+          { text: 'Text and images', link: '/shortcodes/content' },
+          { text: 'Forms', link: '/shortcodes/forms' },
+        ],
+      },
+      {
+        text: 'Galleries',
+        items: [
+          { text: 'Using galleries', link: '/galleries/' },
+          { text: 'The twelve layouts', link: '/galleries/layouts' },
+          { text: 'Lightbox', link: '/galleries/lightbox' },
+        ],
+      },
+    ],
+    search: { provider: 'local' },
+    outline: [2, 3],
+    socialLinks: [{ icon: 'github', link: 'https://github.com/swarnat/statichub-hugotheme' }],
+    editLink: { pattern: 'https://github.com/swarnat/statichub-hugotheme/edit/main/pages/:path' },
+  },
+});

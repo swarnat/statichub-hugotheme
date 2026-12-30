@@ -26,7 +26,7 @@ Some blocks contain others and need a closing tag:
 | [`button`](/shortcodes/content#button) | Link that stands out |
 | [`image`](/shortcodes/content#image) | Single picture with a large view |
 | [`tiles`](/shortcodes/content#tiles), `tile` | Square tiles with pictures and text |
-| [`form`](/shortcodes/forms), `field` | Enquiry form |
+| [`form`](/shortcodes/forms), `step`, `field` | Forms with steps, columns and conditions |
 | [`gallery`](/galleries/) | Pictures in twelve layouts |
 
 ## Conventions

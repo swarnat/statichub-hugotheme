@@ -52,4 +52,5 @@ params:
   floatingButton: {}
   backToTop: true
   forms:
-    action: ""
+    action: ""           # Empfänger, siehe pages/shortcodes/forms.md
+    design: classic      # classic | floating | minimal | dark-focus | guided-card | animated-float | surprise-motion

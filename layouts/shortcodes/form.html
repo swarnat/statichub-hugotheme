@@ -1,20 +1,54 @@
 {{- /* @editor
 label: Formular
 icon: ✉
-description: Anfrageformular. Den Empfänger legt die Technik in der Konfiguration fest.
+description: Anfrageformular, auch in mehreren Schritten. Den Empfänger legt die Technik in der Konfiguration fest.
 group: Formular
-children: [field]
+children: [field, step, columns, text]
 template: '{{< field name="name" label="Name" required="true" >}}'
 params:
   name: { type: string, label: Betreff, required: true }
+  design: { type: select, label: Aussehen, options: ["", classic, floating, minimal, dark-focus, guided-card, animated-float, surprise-motion] }
+  columns: { type: number, label: Felder nebeneinander, help: "1 bis 3, Standard 2" }
+  progress: { type: select, label: Fortschrittsanzeige bei Schritten, options: ["", numbers, dots, bar, text] }
+  submit: { type: string, label: Text des Sendeknopfs }
   privacy: { type: url, label: Link zur Datenschutzerklärung }
 */ -}}
-{{- $action := site.Params.forms.action -}}{{- $id := printf "f%s" (md5 (printf "%s%s" .Page.Path (.Get "name")) | truncate 6 "") -}}
-<form class="form"{{ with $action }} action="{{ . }}" method="post"{{ end }}>
-<input type="hidden" name="_form" value="{{ .Get "name" }}">
-<div class="form__trap" aria-hidden="true"><label>Website <input name="_website" tabindex="-1" autocomplete="off"></label></div>
-<div class="form__grid">{{ .Inner }}</div>
-{{ with .Get "privacy" }}<p class="form__check"><input type="checkbox" id="{{ $id }}-privacy" name="privacy" value="yes" required><label for="{{ $id }}-privacy">{{ T "privacy" (dict "url" (partial "url.html" .)) | safeHTML }} <abbr title="{{ T "required" }}">*</abbr></label></p>{{ end }}
+{{- $name := .Get "name" -}}
+{{- if not $name }}{{ errorf "form: name fehlt (%s)" .Position }}{{ end -}}
+{{- $designs := slice "classic" "floating" "minimal" "dark-focus" "guided-card" "animated-float" "surprise-motion" -}}
+{{- $design := .Get "design" | default site.Params.forms.design | default "classic" -}}
+{{- if not (in $designs $design) }}{{ errorf "form: design %q gibt es nicht, nur %s (%s)" $design (delimit $designs ", ") .Position }}{{ end -}}
+{{- $progress := .Get "progress" | default (cond (eq $design "guided-card") "bar" "numbers") -}}
+{{- if not (in (slice "numbers" "dots" "bar" "text") $progress) }}{{ errorf "form: progress %q gibt es nicht, nur numbers, dots, bar, text (%s)" $progress .Position }}{{ end -}}
+{{- $cols := string (.Get "columns" | default "2") -}}
+{{- if not (in (slice "1" "2" "3") $cols) }}{{ errorf "form: columns muss 1, 2 oder 3 sein (%s)" .Position }}{{ end -}}
+{{- $steps := .Store.Get "steps" | default slice -}}
+{{- $total := len $steps -}}
+{{- $multi := gt $total 1 -}}
+{{- $names := .Store.Get "names" | default slice -}}
+{{- range .Store.Get "refs" -}}
+  {{- if not (in $names .ref) }}{{ errorf "field %q: showIf/requiredIf nennt %q, dieses Feld gibt es im Formular nicht (%s)" .field .ref .position }}{{ end -}}
+{{- end -}}
+{{- $action := site.Params.forms.action -}}
+{{- $id := partial "form/id.html" . -}}
+<form class="form form--{{ $design }}{{ if $multi }} form--steps{{ end }}" id="{{ $id }}"{{ with $action }} action="{{ . }}" method="post"{{ end }}{{ if .Store.Get "file" }} enctype="multipart/form-data"{{ end }}{{ if ne $cols "2" }} style="--form-cols:{{ $cols }}"{{ end }} data-form data-choose="{{ T "chooseOne" }}" data-sending="{{ T "sending" }}">
+<input type="hidden" name="_form" value="{{ $name }}">
+<input type="hidden" name="_seconds" value="">
+<div class="form__trap" aria-hidden="true"><label for="{{ $id }}-website">Website</label><input id="{{ $id }}-website" name="_website" tabindex="-1" autocomplete="off"></div>
+{{ if $multi -}}
+<ol class="form__steps form__steps--{{ $progress }}" aria-label="{{ T "formProgress" }}">{{ range $i, $t := $steps }}<li{{ if not $i }} class="is-current" aria-current="step"{{ end }}><button type="button" disabled><span class="form__marker" aria-hidden="true">{{ add $i 1 }}</span><span class="form__label">{{ $t }}</span></button></li>{{ end }}</ol>
+<p class="form__progress{{ if ne $progress "text" }} form__sr{{ end }}" role="status" data-text="{{ T "stepOf" (dict "total" $total) }}">{{ replace (replace (T "stepOf" (dict "total" $total)) "{current}" "1") "{title}" (index $steps 0) }}</p>
+{{ end -}}
+{{ if $total }}{{ .Inner | safeHTML }}{{ else }}<div class="form__grid">{{ partial "form/inner.html" (dict "page" .Page "inner" .Inner) }}</div>{{ end }}
+<div class="form__end">
+{{ with .Get "privacy" }}<div class="field field--checkbox form__check"><label><input type="checkbox" name="privacy" value="yes" required><span>{{ T "privacy" (dict "url" (partial "url.html" .)) | safeHTML }} <abbr title="{{ T "required" }}">*</abbr></span></label></div>{{ end }}
+</div>
 {{ if not $action }}<p class="form__note">{{ T "noEndpoint" }}</p>{{ end }}
-<button class="btn" type="submit"{{ if not $action }} disabled{{ end }}>{{ T "send" }}</button>
+<p class="form__blocked" role="alert" hidden>{{ T "blocked" }}</p>
+<div class="form__nav">
+{{ if $multi }}<button class="btn btn--outline" type="button" data-back hidden>{{ T "back" }}</button>
+{{- /* disabled, bis das Skript läuft: sonst schickt die Eingabetaste ohne JavaScript ein Formular ohne Empfänger an die eigene Adresse */ -}}
+<button class="btn" type="submit" data-next disabled>{{ T "nextStep" }}</button>{{ end }}
+<button class="btn" type="submit" data-send{{ if not $action }} disabled{{ end }}>{{ .Get "submit" | default (T "send") }}</button>
+</div>
 </form>

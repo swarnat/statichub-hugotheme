@@ -2,22 +2,116 @@
 label: Formularfeld
 icon: ⌨
 group: Formular
-parents: [form]
+parents: [form, step, column]
 palette: false
 summary: "{label}"
 params:
-  name: { type: string, label: Technischer Name, required: true }
+  name: { type: string, label: Technischer Name, required: true, help: "Nur Buchstaben, Ziffern, - und _" }
   label: { type: string, label: Beschriftung, required: true }
-  type: { type: select, label: Art, options: ["", text, email, tel, date, number, textarea, select] }
-  options: { type: string, label: Auswahl, help: "Mit | trennen, nur für Art select" }
+  type: { type: select, label: Art, options: ["", text, email, tel, url, number, date, time, textarea, select, radio, checkbox, range, file, hidden] }
+  options: { type: string, label: Auswahl, help: "Mit | trennen, für select, radio und checkbox" }
   required: { type: boolean, label: Pflichtfeld }
+  help: { type: string, label: Hinweis unter dem Feld }
+  placeholder: { type: string, label: Beispiel im leeren Feld }
+  value: { type: string, label: Vorbelegung }
   wide: { type: boolean, label: Ganze Breite }
+  look: { type: select, label: Darstellung der Auswahl, options: ["", inline, buttons], help: "Für radio und checkbox mit Auswahl" }
+  min: { type: string, label: Kleinster Wert, help: "Für number, range, date und time" }
+  max: { type: string, label: Größter Wert }
+  step: { type: string, label: Schrittweite }
+  maxlength: { type: number, label: Höchstens so viele Zeichen }
+  accept: { type: string, label: Erlaubte Dateien, help: "Für file, zum Beispiel .pdf,.jpg" }
+  multiple: { type: boolean, label: Mehrere Dateien }
+  showIf: { type: string, label: Nur anzeigen wenn, help: "feld=Wert, feld=A|B, feld!=Wert oder nur feld (ausgefüllt)" }
+  requiredIf: { type: string, label: Pflichtfeld wenn, help: "Schreibweise wie bei „Nur anzeigen wenn“" }
 */ -}}
-{{- $t := .Get "type" | default "text" -}}{{- $n := .Get "name" -}}
-{{- $req := eq (printf "%v" (.Get "required")) "true" -}}
-{{- $id := printf "f%s-%s" (md5 (printf "%s%s" .Page.Path (.Parent.Get "name")) | truncate 6 "") $n -}}
-{{- $ac := index (dict "firstname" "given-name" "lastname" "family-name" "name" "name" "phone" "tel" "street" "street-address" "vorname" "given-name" "nachname" "family-name" "telefon" "tel" "email" "email" "strasse" "street-address") $n -}}
-<p class="field{{ if or (eq $t "textarea") (eq (printf "%v" (.Get "wide")) "true") }} field--wide{{ end }}"><label for="{{ $id }}">{{ .Get "label" }}{{ if $req }} <abbr title="{{ T "required" }}">*</abbr>{{ end }}</label>
-{{- if eq $t "textarea" }}<textarea id="{{ $id }}" name="{{ $n }}" rows="5"{{ if $req }} required{{ end }}></textarea>
-{{- else if eq $t "select" }}<select id="{{ $id }}" name="{{ $n }}"{{ if $req }} required{{ end }}><option value="">{{ T "choose" }}</option>{{ range split (.Get "options") "|" }}<option>{{ trim . " " }}</option>{{ end }}</select>
-{{- else }}<input id="{{ $id }}" type="{{ $t }}" name="{{ $n }}"{{ with $ac }} autocomplete="{{ . }}"{{ end }}{{ if eq $t "number" }} min="1"{{ end }}{{ if $req }} required{{ end }}>{{ end }}</p>
+{{- $s := . -}}
+{{- $n := .Get "name" -}}{{- $label := .Get "label" -}}{{- $t := .Get "type" | default "text" -}}
+{{- $types := slice "text" "email" "tel" "url" "number" "date" "time" "textarea" "select" "radio" "checkbox" "range" "file" "hidden" -}}
+{{- $root := partial "form/root.html" .Parent -}}
+{{- if not $root }}{{ errorf "field %q steht nicht in einem form (%s)" $n .Position }}{{ else -}}
+{{- if not (in $types $t) }}{{ errorf "field %q: type %q gibt es nicht, nur %s (%s)" $n $t (delimit $types ", ") .Position }}{{ end -}}
+{{- if not (findRE `^[A-Za-z][A-Za-z0-9_-]*$` (string $n)) }}{{ errorf "field: name %q ist ungültig. Erlaubt sind Buchstaben, Ziffern, - und _, am Anfang ein Buchstabe (%s)" (string $n) .Position }}{{ end -}}
+{{- if and (not $label) (ne $t "hidden") }}{{ errorf "field %q: label fehlt (%s)" $n .Position }}{{ end -}}
+{{- if in ($root.Store.Get "names" | default slice) $n }}{{ errorf "field: der Name %q kommt im Formular doppelt vor (%s)" $n .Position }}{{ end -}}
+{{- if and (eq $n "privacy") ($root.Get "privacy") }}{{ errorf "field: der Name privacy ist schon durch die Datenschutz-Zustimmung belegt (%s)" .Position }}{{ end -}}
+{{- $root.Store.Add "names" (slice $n) -}}
+{{- if eq $t "file" }}{{ $root.Store.Set "file" true }}{{ end -}}
+
+{{- $opts := slice -}}
+{{- with .Get "options" }}{{ range split . "|" }}{{ with trim . " " }}{{ $opts = $opts | append . }}{{ end }}{{ end }}{{ end -}}
+{{- if and (in (slice "select" "radio") $t) (not $opts) }}{{ errorf "field %q: %s braucht options (%s)" $n $t .Position }}{{ end -}}
+{{- $look := .Get "look" -}}
+{{- if and $look (not (in (slice "inline" "buttons") $look)) }}{{ errorf "field %q: look %q gibt es nicht, nur inline und buttons (%s)" $n $look .Position }}{{ end -}}
+
+{{- /* Bedingungen gehen als JSON an form.js: [Feld, negiert, [Werte]]. Ohne JavaScript bleibt das Feld sichtbar und freiwillig. */ -}}
+{{- $conds := dict -}}
+{{- range $key := slice "showIf" "requiredIf" -}}
+  {{- with $s.Get $key -}}
+    {{- $m := findRESubmatch `^\s*([A-Za-z][A-Za-z0-9_-]*)\s*(?:(!?=)\s*(.+?))?\s*$` . -}}
+    {{- if not $m -}}
+      {{- errorf "field %q: %s=%q ist ungültig. Richtig ist feld=Wert, feld=A|B, feld!=Wert oder feld (%s)" $n $key . $s.Position -}}
+    {{- else -}}
+      {{- $m = index $m 0 -}}
+      {{- $vals := slice -}}
+      {{- if index $m 2 }}{{ range split (index $m 3) "|" }}{{ $vals = $vals | append (trim . " ") }}{{ end }}{{ end -}}
+      {{- $conds = merge $conds (dict $key (slice (index $m 1) (eq (index $m 2) "!=") $vals)) -}}
+      {{- $root.Store.Add "refs" (slice (dict "field" $n "ref" (index $m 1) "position" $s.Position)) -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+
+{{- $on := dict -}}
+{{- range slice "required" "wide" "multiple" }}{{ $on = merge $on (dict . (eq (printf "%v" ($s.Get .)) "true")) }}{{ end -}}
+{{- $id := printf "%s-%s" (partial "form/id.html" $root) $n -}}
+{{- $value := .Get "value" | default "" -}}
+{{- $group := and $opts (in (slice "radio" "checkbox") $t) -}}
+{{- $single := and (eq $t "checkbox") (not $opts) -}}
+{{- /* Beschriftung im Feld geht nur bei einem einzelnen Textfeld oder einer Auswahlliste */ -}}
+{{- $float := in (slice "text" "email" "tel" "url" "number" "date" "time" "textarea" "select") $t -}}
+{{- $req := and $on.required (not .Params.showIf) -}}
+{{- $star := printf ` <abbr title="%s"%s>*</abbr>` (T "required") (cond (and $conds.requiredIf (not $on.required)) " hidden" "") | safeHTML -}}
+{{- $mark := or $on.required $conds.requiredIf -}}
+{{- $ac := index (dict "firstname" "given-name" "lastname" "family-name" "name" "name" "phone" "tel" "street" "street-address" "vorname" "given-name" "nachname" "family-name" "telefon" "tel" "email" "email" "strasse" "street-address" "company" "organization" "firma" "organization" "zip" "postal-code" "plz" "postal-code" "city" "address-level2" "ort" "address-level2" "country" "country-name" "land" "country-name") $n -}}
+
+{{- $attr := printf ` id="%s" name="%s"` $id $n -}}
+{{- if $req }}{{ $attr = print $attr " required" }}{{ end -}}
+{{- with .Get "help" }}{{ $attr = printf `%s aria-describedby="%s-help"` $attr $id }}{{ end -}}
+{{- if and $ac (in (slice "text" "email" "tel") $t) }}{{ $attr = printf `%s autocomplete="%s"` $attr $ac }}{{ end -}}
+{{- if and $float (not (in (slice "select" "date" "time") $t)) }}{{ $attr = printf `%s placeholder="%s"` $attr (.Get "placeholder" | default " " | htmlEscape) }}{{ end -}}
+{{- if in (slice "number" "range" "date" "time") $t -}}
+  {{- range $k := slice "min" "max" "step" -}}
+    {{- $v := $s.Get $k -}}
+    {{- if and (eq $k "min") (eq $t "number") (not (isset $s.Params "min")) }}{{ $v = "1" }}{{ end -}}
+    {{- with string $v }}{{ $attr = printf `%s %s="%s"` $attr $k (. | htmlEscape) }}{{ end -}}
+  {{- end -}}
+{{- end -}}
+{{- with .Get "maxlength" }}{{ if $float }}{{ $attr = printf `%s maxlength="%d"` $attr (int .) }}{{ end }}{{ end -}}
+{{- if eq $t "file" }}{{ with .Get "accept" }}{{ $attr = printf `%s accept="%s"` $attr (. | htmlEscape) }}{{ end }}{{ if $on.multiple }}{{ $attr = print $attr " multiple" }}{{ end }}{{ end -}}
+{{- $a := $attr | safeHTMLAttr -}}
+
+{{- if eq $t "hidden" }}<input type="hidden" name="{{ $n }}" value="{{ $value }}">
+{{- else -}}
+{{- $class := slice "field" (printf "field--%s" $t) -}}
+{{- if $float }}{{ $class = $class | append "field--float" }}{{ end -}}
+{{- if or $on.wide $group $single (in (slice "textarea" "file") $t) }}{{ $class = $class | append "field--wide" }}{{ end -}}
+{{- $tag := cond (gt (len $opts) 0) (cond (in (slice "radio" "checkbox") $t) "fieldset" "div") "div" -}}
+{{- $open := printf `<%s class="%s"` $tag (delimit $class " ") -}}
+{{- if and $on.required (not $req) }}{{ $open = print $open " data-required" }}{{ end -}}
+{{- if and $group $on.required (eq $t "checkbox") }}{{ $open = print $open " data-any" }}{{ end -}}
+{{- with $conds.showIf }}{{ $open = printf `%s data-show-if="%s"` $open (. | jsonify | htmlEscape) }}{{ end -}}
+{{- with $conds.requiredIf }}{{ $open = printf `%s data-required-if="%s"` $open (. | jsonify | htmlEscape) }}{{ end -}}
+{{- if $group }}{{ with .Get "help" }}{{ $open = printf `%s aria-describedby="%s-help"` $open $id }}{{ end }}{{ end -}}
+{{ printf "%s>" $open | safeHTML }}
+{{- if $group }}<legend>{{ $label }}{{ if $mark }}{{ $star }}{{ end }}</legend><div class="choices{{ with $look }} choices--{{ . }}{{ end }}">
+{{- range $i, $o := $opts }}<label><input type="{{ $t }}" name="{{ $n }}" value="{{ $o }}"{{ if eq $o $value }} checked{{ end }}{{ if and $req (eq $t "radio") }} required{{ end }}><span>{{ $o }}</span></label>{{ end }}</div>
+{{- else if $single }}<label><input type="checkbox" value="{{ $value | default "yes" }}" {{ $a }}><span>{{ $label | $.Page.RenderString }}{{ if $mark }}{{ $star }}{{ end }}</span></label>
+{{- else }}<label for="{{ $id }}">{{ $label }}{{ if $mark }}{{ $star }}{{ end }}</label>
+{{- if eq $t "textarea" }}<textarea rows="5" {{ $a }}>{{ $value }}</textarea>
+{{- else if eq $t "select" }}<select {{ $a }}><option value="">{{ T "choose" }}</option>{{ range $opts }}<option{{ if eq . $value }} selected{{ end }}>{{ . }}</option>{{ end }}</select>
+{{- else if eq $t "range" }}<span class="field__range"><input type="range" value="{{ $value }}" {{ $a }}><output for="{{ $id }}">{{ $value }}</output></span>
+{{- else }}<input type="{{ $t }}"{{ with $value }} value="{{ . }}"{{ end }} {{ $a }}>{{ end }}
+{{- end }}
+{{- with .Get "help" }}<small class="field__help" id="{{ $id }}-help">{{ . }}</small>{{ end }}
+{{- printf "</%s>" $tag | safeHTML }}
+{{- end }}{{ end -}}

@@ -8,5 +8,5 @@ params:
   center: { type: boolean, label: Text zentrieren }
 */ -}}
 <div class="col{{ if eq (printf "%v" (.Get "center")) "true" }} center{{ end }}">
-{{ .Inner | .Page.RenderString (dict "display" "block") }}
+{{ if partial "form/root.html" .Parent }}{{ partial "form/inner.html" (dict "page" .Page "inner" .Inner) }}{{ else }}{{ .Inner | .Page.RenderString (dict "display" "block") }}{{ end }}
 </div>

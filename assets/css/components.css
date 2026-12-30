@@ -82,7 +82,7 @@
 .slider:has(+.edge--small){--edge-room:clamp(16px,2.5vw,40px)}
 .slider:has(+.edge--large){--edge-room:clamp(48px,9vw,150px)}
 
-.cols{display:grid;grid-template-columns:var(--tpl);gap:40px}
+.cols{--gap:40px;display:grid;grid-template-columns:var(--tpl);gap:var(--gap)}
 .cols--middle{align-items:center}
 .col>:last-child{margin-bottom:0}
 .col>.figure{margin-inline:auto}
@@ -130,17 +130,6 @@
 .tabs.is-ready .tab{margin-top:0}
 .tabs.is-ready .tab__title{display:none}
 
-.form__grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
-.field{margin:0;display:flex;flex-direction:column;gap:7px}
-.field--wide{grid-column:1/-1}
-.field label{font-weight:700;color:var(--heading)}
-.form abbr{color:#c62828;text-decoration:none}
-.field :is(input,select,textarea){width:100%;padding:10px 12px;border:1px solid #8a8b90;border-radius:var(--radius);background:#fff;color:#222;font:inherit;min-height:46px}
-.form__check{display:flex;gap:10px;align-items:flex-start;margin:20px 0}
-.form__check input{width:20px;height:20px;flex:none;margin:3px 0}
-.form__note{padding:10px 14px;margin-top:20px;background:#fff4d6;color:#5c4300;border-left:4px solid #e0a800}
-.form__trap{position:absolute;left:-9999px}
-@media(max-width:600px){.form__grid{grid-template-columns:minmax(0,1fr)}}
 
 .lightbox{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#000d;color:#fff}
 .lightbox::backdrop{background:#000a}

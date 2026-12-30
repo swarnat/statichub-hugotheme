@@ -39,6 +39,21 @@ const shots = [
   ['tiles', '/elements/', section('tiles')],
   ['tabs', '/elements/', section('tabs')],
   ['form', '/contact/'],
+  ['form-steps', '/forms/', async (page) => {
+    const form = page.locator('#steps + form');
+    for (const [name, value] of [['firstname', 'Alex'], ['lastname', 'Sample'], ['email', 'alex@example.org']]) await form.locator(`[name=${name}]`).fill(value);
+    await form.locator('[data-next]').click();
+    await form.locator('[name=position]').selectOption('Speculative application');
+    await form.locator('[data-next]').click(); // shows the messages
+    await section('steps')(page);
+  }],
+  ['form-columns', '/forms/', section('columns')],
+  ['form-fields', '/forms/', async (page) => {
+    await page.locator('#fields + form').getByText('Other', { exact: true }).click();
+    await section('fields')(page);
+  }],
+  ...['classic', 'floating', 'minimal', 'dark-focus', 'guided-card', 'animated-float', 'surprise-motion']
+    .map((name) => [`form-${name}`, '/forms/designs/', section(name)]),
   ['footer', '/elements/', (page) => page.evaluate(() => scrollTo({ top: 1e6, behavior: 'instant' }))],
   gallery('grid'),
   gallery('grid-square', 'grid-square', (page) => page.locator('#grid-square + .gallery .lb').nth(1).hover()),

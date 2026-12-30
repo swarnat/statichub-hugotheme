@@ -90,7 +90,10 @@ params:
 
 ## Forms
 
-`forms.action` is the address that receives [forms](/shortcodes/forms).
+| `params.forms` | Default | Meaning |
+| --- | --- | --- |
+| `action` | – | Address that receives [forms](/shortcodes/forms#where-the-data-goes) |
+| `design` | `classic` | Default [design](/shortcodes/forms#designs) of all forms |
 
 ## Languages
 

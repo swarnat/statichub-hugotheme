@@ -32,3 +32,10 @@ holiday: Feiertag
 sundayHoliday: Sonn-/Feiertag
 closed: geschlossen
 timeRange: "{{ .from }} – {{ .to }} Uhr"
+nextStep: Weiter
+back: Zurück
+formProgress: Fortschritt
+stepOf: "Schritt {current} von {{ .total }}: {title}"
+chooseOne: Bitte mindestens eine Möglichkeit auswählen.
+sending: Wird gesendet …
+blocked: "Das Formular wurde nicht gesendet, weil es wie eine automatische Eingabe aussieht. Bitte die Seite neu laden und noch einmal versuchen."

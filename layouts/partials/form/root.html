@@ -1,0 +1,9 @@
+{{- /* Das umgebende form eines Bausteins, egal wie tief er in step, columns und column steckt; sonst false */ -}}
+{{- $found := false -}}
+{{- $at := . -}}
+{{- range seq 8 -}}
+  {{- if and $at (not $found) -}}
+    {{- if eq $at.Name "form" }}{{ $found = $at }}{{ else }}{{ $at = $at.Parent }}{{ end -}}
+  {{- end -}}
+{{- end -}}
+{{- return $found -}}

@@ -10,5 +10,9 @@ params:
   ratio: { type: select, label: Aufteilung, options: ["", "2:1", "1:2", "1:1:1", "1:1:1:1"] }
   middle: { type: boolean, label: Senkrecht zentrieren }
 */ -}}
-{{- $t := slice -}}{{- range split (.Get "ratio" | default "1:1") ":" }}{{ $t = $t | append (printf "minmax(0,%dfr)" (int .)) }}{{ end -}}
+{{- /* Mit fr hinge die Breite davon ab, wie viele Abstände die Zeile hat: das Viertel aus 3:1 wäre breiter als das aus 1:2:1.
+       So zählt nur der Anteil, und Zeilen mit verschiedener Aufteilung fluchten. */ -}}
+{{- $parts := slice }}{{ $sum := 0 -}}
+{{- range split (.Get "ratio" | default "1:1") ":" }}{{ $parts = $parts | append (int .) }}{{ $sum = add $sum (int .) }}{{ end -}}
+{{- $t := slice }}{{ range $parts }}{{ $t = $t | append (printf "calc((100%% + var(--gap))*%d/%d - var(--gap))" . $sum) }}{{ end -}}
 <div class="cols{{ if eq (printf "%v" (.Get "middle")) "true" }} cols--middle{{ end }}" style="--tpl:{{ delimit $t " " | safeCSS }}">{{ .Inner }}</div>

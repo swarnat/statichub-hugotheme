@@ -1,0 +1,22 @@
+{{- /* @editor
+label: Formularschritt
+icon: ➊
+description: Ein Schritt eines mehrseitigen Formulars. Weiter geht es erst, wenn alles richtig ausgefüllt ist.
+group: Formular
+parents: [form]
+children: [field, columns, text]
+summary: "{title}"
+template: '{{< field name="name" label="Name" required="true" >}}'
+params:
+  title: { type: string, label: Überschrift, required: true }
+*/ -}}
+{{- $title := .Get "title" -}}
+{{- if not $title }}{{ errorf "step: title fehlt (%s)" .Position }}{{ end -}}
+{{- if or (not .Parent) (ne .Parent.Name "form") -}}
+  {{- errorf "step muss direkt in form stehen (%s)" .Position -}}
+{{- else -}}
+  {{- .Parent.Store.Add "steps" (slice $title) -}}
+{{- end -}}
+<section class="form__step"><h3 tabindex="-1">{{ $title }}</h3>
+<div class="form__grid">{{ partial "form/inner.html" (dict "page" .Page "inner" .Inner) }}</div>
+</section>

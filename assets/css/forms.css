@@ -1,0 +1,150 @@
+/* Formulare. Jedes Design setzt vor allem die Variablen neu, das HTML ist immer dasselbe.
+   Die Breite des Formulars entscheidet über die Spalten, nicht die des Fensters: es steht oft in einer Spalte oder einem Reiter. */
+.form{--f-accent:var(--primary);--f-on-accent:var(--on-primary);--f-text:#222;--f-label:var(--heading);--f-muted:var(--text);--f-bg:#fff;--f-border:#8a8b90;--f-error:#b42318;--f-radius:var(--radius);--f-gap:20px;--f-pad:10px 12px;container-type:inline-size;color:var(--f-muted)}
+.form [hidden]{display:none}
+.form__grid,.form .col{display:grid;gap:var(--f-gap);align-content:start}
+.form__grid{grid-template-columns:repeat(var(--form-cols,2),minmax(0,1fr))}
+.form__grid>:not(.field){grid-column:1/-1;margin-block:0}
+.form .cols{--gap:var(--f-gap);grid-template-columns:var(--tpl);gap:var(--gap)}
+.form .cols:not(.cols--middle){align-items:start}
+.form .col>*{margin-block:0}
+@container (max-width:479.98px){.form__grid,.form .cols{grid-template-columns:minmax(0,1fr)}}
+
+.field{margin:0;padding:0;border:0;min-width:0;display:flex;flex-direction:column;gap:7px}
+.field--wide{grid-column:1/-1}
+.field>label,.field>legend{font-weight:700;color:var(--f-label);padding:0}
+.field>legend{margin-bottom:7px}
+.form abbr{color:var(--f-error);text-decoration:none}
+.field>:is(input,select,textarea){width:100%;padding:var(--f-pad);border:1px solid var(--f-border);border-radius:var(--f-radius);background-color:var(--f-bg);color:var(--f-text);font:inherit;min-height:46px;transition:border-color .2s,box-shadow .2s,background-color .2s}
+/* Feste Höhe: Datumsfelder sind sonst je nach Browser höher als die Auswahlliste daneben */
+.field>:is(input,select):not([type=file]){height:48px}
+.field>textarea{resize:vertical;display:block}
+.field>:is(input,select,textarea):focus-visible{outline:2px solid var(--f-accent);outline-offset:1px}
+.field>input[type=file]{padding:8px;border-style:dashed}
+.field input::file-selector-button{padding:6px 14px;margin-right:12px;border:1px solid var(--f-border);border-radius:var(--f-radius);background:none;color:inherit;font:inherit;cursor:pointer}
+.field__help{color:var(--f-muted);font-size:.875rem;line-height:1.4}
+.field__error{color:var(--f-error);font-size:.875rem;font-weight:700;line-height:1.4}
+.field.is-invalid>:is(input,select,textarea){border-color:var(--f-error)}
+.field__range{display:flex;align-items:center;gap:14px;min-height:46px}
+.field__range input{flex:1;min-width:0;accent-color:var(--f-accent)}
+.field__range output{min-width:3ch;text-align:right;font-weight:700;color:var(--f-label);font-variant-numeric:tabular-nums}
+
+/* Auswahl */
+.choices{display:grid;gap:8px}
+.choices--inline,.choices--buttons{display:flex;flex-wrap:wrap;gap:8px 22px}
+.choices label,.field--checkbox>label{display:flex;gap:10px;align-items:flex-start;font-weight:400;color:var(--f-muted);cursor:pointer}
+.field :is([type=checkbox],[type=radio]){width:20px;height:20px;flex:none;margin:3px 0;accent-color:var(--f-accent)}
+.form__check{margin-top:20px}
+.choices--buttons{gap:10px}
+.choices--buttons label{position:relative}
+/* Das Eingabefeld bleibt über der ganzen Fläche liegen: so sitzen Klick, Fokus und die Meldung des Browsers richtig */
+.choices--buttons input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.choices--buttons span{padding:9px 18px;border:2px solid var(--f-border);border-radius:var(--f-radius);background:var(--f-bg);color:var(--f-text)}
+.choices--buttons :hover+span{border-color:var(--f-accent)}
+.choices--buttons :checked+span{border-color:var(--f-accent);box-shadow:inset 0 0 0 1px var(--f-accent);font-weight:700}
+.choices--buttons :focus-visible+span{outline:3px solid var(--f-accent);outline-offset:2px}
+
+/* Knöpfe und Hinweise */
+.form__nav{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
+.form .btn{--primary:var(--f-accent);--on-primary:var(--f-on-accent);--radius:var(--f-radius)}
+.form__note,.form__blocked{padding:10px 14px;margin:20px 0 0;background:#fff4d6;color:#5c4300;border-left:4px solid #e0a800}
+.form__trap{position:absolute;left:-9999px}
+.form__sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* Schritte. Ohne JavaScript stehen alle untereinander, Anzeige und Weiter-Knopf fehlen.
+   Mit JavaScript blendet schon das CSS alles außer dem ersten aus, damit beim Laden nichts springt. */
+.form__steps,.form__progress,.form__nav [data-next]{display:none}
+.form__step+.form__step{margin-top:36px}
+.form__step h3:focus{outline:none}
+@media(scripting:enabled){
+  .form__steps{display:flex}
+  .form__progress{display:block}
+  .form__nav [data-next]:not([hidden]){display:inline-flex}
+  .form__step+.form__step{margin-top:0}
+  .form--steps:not(.is-ready) :is(.form__step~.form__step,.form__end,[data-send]){display:none}
+}
+.form__steps{--m:34px;list-style:none;margin:0 0 28px;padding:0}
+.form__steps li{flex:1;min-width:0;position:relative}
+.form__steps li+li::before{content:"";position:absolute;top:calc(var(--m)/2 - 1px);left:calc(-50% + var(--m)/2 + 6px);right:calc(50% + var(--m)/2 + 6px);height:2px;background:var(--f-border);opacity:.6}
+.form__steps .is-done+li::before{background:var(--f-accent);opacity:1}
+.form__steps button{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%;padding:0;border:0;background:none;color:var(--f-muted);font:inherit;font-size:.9rem}
+.form__steps button:enabled{cursor:pointer}
+.form__steps button:enabled:hover .form__label{text-decoration:underline}
+.form__marker{display:grid;place-items:center;width:var(--m);height:var(--m);border:2px solid var(--f-border);border-radius:50%;background:var(--f-bg);color:var(--f-muted);font-weight:700;line-height:1;transition:background-color .2s,border-color .2s,color .2s}
+.form__label{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.is-done .form__marker{background:var(--f-accent);border-color:var(--f-accent);color:var(--f-on-accent)}
+.is-current .form__marker{border-color:var(--f-accent);color:var(--f-accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--f-accent) 20%,transparent)}
+.is-current .form__label{color:var(--f-label);font-weight:700}
+.form__steps--dots{--m:14px}
+.form__steps--dots .form__marker{font-size:0}
+.form__steps--dots .is-current .form__marker{background:var(--f-accent)}
+.form__steps--bar{gap:6px}
+.form__steps--bar li::before{display:none}
+.form__steps--bar button{align-items:stretch;text-align:left}
+.form__steps--bar .form__marker{width:100%;height:6px;border:0;border-radius:6px;font-size:0;background:var(--f-border);box-shadow:none}
+.form__steps--bar :is(.is-done,.is-current) .form__marker{background:var(--f-accent)}
+.form__steps.form__steps--text{display:none}
+.form__progress{margin:0 0 6px;font-size:.9rem}
+@container (max-width:479.98px){.form__steps li:not(.is-current) .form__label{visibility:hidden}.form__steps .is-current .form__label{overflow:visible}}
+
+/* floating und animated-float: die Beschriftung liegt im Feld und weicht aus, sobald etwas drinsteht.
+   Nur transform ändert sich, das Layout bleibt stehen. Ohne :has() steht sie wie gewohnt über dem Feld. */
+@supports selector(:has(a)){
+  :is(.form--floating,.form--animated-float) .field--float{--up:0;position:relative}
+  :is(.form--floating,.form--animated-float) .field--float:is(:focus-within,:has(>:is(input,textarea):not(:placeholder-shown)),:has(>:is([type=date],[type=time])),:has(option:checked:not([value=""]))){--up:1}
+  :is(.form--floating,.form--animated-float) .field--float:has(>:autofill){--up:1}
+  :is(.form--floating,.form--animated-float) .field--float>label{position:absolute;z-index:1;top:var(--l-top);left:var(--l-left);max-width:calc(100% - 2*var(--l-left));overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:1rem;font-weight:400;line-height:24px;color:var(--f-muted);pointer-events:none;transform-origin:left center;transform:translateY(calc(var(--up)*var(--l-shift))) scale(calc(1 - var(--up)*.22));transition:transform .2s,color .2s}
+  :is(.form--floating,.form--animated-float) .field--float:focus-within>label{color:var(--f-accent)}
+  :is(.form--floating,.form--animated-float) .field--float.is-invalid>label{color:var(--f-error)}
+  :is(.form--floating,.form--animated-float) .field--float>:is(input,select){height:var(--l-height)}
+  :is(.form--floating,.form--animated-float) .field--float:not(:focus-within)>::placeholder{color:transparent}
+  :is(.form--floating,.form--animated-float) .field--float:not(:focus-within):not(:has(option:checked:not([value=""])))>select{color:transparent}
+  :is(.form--floating,.form--animated-float) .field--float option{color:var(--f-text)}
+  .form--floating .field--float>:is(input,select){padding:24px 14px 6px}
+  .form--floating .field--float>textarea{padding:28px 14px 8px}
+  .form--animated-float .field--float>:is(input,select){padding:0 14px}
+  .form--animated-float .field--float>textarea{padding:14px}
+  .form--animated-float .field--float>label{padding:0 4px;background:linear-gradient(transparent calc(50% - 2px),var(--f-bg) 0)}
+}
+.form--floating{--f-radius:10px;--f-gap:16px;--l-height:56px;--l-top:16px;--l-left:14px;--l-shift:-12px}
+.form--floating .field>:is(input,select,textarea){box-shadow:0 1px 2px #1018280d}
+.form--floating .field>:is(input,select,textarea):focus-visible{outline:0;border-color:var(--f-accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--f-accent) 25%,transparent)}
+.form--animated-float{--f-radius:8px;--f-gap:22px;--l-height:52px;--l-top:14px;--l-left:10px;--l-shift:-26px}
+.form--animated-float .form__grid{padding-top:8px}
+.form--animated-float .field>:is(input,select,textarea):focus-visible{outline:0;border-color:var(--f-accent);box-shadow:inset 0 0 0 1px var(--f-accent)}
+
+.form--minimal{--f-gap:28px;--f-bg:transparent;--f-radius:2px}
+.form--minimal .field{gap:2px}
+.form--minimal .field>:is(label,legend){font-size:.85rem;font-weight:500;color:var(--f-muted)}
+.form--minimal .field:focus-within>:is(label,legend){color:var(--f-label)}
+.form--minimal .field>:is(input,select,textarea){padding:8px 0;border-width:0 0 1px;border-radius:0}
+.form--minimal .field>:is(input,select,textarea):focus-visible{outline:0;border-color:var(--f-accent);box-shadow:0 2px 0 var(--f-accent)}
+.form--minimal .btn{font-weight:500}
+.form--minimal .form__marker{background:var(--bg)}
+
+/* Immer dunkel. Der Akzent wird aufgehellt, damit auch eine dunkle Hauptfarbe auf dem Grund lesbar ist. */
+.form--dark-focus{--f-accent:color-mix(in srgb,var(--primary) 45%,#fff);--f-on-accent:#0f1117;--f-text:#eceef4;--f-label:#eceef4;--f-muted:#b4bacb;--f-bg:#1a1d29;--f-border:#69708a;--f-error:#ffa197;--f-radius:10px;--f-pad:12px 14px;color-scheme:dark;padding:clamp(20px,4vw,36px);background:#0f1117;border-radius:16px}
+.form--dark-focus :is(h2,h3,h4,strong){color:var(--f-label)}
+.form--dark-focus a{color:var(--f-accent)}
+.form--dark-focus .field>:is(input,select,textarea):focus-visible{outline:0;border-color:var(--f-accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--f-accent) 35%,transparent),0 0 24px -4px var(--f-accent)}
+.form--dark-focus .btn:focus-visible{outline-color:var(--f-accent)}
+
+.form--guided-card{--f-bg:#f8fafc;--f-border:#8793a5;--f-radius:10px;--f-pad:11px 14px;padding:clamp(20px,4vw,36px);background:#fff;border:1px solid #e3e8ef;border-radius:16px;box-shadow:0 1px 2px #1018280a,0 12px 32px -16px #1018284d}
+.form--guided-card .form__steps--bar .form__marker{background:#cbd5e1}
+.form--guided-card .form__steps--bar :is(.is-done,.is-current) .form__marker{background:var(--f-accent)}
+.form--guided-card .field>:is(input,select,textarea):focus-visible{outline:0;border-color:var(--f-accent);background-color:#fff;box-shadow:0 0 0 4px color-mix(in srgb,var(--f-accent) 25%,transparent)}
+.form--guided-card .form__nav{justify-content:flex-end;padding-top:18px;border-top:1px solid #e3e8ef}
+.form--guided-card [data-back]{margin-right:auto}
+
+/* Eine Linie wächst unter dem Feld, ein Haken bestätigt Pflichtfelder, der Knopf bekommt einen Lichtstreif */
+.form--surprise-motion{--f-bg:#f5f6fa;--f-radius:8px;--f-pad:11px 12px}
+.form--surprise-motion .field>:is(input,select,textarea):not([type=file]){border-width:0 0 1px;border-radius:var(--f-radius) var(--f-radius) 0 0;background-image:linear-gradient(var(--f-accent),var(--f-accent));background-position:left bottom;background-repeat:no-repeat;background-size:0 2px;transition:background-size .24s,box-shadow .24s}
+.form--surprise-motion .field>:is(input,select,textarea):not([type=file]):focus-visible{outline:0;background-size:100% 2px;box-shadow:0 12px 22px -18px var(--f-accent)}
+.form--surprise-motion .field--float>label::after{content:"✓";content:"✓"/"";float:right;color:#067647;opacity:0;transform:scale(.4);transition:opacity .24s,transform .24s}
+.form--surprise-motion .field--float:has(>[required]:user-valid)>label::after{opacity:1;transform:none}
+.form--surprise-motion .btn:not([data-back]){position:relative;overflow:hidden;transition:transform .12s,box-shadow .24s}
+.form--surprise-motion .btn:not([data-back])::before{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,#fff5 50%,transparent 70%);transform:translateX(-100%)}
+.form--surprise-motion .btn:not([data-back]):enabled:is(:hover,:focus-visible){box-shadow:0 10px 22px -12px var(--f-accent)}
+.form--surprise-motion .btn:not([data-back]):enabled:is(:hover,:focus-visible)::before{transform:translateX(100%);transition:transform .6s}
+.form--surprise-motion .btn:enabled:active{transform:scale(.98)}
+@media(prefers-reduced-motion:reduce){.form *,.form ::before,.form ::after{transition:none!important}.form--surprise-motion .btn::before{display:none}}

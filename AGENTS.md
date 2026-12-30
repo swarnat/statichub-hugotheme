@@ -15,7 +15,7 @@ Demo-Bilder sind generiert.
 | `hugo.yaml` | Alle Standardwerte. Eine Site überschreibt nur, was abweicht. |
 | `layouts/shortcodes/` | Bausteine für Redakteure, jeweils mit `@editor`-Beschreibung |
 | `layouts/partials/` | Header, Menü, Footer, Bilder, Galerie (`gallery.html` und `gallery/`) |
-| `assets/css/` | `base`, `header`, `components`, `gallery`; wird in `head.html` zu einer Datei verbunden |
+| `assets/css/` | `base`, `header`, `components`, `gallery`, `forms`; wird in `head.html` zu einer Datei verbunden |
 | `assets/js/` | `main.js` startet die Module, gebündelt mit `js.Build` |
 | `assets/edges/`, `assets/icons/` | SVG-Formen und Icons |
 | `data/` (in der Site) | Angaben, die Laien pflegen, als JSON: `opening-hours.json`. Nicht in `hugo.yaml`, jede falsche Angabe mit Datei und Stelle melden. |
@@ -48,6 +48,8 @@ Demo-Bilder sind generiert.
 - `default` ersetzt auch `0` und `false`. Bei Zahlen zuerst mit `isset` prüfen.
 - Schlüssel aus `site.Params` sind immer kleingeschrieben (`heightSmall` → `.heightsmall`), Parameter von Shortcodes nicht.
 - `.content>*` gibt jedem Block seine Breite. Ein eigenes `width` auf dem äußersten Element hebt das auf.
+- Verschachtelte Bausteine, die Markdown und HTML mischen, laufen über `form/inner.html`: Einrückung und Leerzeilen zerlegen sonst das HTML.
+- Feldnamen verdecken Eigenschaften des Formulars (`name="action"`). In `form.js` nur `getAttribute` und Selektoren verwenden.
 - Container-Queries wirken nur auf Nachkommen des Containers. `cqw` auf dem Container selbst meint den nächsthöheren.
 - Zufällige Anordnungen brauchen einen festen Startwert (`gallery/random.html`, `random.js`), sonst ändert sich die Seite bei jedem Build.
 

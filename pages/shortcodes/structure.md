@@ -25,6 +25,8 @@ Regular **Markdown**.
 | --- | --- |
 | `center` | `"true"` centres the text |
 
+Rows with different ratios line up: the last column of `3:1` is exactly as wide as the last one of `1:2:1`, and `1:1` ends in the middle of both.
+
 Below 800 pixels, the columns are placed one below the other.
 
 ## cards

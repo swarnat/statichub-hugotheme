@@ -45,6 +45,11 @@ menus:
     - { parent: galleries, name: Shattered, url: "/galleries/#shattered", weight: 11, params: { description: Broken glass } }
     - { parent: galleries, name: Magazine, url: "/galleries/#magazine", weight: 12, params: { description: Rows like a photo book } }
     - { name: Elements, pageRef: /elements, weight: 30 }
+    - { identifier: forms, name: Forms, pageRef: /forms, weight: 35 }
+    - { parent: forms, name: Steps, url: "/forms/#steps", weight: 1 }
+    - { parent: forms, name: Columns, url: "/forms/#columns", weight: 2 }
+    - { parent: forms, name: All fields, url: "/forms/#fields", weight: 3 }
+    - { parent: forms, name: Designs, pageRef: /forms/designs, weight: 4 }
     - { identifier: headers, name: Headers, pageRef: /headers, weight: 40 }
     - { identifier: variants, parent: headers, name: Variants, weight: 1 }
     - { parent: variants, name: Logo in the middle, pageRef: /headers/split, weight: 1 }

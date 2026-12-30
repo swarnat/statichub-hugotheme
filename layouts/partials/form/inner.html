@@ -1,0 +1,4 @@
+{{- /* Inhalt von form, step und column: Felder und Markdown gemischt. Eingerückte Felder wären für Markdown ein
+       Codeblock, und eine Leerzeile im HTML beendet den HTML-Block; beides passiert beim Schachteln ständig. */ -}}
+{{- $html := .inner | replaceRE `(?m)^[ \t]+<` "<" | .page.RenderString (dict "display" "block") -}}
+{{- return (replaceRE `\n\s*\n` "\n" $html | safeHTML) -}}

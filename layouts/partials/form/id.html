@@ -1,0 +1,6 @@
+{{- /* Kennung aus Seite, Betreff und Stelle: gleich bei jedem Build, verschieden bei zwei gleichen Formularen.
+       Die Zählung beginnt in jedem Reiter und jeder Spalte neu, deshalb gehören die umgebenden Bausteine dazu. */ -}}
+{{- $key := printf "%s|%s" .Page.Path (.Get "name") -}}
+{{- $at := . -}}
+{{- range seq 8 }}{{ with $at }}{{ $key = printf "%s|%d" $key .Ordinal }}{{ $at = .Parent }}{{ end }}{{ end -}}
+{{- return (printf "f%s" (md5 $key | truncate 6 "")) -}}

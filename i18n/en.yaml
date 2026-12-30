@@ -32,3 +32,10 @@ holiday: Holidays
 sundayHoliday: Sunday, holidays
 closed: closed
 timeRange: "{{ .from }} – {{ .to }}"
+nextStep: Next
+back: Back
+formProgress: Progress
+stepOf: "Step {current} of {{ .total }}: {title}"
+chooseOne: Please choose at least one option.
+sending: Sending …
+blocked: "The form was not sent because it looks like an automated entry. Please reload the page and try again."

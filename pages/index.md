@@ -7,6 +7,7 @@ hero:
   image: { src: /screenshots/home.webp, alt: Start page of the demo site with a slider }
   actions:
     - { theme: brand, text: Get started, link: /getting-started }
+    - { theme: alt, text: Demo, link: "https://hugo-demo.stefanwarnat.de" }
     - { theme: alt, text: All shortcodes, link: /shortcodes/ }
     - { theme: alt, text: Gallery layouts, link: /galleries/layouts }
 features:

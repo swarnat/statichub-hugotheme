@@ -15,6 +15,8 @@ params:
       left:
         - { icon: phone, text: 01234 567890, url: "tel:+491234567890" }
       right:
+        - { icon: github, label: Theme on GitHub, url: "https://github.com/swarnat/statichub-hugotheme" }
+        - { icon: book-open, label: Documentation, url: "https://swarnat.github.io/statichub-hugotheme/" }
         - { icon: mail, label: E-mail, url: "mailto:info@example.org" }
   banner: { edge: slant }
   footer:
@@ -75,6 +77,12 @@ languages:
     weight: 2
     title: Musterhaus
     params:
+      header:
+        topbar:
+          right:
+            - { icon: github, label: Theme auf GitHub, url: "https://github.com/swarnat/statichub-hugotheme" }
+            - { icon: book-open, label: Dokumentation (Englisch), url: "https://swarnat.github.io/statichub-hugotheme/" }
+            - { icon: mail, label: E-Mail, url: "mailto:info@example.org" }
       footer:
         copyright: Musterhaus
         columns:

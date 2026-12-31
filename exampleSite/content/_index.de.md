@@ -19,6 +19,8 @@ header: { mode: transparent }
 
 <h1 class="center">Demo des StaticHub-Themes</h1>
 
+<p class="center">Diese Seite ist die Demo eines <a href="https://gohugo.io/">Hugo</a>-Themes für Firmenseiten. Den gezeigten Betrieb gibt es nicht. Das Theme liegt auf <a href="https://github.com/swarnat/statichub-hugotheme">GitHub</a>, die englische <a href="https://swarnat.github.io/statichub-hugotheme/">Dokumentation</a> erklärt alle Bausteine.</p>
+
 <p class="center">Header-Varianten, Mega-Menü, Slider, zwölf Galerie-Layouts und Formulare. Alle Bilder dieser Seite sind generiert.</p>
 
 {{< cards >}}

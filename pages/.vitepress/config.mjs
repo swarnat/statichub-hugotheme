@@ -13,6 +13,7 @@ export default defineConfig({
       { text: 'Guide', link: '/getting-started' },
       { text: 'Shortcodes', link: '/shortcodes/' },
       { text: 'Galleries', link: '/galleries/' },
+      { text: 'Demo', link: 'https://hugo-demo.stefanwarnat.de' },
     ],
     sidebar: [
       {

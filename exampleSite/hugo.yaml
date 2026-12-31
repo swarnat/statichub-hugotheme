@@ -61,9 +61,10 @@ menus:
     - { parent: variants, name: Hero with booking bar, pageRef: /headers/hero, weight: 3 }
     - { name: Contact, pageRef: /contact, weight: 50, params: { button: true } }
   footer:
-    - { name: Galleries, pageRef: /galleries }
-    - { name: Elements, pageRef: /elements }
-    - { name: Contact, pageRef: /contact }
+    - { name: Galleries, pageRef: /galleries, weight: 3 }
+    - { name: Elements, pageRef: /elements, weight: 2 }
+    - { name: Contact, pageRef: /contact, weight: 1 }
+    - { name: Imprint, url: "https://stefanwarnat.de/impressum/", weight: 9 }
 
 # Deutsch steht in Dateien mit .de.md. Was hier fehlt, gilt aus den Angaben oben weiter.
 languages:
@@ -95,5 +96,6 @@ languages:
         - { parent: elements, name: Kacheln, url: "/elements/#tiles", weight: 1 }
         - { name: Kontakt, pageRef: /contact, weight: 50, params: { button: true } }
       footer:
-        - { name: Bausteine, pageRef: /elements }
-        - { name: Kontakt, pageRef: /contact }
+        - { name: Bausteine, pageRef: /elements, weight: 1 }
+        - { name: Kontakt, pageRef: /contact, weight: 2 }
+        - { name: Impressum, url: "https://stefanwarnat.de/impressum/", weight: 9 }

@@ -1,11 +1,11 @@
 ---
 name: hugo-theme-statichub
-description: Set up, build and edit websites that use the Hugo theme "StaticHub" (hugo-statichub, statichub-hugotheme). Use when hugo.yaml of a site names hugo-statichub as its theme, or when asked to add or change its pages, sliders, heroes, galleries, teasers, offers, reviews, forms, booking bars, menus, header, footer, opening hours or translations, or to move a WordPress site to this theme.
+description: Set up, build and edit websites that use the Hugo theme "StaticHub" (hugo-statichub, statichub-hugotheme). Use when hugo.yaml of a site names hugo-statichub as its theme, or when asked to add or change its pages, sliders, heroes, galleries, teasers, offers, reviews, maps, forms, booking bars, menus, header, footer, opening hours or translations, or to move a WordPress site to this theme.
 ---
 
 # Hugo Theme StaticHub
 
-Theme for company websites, built from shortcodes in Markdown. No npm, no framework, no external servers. Needs Hugo **extended** 0.144 or newer.
+Theme for company websites, built from shortcodes in Markdown. No npm, no framework, no external servers except the tile server of maps. Needs Hugo **extended** 0.144 or newer.
 
 ## Where to look things up
 
@@ -81,8 +81,8 @@ Never invent facts of the business, such as prices, opening hours, reviews or le
 ## Rules for shortcodes
 
 - Always `{{< name >}}`, all values in quotes: `full="true"`, `columns="3"`.
-- **Need a closing tag**, even when empty: `slider` `slide` `hero` `columns` `column` `cards` `tabs` `tab` `tiles` `teasers` `offers` `form` `step` `searchbar`.
-- **Must not have one**: `layer` `card` `tile` `teaser` `offer` `field` `searchfield` `button` `image` `gallery` `reviews` `heading` `edge`.
+- **Need a closing tag**, even when empty: `slider` `slide` `hero` `columns` `column` `cards` `tabs` `tab` `tiles` `teasers` `offers` `form` `step` `searchbar` `map`. A map without own markers may end with `/>}}`.
+- **Must not have one**: `layer` `card` `tile` `teaser` `offer` `field` `searchfield` `button` `image` `gallery` `reviews` `heading` `edge` `marker`.
 - Shortcodes inside others vanish unless the site sets `markup: { goldmark: { renderer: { unsafe: true } } }`.
 - Full-width blocks (`slider`, `hero`, `edge`, everything with `full="true"`) go directly on the page, not into columns or tabs.
 - Internal links start with `/` and carry no language: `/contact/`, never `/de/contact/`.
@@ -107,6 +107,7 @@ Never invent facts of the business, such as prices, opening hours, reviews or le
 | `teasers` > `teaser` | Picture, small line, heading, link: the way into subpages | `columns` `ratio`; `image` `title` `subtitle` `link` | `shortcodes/teasers` |
 | `offers` > `offer` | Large pictures to browse: offers, packages, rooms | `full` `height`; `image` `title` `link` `badge` `images` | `shortcodes/teasers` |
 | `reviews` | Customer reviews from `data/reviews.json` | `layout` `columns` `limit` `full` | `shortcodes/reviews` |
+| `map` > `marker` | Map with popups; places from `assets/maps/*.geojson`, from `marker`, or both | `file` `lat` `lon` `zoom` `height` `list`; `lat` `lon` `title` `description` `link` `icon` | `shortcodes/map` |
 | `form` > `step` > `field` | Enquiries, with steps, conditions and seven designs | `name` `design` `privacy`; `title`; `name` `label` `type` `required` `showIf` | `shortcodes/forms` |
 | `gallery` | Several pictures, opens a lightbox | `images` `layout` `columns` `full` `captions` | `galleries/index` |
 
@@ -123,6 +124,7 @@ Gallery layouts: `grid` `justified` `masonry` `carousel` `focus` `honeycomb` `ji
 | Logo, contact strip, header variants | `params.header` | `header-and-menu` |
 | Menu, mega menu, button in the menu | `menus.main` | `header-and-menu` |
 | Title area, front matter, picture titles and focus | Front matter of the page | `pages-and-images` |
+| Tile server and privacy notice of maps | `params.map` | `shortcodes/map` |
 | Opening hours | `data/opening-hours.json` | `opening-hours` |
 | Translations | `index.de.md` next to `index.md` | `languages` |
 | Own CSS, JavaScript, icons, edges | `assets/css/custom.css`, `assets/js/custom.js`, `assets/icons/`, `assets/edges/` | `customizing` |
@@ -168,4 +170,5 @@ On any page other than the start page, a `hero` at the top also needs `banner: n
 | Menu entry is not highlighted | `url` instead of `pageRef` |
 | Form shows a note and cannot be sent | `params.forms.action` is empty. A static site needs a receiver; ask which one. |
 | Booking window (`open="overlay"`) stays empty | The booking system forbids iframes. Use `open="tab"` or `call`. |
+| Markers are in the wrong country | GeoJSON wants `[lon, lat]`, longitude first |
 | Parameter or shortcode is unknown | The submodule is older than the documentation. Read the local `pages/` or offer an update. |

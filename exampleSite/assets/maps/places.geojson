@@ -1,0 +1,70 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          13.3777,
+          52.5163
+        ]
+      },
+      "properties": {
+        "title": {
+          "en": "Brandenburg Gate",
+          "de": "Brandenburger Tor"
+        },
+        "description": {
+          "en": "City gate from 1791, the best-known landmark of Berlin.",
+          "de": "Stadttor von 1791, das bekannteste Wahrzeichen Berlins."
+        },
+        "link": "https://en.wikipedia.org/wiki/Brandenburg_Gate"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          13.3969,
+          52.5169
+        ]
+      },
+      "properties": {
+        "title": {
+          "en": "Museum Island",
+          "de": "Museumsinsel"
+        },
+        "description": {
+          "en": "Five museums on an island in the Spree.",
+          "de": "Fünf Museen auf einer Insel in der Spree."
+        },
+        "link": "https://en.wikipedia.org/wiki/Museum_Island",
+        "color": "#7a3b8f",
+        "icon": "star"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          13.3501,
+          52.5145
+        ]
+      },
+      "properties": {
+        "title": {
+          "en": "Tiergarten",
+          "de": "Tiergarten"
+        },
+        "description": {
+          "en": "Large park in the middle of the city.",
+          "de": "Großer Park mitten in der Stadt."
+        },
+        "color": "#4a7d1f"
+      }
+    }
+  ]
+}

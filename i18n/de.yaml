@@ -56,3 +56,13 @@ stepOf: "Schritt {current} von {{ .total }}: {title}"
 chooseOne: Bitte mindestens eine Möglichkeit auswählen.
 sending: Wird gesendet …
 blocked: "Das Formular wurde nicht gesendet, weil es wie eine automatische Eingabe aussieht. Bitte die Seite neu laden und noch einmal versuchen."
+map: Karte
+mapLoad: Karte laden
+mapConsent: "Die Karte kommt von {{ .host }}. Beim Laden wird die IP-Adresse dorthin übertragen."
+mapPrivacy: Datenschutzerklärung
+mapMarker: Marker
+mapWheel: Zum Zoomen Strg oder ⌘ gedrückt halten
+mapTouch: Karte mit zwei Fingern bewegen
+mapError: Die Karte ist gerade nicht erreichbar.
+zoomIn: Vergrößern
+zoomOut: Verkleinern

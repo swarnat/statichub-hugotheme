@@ -55,3 +55,14 @@ params:
   forms:
     action: ""           # Empfänger, siehe pages/shortcodes/forms.md
     design: classic      # classic | floating | minimal | dark-focus | guided-card | animated-float | surprise-motion
+  map:
+    tiles:               # Kachelserver
+      url: https://tile.openstreetmap.org/{z}/{x}/{y}.png   # auch {-y}, {s} und {r} für @2x
+      attribution: "© [OpenStreetMap](https://www.openstreetmap.org/copyright)"   # Markdown
+      subdomains: ""     # Buchstaben für {s}, z. B. abc
+      minZoom: 0
+      maxZoom: 19
+      size: 256          # px, 512 bei großen Kacheln
+    consent: true        # erst nach Klick laden, vorher erfährt der Kachelserver nichts
+    privacy: ""          # Link zur Datenschutzerklärung im Hinweis
+    height: 420          # px

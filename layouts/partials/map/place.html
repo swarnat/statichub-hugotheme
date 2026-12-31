@@ -1,0 +1,24 @@
+{{- /* Ein Ort in der Liste: Marker, Titel, Beschreibung, Link. map.js übernimmt .map__pin als Marker und .map__text als Popup. */ -}}
+{{- $p := .place -}}{{- $where := $p.where | default .where -}}
+{{- $c := partial "map/position.html" (dict "lat" $p.lat "lon" $p.lon "where" $where) -}}
+{{- $color := $p.color | default .color -}}
+{{- with $color }}{{ if not (findRE `^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$` (string .)) }}{{ errorf "%s: color=%q ist keine Farbe wie #c2571a" $where (string .) }}{{ end }}{{ end -}}
+{{- $title := partial "inline/map-text" $p.title -}}
+{{- $text := partial "inline/map-text" $p.description -}}
+{{- $link := partial "inline/map-text" $p.link -}}
+{{- if and $link (not (findRE `^(https?://|/|#|mailto:|tel:)` $link)) }}{{ errorf "%s: link=%q muss mit /, https://, mailto: oder tel: beginnen" $where $link }}{{ end -}}
+<li class="map__place" data-lat="{{ index $c 0 }}" data-lon="{{ index $c 1 }}">
+<span class="map__pin"{{ with $color }} style="--pin:{{ . }}"{{ end }} aria-hidden="true"><svg viewBox="0 0 24 31.5" width="32" height="42"><path d="M12 .8C6.2.8 1.6 5.4 1.6 11.2 1.6 18.7 12 30.7 12 30.7S22.4 18.7 22.4 11.2C22.4 5.4 17.8.8 12 .8z"/></svg>
+{{- with $p.icon | default .icon }}{{ partial "icon.html" . }}{{ else }}<i></i>{{ end }}</span>
+<div class="map__text">{{ with $title }}<strong>{{ . }}</strong>{{ end }}{{ with $text }}<p>{{ . }}</p>{{ end }}
+{{- with $link }}<a href="{{ partial "url.html" . }}"{{ if hasPrefix . "http" }} target="_blank" rel="noopener"{{ end }}>{{ partial "inline/map-text" $p.button | default (T "moreInfo") }}</a>{{ end }}</div>
+</li>
+
+{{- /* Text oder { "de": "…", "en": "…" }. Fehlt eine Sprache, bleibt eine der vorhandenen. HTML aus fremden Dateien wird zu Text. */ -}}
+{{- define "partials/inline/map-text" -}}
+{{- $t := . -}}
+{{- if reflect.IsMap $t }}{{ $t = index . site.Language.Lang }}{{ if not $t }}{{ range . }}{{ if not $t }}{{ $t = . }}{{ end }}{{ end }}{{ end }}{{ end -}}
+{{- $s := "" }}{{ with $t }}{{ $s = trim (string .) " \n\r\t" }}{{ end -}}
+{{- if findRE `</?[a-zA-Z][^>]*>` $s }}{{ $s = $s | replaceRE `(?i)<br ?/?>|</p>` "\n" | plainify | htmlUnescape | strings.TrimSpace }}{{ end -}}
+{{- return $s -}}
+{{- end -}}

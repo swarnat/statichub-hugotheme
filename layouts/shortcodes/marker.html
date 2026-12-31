@@ -1,0 +1,24 @@
+{{- /* @editor
+label: Marker
+icon: 📍
+group: Text & Kästen
+parents: [map]
+palette: false
+summary: "{title}"
+params:
+  lat: { type: string, label: Breitengrad, required: true, help: "z. B. 52.5163" }
+  lon: { type: string, label: Längengrad, required: true, help: "z. B. 13.3777" }
+  title: { type: string, label: Titel }
+  description: { type: string, label: Beschreibung }
+  link: { type: url, label: Ziel }
+  button: { type: string, label: Text des Links, help: "Standard: Mehr Infos" }
+  color: { type: color, label: Farbe }
+  icon: { type: string, label: Icon, help: "Name aus assets/icons/" }
+*/ -}}
+{{- $in := false }}{{ with .Parent }}{{ $in = eq .Name "map" }}{{ end -}}
+{{- if not $in }}{{ errorf "marker gehört in map (%s)" .Position }}
+{{- else if not .IsNamedParams }}{{ errorf "marker braucht benannte Angaben: lat=\"52.5163\" lon=\"13.3777\" (%s)" .Position }}
+{{- else -}}
+  {{- range $k, $_ := .Params }}{{ if not (in (slice "lat" "lon" "title" "description" "link" "button" "color" "icon") $k) }}{{ errorf "marker: den Parameter %q gibt es nicht (%s)" $k $.Position }}{{ end }}{{ end -}}
+  {{- .Parent.Store.Add "markers" (slice (merge .Params (dict "where" (printf "marker (%s)" .Position)))) -}}
+{{- end -}}

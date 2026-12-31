@@ -88,6 +88,12 @@ Text in columns is regular **Markdown**, including [links](/contact/) and lists:
 
 {{< reviews columns="5"  lines="0" full="true" summary="false" >}}
 
+{{< heading text="Map" id="map" >}}
+
+{{< map file="maps/places.geojson" list="true" >}}
+{{< marker lat="52.5219" lon="13.4132" title="Our house" description="Breakfast from 7 a.m., Parking in the courtyard" link="/contact/" icon="bed-double" color="#c2571a" >}}
+{{< /map >}}
+
 {{< heading text="Teasers" id="teasers" >}}
 
 {{< teasers >}}

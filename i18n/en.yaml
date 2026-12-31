@@ -56,3 +56,13 @@ stepOf: "Step {current} of {{ .total }}: {title}"
 chooseOne: Please choose at least one option.
 sending: Sending …
 blocked: "The form was not sent because it looks like an automated entry. Please reload the page and try again."
+map: Map
+mapLoad: Load map
+mapConsent: "The map comes from {{ .host }}. Loading it sends your IP address there."
+mapPrivacy: Privacy policy
+mapMarker: Marker
+mapWheel: Hold Ctrl or ⌘ to zoom
+mapTouch: Use two fingers to move the map
+mapError: The map is not available at the moment.
+zoomIn: Zoom in
+zoomOut: Zoom out

@@ -1,0 +1,23 @@
+{{- /* @editor
+label: Karte
+icon: 🗺
+description: Karte mit Markern. Orte kommen aus einer GeoJSON-Datei, aus einzelnen Markern oder aus beidem.
+group: Text & Kästen
+children: [marker]
+template: '{{< marker lat="52.5163" lon="13.3777" title="Titel" description="Beschreibung" >}}'
+params:
+  file: { type: string, label: GeoJSON-Datei, help: "Neben der Seite oder in assets/, mehrere mit Komma" }
+  lat: { type: string, label: Breitengrad der Mitte, help: "z. B. 52.5163, leer zeigt alle Marker" }
+  lon: { type: string, label: Längengrad der Mitte, help: "z. B. 13.3777" }
+  zoom: { type: number, label: Zoomstufe, help: "3 Kontinent, 10 Region, 15 Straßen, leer richtet sich nach den Markern" }
+  height: { type: number, label: Höhe (px), help: "200 bis 900, Standard 420" }
+  color: { type: color, label: Farbe der Marker }
+  icon: { type: string, label: Icon der Marker, help: "Name aus assets/icons/" }
+  list: { type: boolean, label: Orte unter der Karte auflisten }
+  scroll: { type: boolean, label: Mausrad zoomt sofort, help: "Sonst nur mit Strg, damit die Seite beim Scrollen nicht hängen bleibt" }
+  full: { type: boolean, label: Volle Fensterbreite, help: "Nur direkt auf der Seite, nicht in Spalten oder Reitern" }
+*/ -}}
+{{- $inner := .Inner -}}{{- /* zuerst ausführen, die Marker melden sich in .Store an */ -}}
+{{- if and .Parent (eq (printf "%v" (.Get "full")) "true") }}{{ errorf "map: full geht nur direkt auf der Seite, nicht in %s (%s)" .Parent.Name .Position }}{{ end -}}
+{{- with trim (replaceRE `(?s)<li class="map__place".*?</li>` "" $inner) " \n\r\t" }}{{ errorf "map: hier sind nur marker erlaubt, nicht %q (%s)" (truncate 60 .) $.Position }}{{ end -}}
+{{- partial "map.html" (dict "page" .Page "options" .Params "markers" (.Store.Get "markers") "position" (string .Position)) -}}

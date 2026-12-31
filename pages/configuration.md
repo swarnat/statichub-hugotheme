@@ -95,6 +95,10 @@ params:
 | `action` | – | Address that receives [forms](/shortcodes/forms#where-the-data-goes) |
 | `design` | `classic` | Default [design](/shortcodes/forms#designs) of all forms |
 
+## Maps
+
+`params.map` sets the tile server, the privacy notice and the height of all [maps](/shortcodes/map#tile-server).
+
 ## Languages
 
 Labels such as "Close" or "Next" exist in German and English. Hugo picks them by `defaultContentLanguage`. For another language, copy `i18n/en.yaml` to `i18n/<code>.yaml` in your site and translate it.

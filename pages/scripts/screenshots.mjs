@@ -44,6 +44,12 @@ const shots = [
   ['teasers', '/elements/', section('teasers')],
   ['offers', '/elements/', section('offers')],
   ['reviews', '/elements/', section('reviews')],
+  // Real tiles of OpenStreetMap, a handful per run
+  ['map', '/elements/', async (page) => {
+    await section('map')(page);
+    await page.locator('.map__consent button').click();
+    await page.locator('.map__marker').first().click();
+  }],
   ['form', '/contact/'],
   ['form-steps', '/forms/', async (page) => {
     const form = page.locator('#steps + form');

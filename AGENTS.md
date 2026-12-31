@@ -15,8 +15,8 @@ Demo-Bilder sind generiert.
 | `hugo.yaml` | Alle Standardwerte. Eine Site überschreibt nur, was abweicht. |
 | `layouts/shortcodes/` | Bausteine für Redakteure, jeweils mit `@editor`-Beschreibung |
 | `layouts/partials/` | Header, Menü, Footer, Bilder, Galerie (`gallery.html` und `gallery/`) |
-| `assets/css/` | `base`, `header`, `components`, `gallery`, `forms`, `reviews`, `teasers`, `hero`; wird in `head.html` zu einer Datei verbunden |
-| `assets/js/` | `main.js` startet die Module, gebündelt mit `js.Build` |
+| `assets/css/` | `base`, `header`, `components`, `gallery`, `forms`, `reviews`, `teasers`, `hero`, `map`; wird in `head.html` zu einer Datei verbunden |
+| `assets/js/` | `main.js` startet die Module, gebündelt mit `js.Build`. `map.js` lädt nur auf Seiten mit Karte. |
 | `assets/edges/`, `assets/ornaments/`, `assets/icons/` | SVG-Kanten, Schmuckformen und Icons |
 | `data/` (in der Site) | Angaben, die Laien pflegen, als JSON: `opening-hours.json`, `reviews.json`. Nicht in `hugo.yaml`, jede falsche Angabe mit Datei und Stelle melden. |
 | `exampleSite/` | Demo und Quelle aller Screenshots |
@@ -26,7 +26,7 @@ Demo-Bilder sind generiert.
 
 ## Regeln
 
-- **Keine Abhängigkeiten im Theme.** Kein npm, kein Framework, keine Bibliothek, keine externen Server. npm gibt es nur in `pages/`.
+- **Keine Abhängigkeiten im Theme.** Kein npm, kein Framework, keine Bibliothek, keine externen Server. Einzige Ausnahme ist der Kachelserver der Karte, und der erst nach Klick. npm gibt es nur in `pages/`.
 - **Hugo extended ab 0.144**, altes Layout-Verzeichnis (`_default`, `partials`, `shortcodes`).
 - **Sprache:** Shortcodes, Parameter, Werte, CSS-Klassen und die Dokumentation sind Englisch. Kommentare, Fehlermeldungen
   und `@editor`-Beschriftungen sind Deutsch. Sichtbare Texte stehen in `i18n/de.yaml` **und** `i18n/en.yaml`.

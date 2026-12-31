@@ -1,0 +1,28 @@
+{{- /* Liest Punkte aus einer GeoJSON-Datei (Page Bundle oder assets/) und liefert sie in der Form des Shortcodes marker.
+       Die Dateien kommen oft aus anderen Programmen: Unbekannte Eigenschaften bleiben unbeachtet, kaputte Angaben brechen den Build ab. */ -}}
+{{- $file := .file -}}{{- $pos := .position -}}{{- $out := slice -}}
+{{- $r := .page.Resources.Get $file -}}{{- if not $r }}{{ $r = resources.Get $file }}{{ end -}}
+{{- if not $r }}{{ errorf "map: %q nicht gefunden, weder neben der Seite noch in assets/ (%s)" $file $pos -}}
+{{- else -}}
+  {{- $data := dict -}}
+  {{- with try (transform.Unmarshal (dict "format" "json") $r.Content) }}{{ with .Err }}{{ errorf "%s ist kein gültiges JSON (Komma, Klammer oder Anführungszeichen?): %s" $file . }}{{ else }}{{ $data = .Value }}{{ end }}{{ end -}}
+  {{- $features := slice -}}
+  {{- if not (reflect.IsMap $data) }}{{ errorf "%s: erwartet wird eine FeatureCollection." $file -}}
+  {{- else if eq $data.type "FeatureCollection" }}{{ $features = $data.features | default slice -}}
+  {{- else if eq $data.type "Feature" }}{{ $features = slice $data -}}
+  {{- else if $data }}{{ errorf "%s: type ist %q, erwartet wird FeatureCollection." $file (string $data.type) }}{{ end -}}
+  {{- $skipped := 0 -}}
+  {{- range $i, $f := $features -}}
+    {{- $p := $f.properties | default dict -}}{{- $g := $f.geometry | default dict -}}
+    {{- $where := printf "%s, Eintrag %d" $file (add $i 1) -}}
+    {{- $points := slice -}}
+    {{- if eq $g.type "Point" }}{{ $points = slice $g.coordinates }}{{ else if eq $g.type "MultiPoint" }}{{ $points = $g.coordinates }}{{ else }}{{ $skipped = add $skipped 1 }}{{ end -}}
+    {{- $m := dict "where" $where "description" $p.description "button" $p.button "title" ($p.title | default $p.name) "link" ($p.link | default $p.url) "color" ($p.color | default (index $p "marker-color")) "icon" $p.icon -}}
+    {{- range $points -}}
+      {{- if not (and (reflect.IsSlice .) (ge (len .) 2)) }}{{ errorf "%s: coordinates muss [Längengrad, Breitengrad] sein." $where -}}
+      {{- else }}{{ $out = $out | append (slice (merge $m (dict "lon" (index . 0) "lat" (index . 1)))) }}{{ end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- if $skipped }}{{ warnf "%s: %d Einträge sind keine Punkte (Linien, Flächen) und fehlen auf der Karte (%s)" $file $skipped $pos }}{{ end -}}
+{{- end -}}
+{{- return $out -}}

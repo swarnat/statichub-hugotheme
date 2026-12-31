@@ -1,7 +1,7 @@
 # StaticHub-Theme für Hugo
 
 Konfigurierbares Theme mit den Funktionen, für die sonst Wordpress herhalten muss: Header-Varianten, Mega-Menü,
-Hero-Slider, zwölf Galerie-Layouts mit Lightbox, Formulare mit Schritten, Footer-Spalten. Kein npm, kein jQuery, keine externen Server.
+Hero-Slider, zwölf Galerie-Layouts mit Lightbox, Formulare mit Schritten, Footer-Spalten. Kein npm, kein jQuery, keine externen Server (außer dem Kachelserver, wenn eine Site Karten einbindet).
 Benötigt Hugo **extended** ab 0.144.
 
 **Demo: https://hugo-demo.stefanwarnat.de** · **Dokumentation: https://swarnat.github.io/statichub-hugotheme/**

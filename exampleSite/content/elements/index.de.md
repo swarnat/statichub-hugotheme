@@ -86,6 +86,12 @@ Text in Spalten ist normales **Markdown**, auch mit [Links](/contact/) und Liste
 
 {{< reviews layout="grid" columns="3" limit="3" lines="0" summary="false" >}}
 
+{{< heading text="Landkarte" id="map" >}}
+
+{{< map file="maps/places.geojson" list="true" >}}
+{{< marker lat="52.5219" lon="13.4132" title="Unser Haus" description="Frühstück ab 7 Uhr, Parkplätze im Hof" link="/contact/" icon="bed-double" color="#c2571a" >}}
+{{< /map >}}
+
 {{< heading text="Teaser" id="teasers" >}}
 
 {{< teasers >}}

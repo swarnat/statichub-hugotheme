@@ -39,6 +39,7 @@ export default defineConfig({
           { text: 'Text and images', link: '/shortcodes/content' },
           { text: 'Teasers and offers', link: '/shortcodes/teasers' },
           { text: 'Reviews', link: '/shortcodes/reviews' },
+          { text: 'Map', link: '/shortcodes/map' },
           { text: 'Forms', link: '/shortcodes/forms' },
         ],
       },

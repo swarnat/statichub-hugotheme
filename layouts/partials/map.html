@@ -1,0 +1,53 @@
+{{- /* Karte mit Markern. Parameter: page, options (wie beim Shortcode map), markers (Liste wie beim Shortcode marker), position.
+       Alle Orte stehen als Liste im HTML: Sie sind ohne JavaScript lesbar, und map.js baut Marker und Popups daraus.
+       Vom Kachelserver wird nichts geladen, bevor jemand zustimmt (params.map.consent). */ -}}
+{{- $page := .page -}}{{- $o := .options | default dict -}}{{- $pos := .position | default .page.Path -}}
+{{- if not (reflect.IsMap $o) }}{{ errorf "map braucht benannte Angaben, z. B. file=\"maps/places.geojson\" (%s)" $pos }}{{ $o = dict }}{{ end -}}
+{{- range $k, $_ := $o }}{{ if not (in (slice "file" "lat" "lon" "zoom" "height" "color" "icon" "list" "scroll" "full") $k) }}{{ errorf "map: den Parameter %q gibt es nicht (%s)" $k $pos }}{{ end }}{{ end -}}
+{{- $cfg := site.Params.map -}}{{- $t := $cfg.tiles -}}
+
+{{- /* Kachelserver */ -}}
+{{- $url := string $t.url -}}
+{{- if not (and (in $url "{z}") (in $url "{x}") (or (in $url "{y}") (in $url "{-y}"))) }}{{ errorf "params.map.tiles.url: %q braucht {z}, {x} und {y}" $url }}{{ end -}}
+{{- if not (findRE `^(https://|/[^/])` $url) }}{{ errorf "params.map.tiles.url: %q muss mit https:// oder / beginnen" $url }}{{ end -}}
+{{- if and (in $url "{s}") (not $t.subdomains) }}{{ errorf "params.map.tiles.url enthält {s}, dann muss params.map.tiles.subdomains gesetzt sein, z. B. abc" }}{{ end -}}
+{{- if not $t.attribution }}{{ errorf "params.map.tiles.attribution fehlt. Kartendaten verlangen fast immer eine Quellenangabe." }}{{ end -}}
+{{- $local := hasPrefix $url "/" -}}
+{{- if $local }}{{ $url = print (strings.TrimSuffix "/" ("" | relURL)) $url }}{{ end -}}
+{{- $host := replaceRE `^https://(\{s\}\.)?([^/:]+).*$` "$2" $url -}}
+
+{{- /* Zahlen */ -}}
+{{- $height := string ($o.height | default $cfg.height) -}}
+{{- if not (findRE `^([2-8][0-9]{2}|900)$` $height) }}{{ errorf "map: height=%q, erwartet wird eine Zahl von 200 bis 900 (%s)" $height $pos }}{{ $height = "420" }}{{ end -}}
+{{- $data := dict "url" $url "sub" (string $t.subdomains) "size" (int $t.size) "min" (int $t.minzoom) "max" (int $t.maxzoom) "consent" (and $cfg.consent (not $local)) "scroll" (eq (printf "%v" $o.scroll) "true") -}}
+{{- if isset $o "zoom" }}{{ with string $o.zoom -}}
+  {{- if not (findRE `^[0-9]{1,2}$` .) }}{{ errorf "map: zoom=%q ist keine ganze Zahl (%s)" . $pos }}
+  {{- else }}{{ $z := int (strings.TrimLeft "0" . | default "0") }}{{ if or (lt $z $data.min) (gt $z $data.max) }}{{ errorf "map: zoom=%d, der Kachelserver kann %d bis %d (%s)" $z $data.min $data.max $pos }}{{ end }}{{ $data = merge $data (dict "zoom" $z) }}{{ end -}}
+{{- end }}{{ end -}}
+{{- if or $o.lat $o.lon }}{{ $c := partial "map/position.html" (dict "lat" $o.lat "lon" $o.lon "where" (printf "map (%s)" $pos)) }}{{ $data = merge $data (dict "lat" (index $c 0) "lon" (index $c 1)) }}{{ end -}}
+
+{{- /* Orte: erst die Dateien, dann die Marker aus dem Text */ -}}
+{{- $places := slice -}}
+{{- with $o.file }}{{ range split . "," }}{{ with trim . " " }}{{ $places = $places | append (partial "map/geojson.html" (dict "page" $page "file" . "position" $pos)) }}{{ end }}{{ end }}{{ end -}}
+{{- with $.markers }}{{ $places = $places | append . }}{{ end -}}
+{{- if not (or $places $o.lat) }}{{ errorf "map: weder Marker noch Mitte angegeben (file, marker oder lat und lon) (%s)" $pos }}{{ end -}}
+
+{{- $page.Store.Set "map" true -}}
+<div class="map{{ if eq (printf "%v" $o.list) "true" }} map--list{{ end }}{{ if eq (printf "%v" $o.full) "true" }} full{{ end }}" style="--h:{{ int $height }}px" data-map="{{ $data | jsonify }}">
+<div class="map__view" role="region" aria-label="{{ T "map" }}">
+<div class="map__consent"{{ if not $data.consent }} hidden{{ end }}>{{ partial "icon.html" "map-pin" }}<p>{{ T "mapConsent" (dict "host" $host) }}{{ with $cfg.privacy }} <a href="{{ partial "url.html" . }}">{{ T "mapPrivacy" }}</a>{{ end }}</p><button type="button" class="btn">{{ T "mapLoad" }}</button></div>
+<template>
+<div class="map__tiles" aria-hidden="true"></div>
+<div class="map__markers"></div>
+<div class="map__popup" role="dialog" tabindex="-1" hidden><button type="button" data-close aria-label="{{ T "close" }}">{{ partial "icon.html" "x" }}</button><div class="map__body"></div></div>
+<div class="map__zoom"><button type="button" data-zoom="1" aria-label="{{ T "zoomIn" }}">+</button><button type="button" data-zoom="-1" aria-label="{{ T "zoomOut" }}">−</button></div>
+<p class="map__hint" data-wheel="{{ T "mapWheel" }}" data-touch="{{ T "mapTouch" }}" data-error="{{ T "mapError" }}" data-marker="{{ T "mapMarker" }}"></p>
+<p class="map__credit">{{ $page.RenderString (dict "display" "inline") $t.attribution }}</p>
+</template>
+</div>
+{{- with $places }}
+<ul class="map__places" role="list">
+{{- range . }}{{ partial "map/place.html" (dict "place" . "color" $o.color "icon" $o.icon "where" $pos) }}{{ end -}}
+</ul>
+{{- end }}
+</div>

@@ -168,6 +168,7 @@ On any page other than the start page, a `hero` at the top also needs `banner: n
 | Shortcode inside another one is missing | `unsafe: true` is not set in the **site** |
 | Build says a shortcode is not closed | Closing tag missing, see the two lists above |
 | Header lies unreadable on a white page | `mode: transparent` without a slider, hero or banner picture at the top |
+| Text jumps or changes width while the page loads | A web font arrives late. Set `preload: true` for every font visible early, including `script`, and add a fallback with matching metrics, see `configuration` |
 | Menu entry is not highlighted | `url` instead of `pageRef` |
 | Form shows a note and cannot be sent | `params.forms.action` is empty. A static site needs a receiver; ask which one. |
 | Booking window (`open="overlay"`) stays empty | The booking system forbids iframes. Use `open="tab"` or `call`. |

@@ -26,10 +26,31 @@ params:
     size: 16px
     faces:
       - { family: Roboto, file: fonts/roboto.woff2, weight: 100 900, preload: true }
-      - { family: Playfair Display, file: fonts/playfair.woff2, weight: 400 900 }
+      - { family: Playfair Display, file: fonts/playfair.woff2, weight: 400 900, preload: true }
 ```
 
-The files are in `assets/fonts/` of your site and are served from your own domain. `preload` makes sense for the font of the body text only. A face can also have a `style`, for example `italic`.
+The files are in `assets/fonts/` of your site and are served from your own domain. A face can also have a `style`, for example `italic`.
+
+Set `preload: true` for every font that is visible early, also for headings and `script`. Leave it out for rarely used faces such as italics: each preloaded file is fetched on every page.
+
+### Keeping text from jumping
+
+Until a font has arrived, the browser shows a system font, often with a very different width. To keep the text from jumping, define a fallback with matching metrics in `assets/css/custom.css` and name it second in the list, for example `script: "Whisper, 'Whisper Fallback', cursive"`:
+
+```css
+@font-face{
+  font-family:"Whisper Fallback";
+  src:local("Times New Roman Italic"),local("TimesNewRomanPS-ItalicMT");
+  size-adjust:78%;
+  ascent-override:112.8%;
+  descent-override:51.3%;
+  line-gap-override:0%;
+}
+```
+
+`size-adjust` is the text width of the web font divided by that of the system font. The two overrides are the ascent and descent of the web font divided by `size-adjust`. Use a separate `@font-face` for bold. Devices without the system font, such as most Android phones, skip the fallback; there only `preload` helps.
+
+Keep font files small: a Latin subset without hinting is often enough (`pyftsubset` with `--no-hinting`).
 
 ## Layout
 

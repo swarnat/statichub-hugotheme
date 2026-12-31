@@ -1,6 +1,6 @@
 ---
 name: hugo-theme-statichub
-description: Set up, build and edit websites that use the Hugo theme "StaticHub" (hugo-statichub, statichub-hugotheme). Use when hugo.yaml of a site names hugo-statichub as its theme, or when asked to add or change its pages, sliders, heroes, galleries, teasers, offers, reviews, events, team, videos, notices, maps, forms, booking bars, menus, header, footer, opening hours or translations, or to move a WordPress site to this theme.
+description: Set up, build and edit websites that use the Hugo theme "StaticHub" (hugo-statichub, statichub-hugotheme). Use when hugo.yaml of a site names hugo-statichub as its theme, or when asked to add or change its pages, sliders, heroes, galleries, teasers, offers, reviews, events, team, videos, notices, maps, forms, booking bars, menus, header, footer, opening hours, structured data for search engines or translations, or to move a WordPress site to this theme.
 ---
 
 # Hugo Theme StaticHub
@@ -16,6 +16,8 @@ Take the first source that exists:
 1. `themes/hugo-statichub/pages/<page>.md` in the site. It matches the installed version.
 2. `https://raw.githubusercontent.com/swarnat/statichub-hugotheme/main/pages/<page>.md`
 3. For people, with screenshots: `https://swarnat.github.io/statichub-hugotheme/<page>.html`
+
+If the site has the theme but `pages/<page>.md` or the shortcode is missing there, the installed version is older than this file. Do not rebuild the component in the site. Say so and offer to update the theme, see `getting-started`.
 
 Working examples of everything: `themes/hugo-statichub/exampleSite/`. The parameters a shortcode really has: the `@editor` comment at the top of `themes/hugo-statichub/layouts/shortcodes/<name>.html` (labels are in German).
 
@@ -128,13 +130,32 @@ Gallery layouts: `grid` `justified` `masonry` `carousel` `focus` `honeycomb` `ji
 | Menu, mega menu (also with pictures that change on hover), button in the menu | `menus.main` | `header-and-menu` |
 | Title area, front matter, picture titles and focus | Front matter of the page | `pages-and-images` |
 | Small map in the footer | `map` in a column of `params.footer.columns` | `configuration` |
-| Tile server and privacy notice of maps | `params.map` | `shortcodes/map` |
+| Tile server of maps | `params.map` | `shortcodes/map` |
+| Link to the privacy policy on maps and YouTube videos | `params.map.privacy`, `params.video.privacy` | `shortcodes/map`, `shortcodes/video` |
 | Opening hours | `data/opening-hours.json` | `opening-hours` |
 | Notice above the header, with start and end | `data/notices.json` | `notices` |
 | Address, phone and type of business for Google | `params.business` | `search-engines` |
 | Translations | `index.de.md` next to `index.md` | `languages` |
 | Own CSS, JavaScript, icons, edges | `assets/css/custom.css`, `assets/js/custom.js`, `assets/icons/`, `assets/edges/` | `customizing` |
 | Old sites with German shortcode names | Migration script | `migration` |
+
+## Data files
+
+`opening-hours.json`, `reviews.json`, `events.json`, `team.json` and `notices.json` in `data/` hold what people without technical knowledge maintain. Change entries there, not in the pages. The formats are on the reference pages. In common:
+
+- Dates are `2027-08-17` or `17.08.2027`, in events and notices also with a time: `2027-08-17 19:00`.
+- In sites with several languages, texts are `"title": { "en": "…", "de": "…" }`. In events, notices and team, every language of the site must be there. A plain text counts for all languages.
+- Pictures are file names in `assets/`, never addresses on the internet.
+- Unknown entries and wrong values stop the build with a message that names the file and the entry.
+- Past events and expired notices disappear on their own. Write a repeating event once, with `repeat`. Mark a cancelled one with `"cancelled": true` instead of deleting it.
+
+```json
+{
+  "events": [
+    { "title": "Live music", "start": "2027-05-07 19:00", "end": "23:00", "repeat": "monthly-weekday", "location": "Garden" }
+  ]
+}
+```
 
 ## Example: start page
 
@@ -177,5 +198,8 @@ On any page other than the start page, a `hero` at the top also needs `banner: n
 | Menu entry is not highlighted | `url` instead of `pageRef` |
 | Form shows a note and cannot be sent | `params.forms.action` is empty. A static site needs a receiver; ask which one. |
 | Booking window (`open="overlay"`) stays empty | The booking system forbids iframes. Use `open="tab"` or `call`. |
+| Shortcode is unknown, or a setting has no effect | The installed theme is older, see above |
+| Event is missing | It is over, more than a year away, or `category` is not written in the language of the page |
+| Events are not in the structured data | `params.business` is missing: Google requires an address |
 | Markers are in the wrong country | GeoJSON wants `[lon, lat]`, longitude first |
 | Parameter or shortcode is unknown | The submodule is older than the documentation. Read the local `pages/` or offer an update. |

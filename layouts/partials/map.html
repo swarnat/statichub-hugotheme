@@ -18,7 +18,7 @@
 
 {{- /* Zahlen */ -}}
 {{- $height := string ($o.height | default $cfg.height) -}}
-{{- if not (findRE `^([2-8][0-9]{2}|900)$` $height) }}{{ errorf "map: height=%q, erwartet wird eine Zahl von 200 bis 900 (%s)" $height $pos }}{{ $height = "420" }}{{ end -}}
+{{- if not (findRE `^(1[5-9][0-9]|[2-8][0-9]{2}|900)$` $height) }}{{ errorf "map: height=%q, erwartet wird eine Zahl von 150 bis 900 (%s)" $height $pos }}{{ $height = "420" }}{{ end -}}
 {{- $data := dict "url" $url "sub" (string $t.subdomains) "size" (int $t.size) "min" (int $t.minzoom) "max" (int $t.maxzoom) "consent" (and $cfg.consent (not $local)) "scroll" (eq (printf "%v" $o.scroll) "true") -}}
 {{- if isset $o "zoom" }}{{ with string $o.zoom -}}
   {{- if not (findRE `^[0-9]{1,2}$` .) }}{{ errorf "map: zoom=%q ist keine ganze Zahl (%s)" . $pos }}

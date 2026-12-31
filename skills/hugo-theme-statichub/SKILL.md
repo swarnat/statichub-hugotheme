@@ -124,6 +124,7 @@ Gallery layouts: `grid` `justified` `masonry` `carousel` `focus` `honeycomb` `ji
 | Logo, contact strip, header variants | `params.header` | `header-and-menu` |
 | Menu, mega menu, button in the menu | `menus.main` | `header-and-menu` |
 | Title area, front matter, picture titles and focus | Front matter of the page | `pages-and-images` |
+| Small map in the footer | `map` in a column of `params.footer.columns` | `configuration` |
 | Tile server and privacy notice of maps | `params.map` | `shortcodes/map` |
 | Opening hours | `data/opening-hours.json` | `opening-hours` |
 | Translations | `index.de.md` next to `index.md` | `languages` |

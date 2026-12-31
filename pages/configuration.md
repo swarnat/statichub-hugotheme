@@ -49,7 +49,7 @@ The header has [its own page](/header-and-menu).
 
 ## Footer
 
-`footer.columns` is a list. A column can combine `title`, `image`, `text` (Markdown), `hours`, `menu` and `width`.
+`footer.columns` is a list. A column can combine `title`, `image`, `text` (Markdown), `map`, `hours`, `menu` and `width`.
 
 ```yaml
 params:
@@ -69,6 +69,19 @@ menus:
 ![Footer with three columns and a mountain edge](/screenshots/footer.webp)
 
 `hours` shows the [opening hours](/opening-hours). `grouped` combines equal days ("Monday – Friday"), `daily` gives every day its own line.
+
+`map` shows a small [map](/shortcodes/map) below the text, on every page:
+
+```yaml
+      - title: Sample House
+        text: "1 Sample Street\\\n12345 Sampletown"
+        map:
+          zoom: 14
+          markers:
+            - { lat: 52.5219, lon: 13.4132, title: Our house, link: /contact/ }
+```
+
+It has the parameters of the shortcode except `full`, and is `180` pixels high unless you set `height`. The values of a marker are those of [`marker`](/shortcodes/map#parameters).
 
 ## Galleries
 

@@ -47,7 +47,7 @@ const shots = [
   // Real tiles of OpenStreetMap, a handful per run
   ['map', '/elements/', async (page) => {
     await section('map')(page);
-    await page.locator('.map__consent button').click();
+    await page.locator('.content .map__consent button').click();
     await page.locator('.map__marker').first().click();
   }],
   ['form', '/contact/'],
@@ -66,7 +66,10 @@ const shots = [
   }],
   ...['classic', 'floating', 'minimal', 'dark-focus', 'guided-card', 'animated-float', 'surprise-motion']
     .map((name) => [`form-${name}`, '/forms/designs/', section(name)]),
-  ['footer', '/elements/', (page) => page.evaluate(() => scrollTo({ top: 1e6, behavior: 'instant' }))],
+  ['footer', '/elements/', async (page) => {
+    await page.evaluate(() => scrollTo({ top: 1e6, behavior: 'instant' }));
+    await page.locator('.footer .map__consent button').click();
+  }],
   gallery('grid'),
   gallery('grid-square', 'grid-square', (page) => page.locator('#grid-square + .gallery .lb').nth(1).hover()),
   gallery('justified'),

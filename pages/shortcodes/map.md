@@ -25,7 +25,7 @@ Without markers of its own, close the shortcode directly:
 | `file` | GeoJSON file next to the page or in `assets/`. Several are separated by commas. | |
 | `lat`, `lon` | Centre of the map | all markers are visible |
 | `zoom` | 3 continent, 10 region, 15 streets | fits the markers; 13 with `lat` and `lon` |
-| `height` | Height in pixels, 200 to 900 | `420` |
+| `height` | Height in pixels, 150 to 900 | `420` |
 | `color`, `icon` | For all markers without their own | main colour, dot |
 | `list` | `true` lists the places below the map. A click on a name opens its popup. | `false` |
 | `scroll` | `true`: the mouse wheel zooms without <kbd>Ctrl</kbd> | `false` |
@@ -42,6 +42,8 @@ Without markers of its own, close the shortcode directly:
 | `icon` | Name of a file in `assets/icons/`, see [Customizing](/customizing) | |
 
 To find coordinates, right-click a place on [openstreetmap.org](https://www.openstreetmap.org/) and choose "Show address". The first number is `lat`.
+
+A small map in the footer: see [Configuration](/configuration#footer).
 
 ## GeoJSON files
 

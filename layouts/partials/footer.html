@@ -9,6 +9,10 @@
       {{- /* Eine Spalte kann mehrere Elemente mischen; gerendert wird in dieser Reihenfolge */ -}}
       {{- with .image }}{{ partial "logo.html" (dict "src" . "alt" "") }}{{ end }}
       {{- with .text }}<div>{{ . | $page.RenderString (dict "display" "block") }}</div>{{ end }}
+      {{- with .map }}
+        {{- $o := dict "height" 180 }}{{ range $k, $v := . }}{{ if ne $k "markers" }}{{ $o = merge $o (dict $k $v) }}{{ end }}{{ end }}
+        {{- partial "map.html" (dict "page" $page "options" $o "markers" .markers "position" "params.footer.columns, map") }}
+      {{- end }}
       {{- with .hours }}{{ partial "opening-hours.html" . }}{{ end }}
       {{- with .menu }}{{ with index site.Menus . }}<ul class="footer__menu">{{ range . }}<li><a {{ partial "menu/attrs.html" (dict "page" $page "entry" .) }}>{{ .Name }}</a></li>{{ end }}</ul>{{ end }}{{ end }}
     </div>

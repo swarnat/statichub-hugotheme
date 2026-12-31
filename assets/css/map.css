@@ -1,13 +1,23 @@
 /* Karte. Ohne JavaScript bleibt nur die Liste der Orte. */
-.map__view{position:relative;isolation:isolate;height:var(--h);overflow:hidden;overflow:clip;border-radius:var(--radius);background:var(--surface)}
+.map{container:map/inline-size}
+.map__view{position:relative;color:var(--text);isolation:isolate;height:var(--h);overflow:hidden;overflow:clip;border-radius:var(--radius);background:var(--surface)}
 .map.full .map__view{border-radius:0}
 .map__view.is-live{touch-action:pan-x pan-y;user-select:none;-webkit-user-select:none;cursor:grab}
 .map__view.is-live.is-dragging{cursor:grabbing}
 .map__view:focus-visible{outline-offset:-3px}
-.map__consent{position:absolute;inset:0;overflow:auto;display:grid;align-content:center;justify-items:center;gap:14px;padding:20px;text-align:center}
+.map__consent{position:absolute;inset:0;overflow:auto;display:grid;align-content:safe center;justify-items:center;gap:14px;padding:20px;text-align:center}
 .map__consent[hidden]{display:none}
 .map__consent p{max-width:46ch;margin:0}
 .map__consent>.icon{color:var(--primary);font-size:2rem}
+@container map (max-width:380px){
+  .map__consent{gap:8px;padding:12px;font-size:.8125rem;line-height:1.45}
+  .map__consent>.icon{display:none}
+  .map__consent .btn{padding:.55em 1.1em}
+}
+/* Im Footer gelten sonst dessen helle Farben */
+.map__view a{color:var(--primary)}
+.footer .map{margin-top:16px}
+.footer .map__places strong{color:#fff}
 .map__tiles,.map__markers{position:absolute;inset:0;isolation:isolate}
 .map__tiles{pointer-events:none}
 .map__tiles>div{position:absolute;left:0;top:0;transform-origin:0 0}
@@ -39,7 +49,7 @@ button.map__marker:is(:hover,[aria-expanded=true]) .map__pin{transform:scale(1.1
 .map__hint{position:absolute;left:50%;top:50%;width:max-content;max-width:calc(100% - 40px);margin:0;padding:10px 16px;transform:translate(-50%,-50%);border-radius:max(var(--radius),6px);background:#000c;color:#fff;text-align:center;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s}
 .map__hint.is-on{opacity:1;visibility:visible}
 .map__credit{position:absolute;right:0;bottom:0;max-width:100%;margin:0;padding:2px 8px;background:#ffffffd9;color:#333;font-size:.75rem;cursor:auto}
-.map__credit a{color:inherit}
+.map__view .map__credit a{color:inherit}
 .map__places{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:18px 24px;margin:20px 0 0;padding:0}
 .map.full .map__places{width:min(100% - 40px,var(--container));margin-inline:auto}
 .map__place{display:flex;gap:12px}

@@ -21,7 +21,12 @@ params:
     edge: mountains
     copyright: Sample House
     columns:
-      - { title: Sample House, text: "1 Sample Street\\\n12345 Sampletown" }
+      - title: Sample House
+        text: "1 Sample Street\\\n12345 Sampletown"
+        map:
+          zoom: 14
+          markers:
+            - { lat: 52.5219, lon: 13.4132, title: Our house, description: Breakfast from 7 a.m., link: /contact/, icon: bed-double, color: "#c2571a" }
       - { title: Opening hours, hours: grouped }
       - { title: Pages, menu: footer }
 
@@ -72,7 +77,12 @@ languages:
       footer:
         copyright: Musterhaus
         columns:
-          - { title: Musterhaus, text: "Musterstraße 1\\\n12345 Musterstadt" }
+          - title: Musterhaus
+            text: "Musterstraße 1\\\n12345 Musterstadt"
+            map:
+              zoom: 14
+              markers:
+                - { lat: 52.5219, lon: 13.4132, title: Unser Haus, description: Frühstück ab 7 Uhr, link: /contact/, icon: bed-double, color: "#c2571a" }
           - { title: Öffnungszeiten, hours: grouped }
           - { title: Seiten, menu: footer }
     menus:

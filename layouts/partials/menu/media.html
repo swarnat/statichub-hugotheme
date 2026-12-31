@@ -1,0 +1,14 @@
+{{- /* Bildfläche eines Mega-Menüs oder false. Ohne eigenes Bild zeigt sie das erste der Unterpunkte, sonst bliebe sie bis zum Hover leer */ -}}
+{{- $p := .Params -}}
+{{- $image := $p.image -}}
+{{- if not $image }}{{ range .Children }}{{ if not $image }}{{ $image = .Params.image }}{{ range .Children }}{{ if not $image }}{{ $image = .Params.image }}{{ end }}{{ end }}{{ end }}{{ end }}{{ end -}}
+{{- $position := $p.imageposition | default "right" -}}
+{{- if not (in (slice "left" "right") $position) }}{{ errorf "Menüeintrag %q: imagePosition %q gibt es nicht, nur left und right" .Name $position }}{{ end -}}
+{{- $media := false -}}
+{{- if $image -}}
+  {{- $link := "" }}{{ with $p.imagelink }}{{ $link = partial "url.html" . }}{{ end -}}
+  {{- $media = dict "image" $image "position" $position "title" $p.imagetitle "text" $p.imagetext "link" $link "name" .Name -}}
+{{- else if or $p.imagetitle $p.imagetext $p.imagelink $p.imageposition -}}
+  {{- errorf "Menüeintrag %q: Angaben zum Bild, aber weder hier noch bei den Unterpunkten steht ein image" .Name -}}
+{{- end -}}
+{{- return $media -}}

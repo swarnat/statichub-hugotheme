@@ -78,15 +78,51 @@ menus:
 | `description` | Second line, in submenus only |
 | `mega` | Shows the submenu over the full width |
 | `columns` | Number of columns of the mega menu |
+| `image` | Mega menu only: [picture](#pictures-in-the-mega-menu) of the panel or of one entry |
+| `imagePosition` | Side of the picture: `right` (default), `left` |
+| `imageTitle`, `imageText` | Caption on the picture |
+| `imageLink` | Makes the picture a link |
 
 ### Mega menu
 
 ```yaml
-- { identifier: galleries, name: Galleries, pageRef: /galleries, weight: 20, params: { mega: true, columns: 4 } }
+- { identifier: galleries, name: Galleries, pageRef: /galleries, weight: 20, params: { mega: true, columns: 3 } }
 - { parent: galleries, name: Grid, url: /galleries/#grid, weight: 1, params: { description: Regular columns } }
 ```
 
-![Mega menu with four columns](/screenshots/menu-mega.webp)
+![Mega menu with three columns and a picture](/screenshots/menu-mega.webp)
+
+### Pictures in the mega menu
+
+```yaml
+- identifier: galleries
+  name: Galleries
+  pageRef: /galleries
+  weight: 20
+  params:
+    mega: true
+    columns: 3
+    image: images/aurora.jpg        # in assets/
+    imagePosition: right
+    imageTitle: Twelve layouts
+    imageText: Point at a name to see it
+    imageLink: /galleries/
+- parent: galleries
+  name: Honeycomb
+  url: /galleries/#honeycomb
+  weight: 6
+  params: { description: Interlocking cells, image: images/menu/honeycomb.jpg }
+```
+
+- `image` next to `mega` is always visible. `imagePosition`, `imageTitle`, `imageText` and `imageLink` belong to it.
+- `image` on an entry below replaces it while the mouse or the keyboard focus is on that entry.
+- Both work alone. If only the entries have pictures, the first one is shown at the start.
+- The picture takes up 30 % of the width, so set one column less than without it. It is cropped to the height of the menu; 800 × 800 pixels are enough.
+- Pictures load when the menu opens for the first time. The mobile menu does not show them.
+
+![Picture of the entry under the mouse](/screenshots/menu-mega-hover.webp)
+
+![Picture on the left](/screenshots/menu-mega-left.webp)
 
 ### On the phone
 

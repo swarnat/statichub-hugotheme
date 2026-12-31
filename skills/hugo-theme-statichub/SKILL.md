@@ -122,7 +122,7 @@ Gallery layouts: `grid` `justified` `masonry` `carousel` `focus` `honeycomb` `ji
 | New site, updating the theme | Submodule, `hugo.yaml` | `getting-started` |
 | Colours, fonts, footer, floating button | `params` in `hugo.yaml` | `configuration` |
 | Logo, contact strip, header variants | `params.header` | `header-and-menu` |
-| Menu, mega menu, button in the menu | `menus.main` | `header-and-menu` |
+| Menu, mega menu (also with pictures that change on hover), button in the menu | `menus.main` | `header-and-menu` |
 | Title area, front matter, picture titles and focus | Front matter of the page | `pages-and-images` |
 | Small map in the footer | `map` in a column of `params.footer.columns` | `configuration` |
 | Tile server and privacy notice of maps | `params.map` | `shortcodes/map` |

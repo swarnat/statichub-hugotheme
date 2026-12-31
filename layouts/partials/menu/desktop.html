@@ -1,16 +1,29 @@
-{{- /* Beliebig tief verschachtelt. params am Menüeintrag: mega, columns, icon, badge, description, button */ -}}
-{{- $page := .page -}}{{- $sub := .sub -}}
-<ul class="{{ .class | default "menu" }}"{{ with .id }} id="{{ . }}"{{ end }}{{ with .columns }} style="--cols:{{ . }}"{{ end }}>
+{{- /* Beliebig tief verschachtelt. params am Menüeintrag: mega, columns, icon, badge, description, button,
+       im Mega-Menü image, am Eintrag mit mega auch imagePosition, imageTitle, imageText, imageLink */ -}}
+{{- $page := .page -}}{{- $sub := .sub -}}{{- $inMega := .inMega -}}{{- $media := .media -}}
+<ul class="{{ .class | default "menu" }}{{ with $media }} has-media{{ if eq .position "left" }} has-media--left{{ end }}{{ end }}"{{ with .id }} id="{{ . }}"{{ end }}{{ with .columns }} style="--cols:{{ . }}"{{ end }}>
 {{- range .entries }}
-  {{- $mega := and (not $sub) .Params.mega -}}
+  {{- $mega := and (not $sub) (eq .Params.mega true) .HasChildren -}}
+  {{- if and .Params.image (not (or $mega $inMega)) }}{{ errorf "Menüeintrag %q: image gibt es nur im Mega-Menü (params: { mega: true } am obersten Eintrag mit Unterpunkten)" .Name }}{{ end -}}
+  {{- $stage := cond $mega (partial "menu/media.html" .) false -}}
   {{- $id := printf "sub-%s" (md5 (printf "%s%s%s" .Menu .KeyName .URL) | truncate 8 "") }}
   <li class="{{ if .HasChildren }}has-sub{{ end }}{{ if $mega }} has-mega{{ end }}{{ if .Params.button }} is-button{{ end }}">
     {{- if partial "menu/url.html" . }}<a {{ partial "menu/attrs.html" (dict "page" $page "entry" .) }}>{{ partial "menu/label.html" . }}</a>
     {{- else }}<span class="menu-heading">{{ partial "menu/label.html" . }}</span>{{ end }}
+    {{- /* Liegt im Eintrag selbst: So blendet es allein CSS ein, bei Maus wie Tastatur und ohne JavaScript */ -}}
+    {{- if $inMega }}{{ with .Params.image }}{{ partial "menu/image.html" . }}{{ end }}{{ end }}
     {{- if .HasChildren }}
       <button class="sub-toggle" type="button" aria-expanded="false" aria-controls="{{ $id }}" aria-label="{{ T "submenu" (dict "name" .Name) }}">{{ partial "icon.html" "chevron-down" }}</button>
-      {{ partial "menu/desktop.html" (dict "page" $page "entries" .Children "sub" true "id" $id "class" (cond (eq $mega true) "sub mega" "sub") "columns" (cond (eq $mega true) (.Params.columns | default (len .Children)) nil)) }}
+      {{ partial "menu/desktop.html" (dict "page" $page "entries" .Children "sub" true "id" $id "inMega" (or $mega $inMega) "media" $stage "class" (cond $mega "sub mega" "sub") "columns" (cond $mega (.Params.columns | default (len .Children)) nil)) }}
     {{- end }}
+  </li>
+{{- end }}
+{{- with $media }}
+  <li class="mega__media"{{ if not (or .title .text .link) }} aria-hidden="true"{{ end }}>
+    {{- if .link }}<a href="{{ .link | safeURL }}"{{ if hasPrefix .link "http" }} target="_blank" rel="noopener"{{ end }}{{ if not (or .title .text) }} aria-label="{{ .name }}"{{ end }}>{{ end -}}
+    {{- partial "menu/image.html" .image -}}
+    {{- if or .title .text }}<span class="mega__caption">{{ with .title }}<strong>{{ . }}</strong>{{ end }}{{ with .text }}<small>{{ . }}</small>{{ end }}</span>{{ end -}}
+    {{- if .link }}</a>{{ end -}}
   </li>
 {{- end }}
 {{- with .languages }}

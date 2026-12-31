@@ -34,22 +34,22 @@ params:
 
 menus:
   main:
-    - { identifier: services, name: Services, pageRef: /services, weight: 10 }
-    - { parent: services, name: Advice, pageRef: /services/advice, weight: 1 }
-    - { parent: services, name: Delivery, pageRef: /services/delivery, weight: 2 }
-    - { identifier: galleries, name: Galleries, pageRef: /galleries, weight: 20, params: { mega: true, columns: 4 } }
-    - { parent: galleries, name: Grid, url: "/galleries/#grid", weight: 1, params: { description: Regular columns } }
-    - { parent: galleries, name: Justified, url: "/galleries/#justified", weight: 2, params: { description: Rows of equal height } }
-    - { parent: galleries, name: Masonry, url: "/galleries/#masonry", weight: 3, params: { description: Columns without gaps } }
-    - { parent: galleries, name: Carousel, url: "/galleries/#carousel", weight: 4, params: { description: Swipe sideways } }
-    - { parent: galleries, name: Focus, url: "/galleries/#focus", weight: 5, params: { description: Stage and thumbnails } }
-    - { parent: galleries, name: Honeycomb, url: "/galleries/#honeycomb", weight: 6, params: { description: Interlocking cells } }
-    - { parent: galleries, name: Jigsaw, url: "/galleries/#jigsaw", weight: 7, params: { description: Puzzle pieces } }
-    - { parent: galleries, name: Scattered, url: "/galleries/#scattered", weight: 8, params: { description: Prints on a table } }
-    - { parent: galleries, name: Mosaic, url: "/galleries/#mosaic", weight: 9, params: { description: Tiles by weight } }
-    - { parent: galleries, name: Bubbles, url: "/galleries/#bubbles", weight: 10, params: { description: Packed circles } }
-    - { parent: galleries, name: Shattered, url: "/galleries/#shattered", weight: 11, params: { description: Broken glass } }
-    - { parent: galleries, name: Magazine, url: "/galleries/#magazine", weight: 12, params: { description: Rows like a photo book } }
+    - { identifier: services, name: Services, pageRef: /services, weight: 10, params: { mega: true, columns: 2, image: images/forest.jpg, imagePosition: left } }
+    - { parent: services, name: Advice, pageRef: /services/advice, weight: 1, params: { description: We listen first, image: images/lake.jpg } }
+    - { parent: services, name: Delivery, pageRef: /services/delivery, weight: 2, params: { description: Then we get to work, image: images/coast.jpg } }
+    - { identifier: galleries, name: Galleries, pageRef: /galleries, weight: 20, params: { mega: true, columns: 3, image: images/aurora.jpg, imageTitle: Twelve layouts, imageText: Point at a name to see it, imageLink: /galleries/ } }
+    - { parent: galleries, name: Grid, url: "/galleries/#grid", weight: 1, params: { description: Regular columns, image: images/menu/grid.jpg } }
+    - { parent: galleries, name: Justified, url: "/galleries/#justified", weight: 2, params: { description: Rows of equal height, image: images/menu/justified.jpg } }
+    - { parent: galleries, name: Masonry, url: "/galleries/#masonry", weight: 3, params: { description: Columns without gaps, image: images/menu/masonry.jpg } }
+    - { parent: galleries, name: Carousel, url: "/galleries/#carousel", weight: 4, params: { description: Swipe sideways, image: images/menu/carousel.jpg } }
+    - { parent: galleries, name: Focus, url: "/galleries/#focus", weight: 5, params: { description: Stage and thumbnails, image: images/menu/focus.jpg } }
+    - { parent: galleries, name: Honeycomb, url: "/galleries/#honeycomb", weight: 6, params: { description: Interlocking cells, image: images/menu/honeycomb.jpg } }
+    - { parent: galleries, name: Jigsaw, url: "/galleries/#jigsaw", weight: 7, params: { description: Puzzle pieces, image: images/menu/jigsaw.jpg } }
+    - { parent: galleries, name: Scattered, url: "/galleries/#scattered", weight: 8, params: { description: Prints on a table, image: images/menu/scattered.jpg } }
+    - { parent: galleries, name: Mosaic, url: "/galleries/#mosaic", weight: 9, params: { description: Tiles by weight, image: images/menu/mosaic.jpg } }
+    - { parent: galleries, name: Bubbles, url: "/galleries/#bubbles", weight: 10, params: { description: Packed circles, image: images/menu/bubbles.jpg } }
+    - { parent: galleries, name: Shattered, url: "/galleries/#shattered", weight: 11, params: { description: Broken glass, image: images/menu/shattered.jpg } }
+    - { parent: galleries, name: Magazine, url: "/galleries/#magazine", weight: 12, params: { description: Rows like a photo book, image: images/menu/magazine.jpg } }
     - { name: Elements, pageRef: /elements, weight: 30 }
     - { identifier: forms, name: Forms, pageRef: /forms, weight: 35 }
     - { parent: forms, name: Steps, url: "/forms/#steps", weight: 1 }
@@ -96,9 +96,9 @@ languages:
           - { title: Seiten, menu: footer }
     menus:
       main:
-        - { identifier: services, name: Leistungen, pageRef: /services, weight: 10 }
-        - { parent: services, name: Beratung, pageRef: /services/advice, weight: 1 }
-        - { parent: services, name: Umsetzung, pageRef: /services/delivery, weight: 2 }
+        - { identifier: services, name: Leistungen, pageRef: /services, weight: 10, params: { mega: true, columns: 2, image: images/forest.jpg, imagePosition: left } }
+        - { parent: services, name: Beratung, pageRef: /services/advice, weight: 1, params: { description: Erst zuhören, image: images/lake.jpg } }
+        - { parent: services, name: Umsetzung, pageRef: /services/delivery, weight: 2, params: { description: Dann anpacken, image: images/coast.jpg } }
         - { name: Galerien, pageRef: /galleries, weight: 20 }
         - { identifier: elements, name: Bausteine, pageRef: /elements, weight: 30 }
         - { parent: elements, name: Kacheln, url: "/elements/#tiles", weight: 1 }

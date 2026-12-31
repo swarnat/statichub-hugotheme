@@ -26,6 +26,14 @@ const shots = [
   ['home', '/'],
   ['slider-simple', '/', (page) => page.locator('.slider [data-next]').click()],
   ['menu-mega', '/', (page) => page.locator('.nav a', { hasText: 'Galleries' }).first().hover()],
+  ['menu-mega-hover', '/', async (page) => {
+    await page.locator('.nav a', { hasText: 'Galleries' }).first().hover();
+    await page.locator('.mega a', { hasText: 'Honeycomb' }).hover();
+  }],
+  ['menu-mega-left', '/', async (page) => {
+    await page.locator('.nav a', { hasText: 'Services' }).first().hover();
+    await page.locator('.mega a', { hasText: 'Advice' }).hover();
+  }],
   ['menu-nested', '/headers/', async (page) => {
     await page.locator('.nav a', { hasText: 'Headers' }).first().hover();
     await page.locator('.nav').getByText('Variants', { exact: true }).hover();

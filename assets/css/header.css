@@ -87,6 +87,29 @@ li.is-open>.mega,html:not(.js) .has-mega:is(:hover,:focus-within)>.mega{display:
 .mega .sub{position:static;display:block;opacity:1;transform:none;box-shadow:none;border:0;min-width:0;width:100%;padding:0}
 .mega .sub>li>a{padding:7px 12px}
 
+/* Bildfläche am Rand des Mega-Menüs. Die Bilder der Unterpunkte stecken in ihrem Eintrag und legen sich beim Überfahren darüber,
+   deshalb darf dazwischen nichts positioniert sein. */
+.mega.has-media{--mega-w:min(100vw - 40px,var(--container));--media-w:calc(var(--mega-w)*.3);min-height:280px;align-content:start;padding-right:calc(var(--media-w) + 22px)}
+.mega.has-media--left{padding:22px 22px 22px calc(var(--media-w) + 22px)}
+.mega.has-media li:not(.mega__media){position:static}
+.mega>.mega__media,.mega.has-media .mega__img{position:absolute;inset:0 0 0 auto;width:var(--media-w);height:100%}
+.mega.has-media--left>.mega__media,.mega.has-media--left .mega__img{inset:0 auto 0 0}
+.mega>.mega__media{display:block;overflow:hidden}
+.mega>.mega__media>a{display:block;height:100%;padding:0;border-radius:0;color:#fff;outline-offset:-8px}
+.mega__img{object-fit:cover}
+/* 1px mehr: sonst schaut bei krummen Höhen unten das Grundbild heraus */
+.mega.has-media li:not(.mega__media)>.mega__img{z-index:1;height:calc(100% + 1px);opacity:0;pointer-events:none;clip-path:inset(0 0 0 14%);transition:opacity .25s .12s,clip-path .35s .12s}
+.mega.has-media--left li:not(.mega__media)>.mega__img{clip-path:inset(0 14% 0 0)}
+/* Verzögert ausblenden: Zwischen zwei Einträgen liegt eine Lücke, das Grundbild würde sonst aufblitzen */
+.mega li:not(.mega__media):is(:hover,:has(>a:focus-visible))>.mega__img{opacity:1;clip-path:inset(0);transition-delay:0s}
+.mega li:not(.mega__media):hover>.mega__img{z-index:2}
+.mega__caption{position:absolute;inset:auto 0 0;padding:56px 20px 18px;background:linear-gradient(#0000,#000000c7);color:#fff;line-height:1.35}
+.mega__caption :is(strong,small){display:block}
+.mega__caption strong{font-size:1.0625rem}
+.mega__caption small{font-weight:400;font-size:.8125rem}
+.mega__media>a:hover .mega__caption strong{text-decoration:underline}
+@media(prefers-reduced-motion:reduce){.mega li>.mega__img{clip-path:none!important;transition:none!important}}
+
 .burger{display:none;margin-left:auto;width:48px;height:48px;padding:0;border:0;background:none;color:inherit;cursor:pointer}
 .burger span,.burger span::before,.burger span::after{display:block;width:24px;height:2px;margin:auto;background:currentColor}
 .burger span::before,.burger span::after{content:"";position:relative}

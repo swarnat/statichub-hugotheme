@@ -64,6 +64,9 @@ Keep font files small: a Latin subset without hinting is often enough (`pyftsubs
 | `banner.edge` | – | [Edge](/shortcodes/edge) below the title area |
 | `backToTop` | `true` | Button that scrolls to the top |
 | `favicon` | – | File in `assets/` |
+| `timeZone` | `Europe/Berlin` | Time zone of [events](/shortcodes/events) and [notices](/notices) |
+| `business` | – | Your business for [search engines](/search-engines) |
+| `video.privacy` | – | Privacy policy, linked in the note on [YouTube videos](/shortcodes/video) |
 | `description` | – | Description for search engines on pages without their own |
 
 The header has [its own page](/header-and-menu).

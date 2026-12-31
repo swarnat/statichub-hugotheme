@@ -55,6 +55,10 @@ params:
   forms:
     action: ""           # Empfänger, siehe pages/shortcodes/forms.md
     design: classic      # classic | floating | minimal | dark-focus | guided-card | animated-float | surprise-motion
+  timeZone: Europe/Berlin   # für Termine und Hinweise
+  business: {}         # Betrieb für Suchmaschinen, siehe pages/search-engines.md
+  video:
+    privacy: ""          # Link zur Datenschutzerklärung im Hinweis vor YouTube-Videos
   map:
     tiles:               # Kachelserver
       url: https://tile.openstreetmap.org/{z}/{x}/{y}.png   # auch {-y}, {s} und {r} für @2x

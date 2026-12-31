@@ -1,0 +1,5 @@
+{
+  "notices": [
+    { "text": { "en": "**Holidays:** We are closed from 3 to 17 August.", "de": "**Betriebsurlaub:** Vom 3. bis 17. August bleibt unser Haus geschlossen." }, "icon": "calendar-days", "style": "warning", "link": "/contact/", "linkText": { "en": "Contact", "de": "Kontakt" }, "closable": true, "pages": ["/events/"] }
+  ]
+}

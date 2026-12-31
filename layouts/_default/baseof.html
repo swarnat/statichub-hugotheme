@@ -4,6 +4,7 @@
 <head>{{ partial "head.html" . }}</head>
 <body class="bp-{{ $h.mobile.breakpoint }}">
   <a class="skip-link" href="#content">{{ T "skip" }}</a>
+  {{ partial "notices.html" . }}
   {{ partial "header.html" (dict "page" . "cfg" $h) }}
   <main id="content" tabindex="-1">{{ block "main" . }}{{ end }}</main>
   {{ partial "footer.html" . }}

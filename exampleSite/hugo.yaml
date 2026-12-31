@@ -18,6 +18,16 @@ params:
         - { icon: github, label: Theme on GitHub, url: "https://github.com/swarnat/statichub-hugotheme" }
         - { icon: book-open, label: Documentation, url: "https://swarnat.github.io/statichub-hugotheme/" }
         - { icon: mail, label: E-mail, url: "mailto:info@example.org" }
+  business:
+    type: [Hotel, Restaurant]
+    street: 1 Sample Street
+    postalCode: "12345"
+    city: Sampletown
+    phone: "+49 1234 567890"
+    email: info@example.org
+    lat: 52.5219
+    lon: 13.4132
+    image: images/forest.jpg
   banner: { edge: slant }
   footer:
     edge: mountains
@@ -50,7 +60,10 @@ menus:
     - { parent: galleries, name: Bubbles, url: "/galleries/#bubbles", weight: 10, params: { description: Packed circles, image: images/menu/bubbles.jpg } }
     - { parent: galleries, name: Shattered, url: "/galleries/#shattered", weight: 11, params: { description: Broken glass, image: images/menu/shattered.jpg } }
     - { parent: galleries, name: Magazine, url: "/galleries/#magazine", weight: 12, params: { description: Rows like a photo book, image: images/menu/magazine.jpg } }
-    - { name: Elements, pageRef: /elements, weight: 30 }
+    - { identifier: elements, name: Elements, pageRef: /elements, weight: 30 }
+    - { parent: elements, name: Events, pageRef: /events, weight: 1, params: { icon: calendar-days } }
+    - { parent: elements, name: Team, pageRef: /team, weight: 2, params: { icon: users } }
+    - { parent: elements, name: Video, pageRef: /video, weight: 3, params: { icon: play } }
     - { identifier: forms, name: Forms, pageRef: /forms, weight: 35 }
     - { parent: forms, name: Steps, url: "/forms/#steps", weight: 1 }
     - { parent: forms, name: Columns, url: "/forms/#columns", weight: 2 }
@@ -101,7 +114,9 @@ languages:
         - { parent: services, name: Umsetzung, pageRef: /services/delivery, weight: 2, params: { description: Dann anpacken, image: images/coast.jpg } }
         - { name: Galerien, pageRef: /galleries, weight: 20 }
         - { identifier: elements, name: Bausteine, pageRef: /elements, weight: 30 }
-        - { parent: elements, name: Kacheln, url: "/elements/#tiles", weight: 1 }
+        - { parent: elements, name: Termine, pageRef: /events, weight: 1, params: { icon: calendar-days } }
+        - { parent: elements, name: Team, pageRef: /team, weight: 2, params: { icon: users } }
+        - { parent: elements, name: Video, pageRef: /video, weight: 3, params: { icon: play } }
         - { name: Kontakt, pageRef: /contact, weight: 50, params: { button: true } }
       footer:
         - { name: Bausteine, pageRef: /elements, weight: 1 }

@@ -66,3 +66,18 @@ mapTouch: Use two fingers to move the map
 mapError: The map is not available at the moment.
 zoomIn: Zoom in
 zoomOut: Zoom out
+notices: Notices
+eventDate: "Mon, 2 January 2006"
+timeAt: "{{ .t }}"
+eventsNone: There are no events planned at the moment.
+eventsNoneMonth: No events this month.
+eventSave: Save to calendar
+eventCancelled: Cancelled
+monthPrev: Previous month
+monthNext: Next month
+videoPlay: "Play video: {{ . }}"
+videoPlain: Video
+videoConsent: This video comes from YouTube. Playing it sends data to Google.
+sendMail: "E-mail {{ . }}"
+callPerson: "Call {{ .name }}: {{ .phone }}"
+profileOf: "More about {{ . }}"

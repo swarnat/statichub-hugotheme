@@ -1,0 +1,4 @@
+{{- /* Blendet im Element davor ein und aus, was seit dem letzten Bau begonnen hat oder abgelaufen ist (data-from, data-until).
+       Steht als einziges Skript direkt im HTML: Es läuft vor dem ersten Zeichnen, die Seite springt also nicht. */ -}}
+<script>(r=>{let n=Date.now(),c=0,m=+r.dataset.limit||1/0;for(const e of r.querySelectorAll("[data-from],[data-until]")){let d=e.dataset,k;try{k=d.id&&localStorage.getItem("notice-"+d.id)}catch{}let s=!k&&!(n<Date.parse(d.from))&&!(n>=Date.parse(d.until))&&c<m;e.hidden=!s;c+=s}for(const g of r.querySelectorAll("[data-group]"))g.hidden=!g.querySelector("[data-until]:not([hidden])");const l=r.querySelector("[data-empty]");if(l)l.hidden=c>0})(document.currentScript.previousElementSibling)</script>
+{{- /**/ -}}

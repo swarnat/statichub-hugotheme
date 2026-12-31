@@ -1,0 +1,10 @@
+{
+  "team": [
+    { "name": "Alex Sample", "role": { "en": "Management", "de": "Geschäftsführung" }, "group": "office", "photo": "images/team/person-1.jpg", "phone": "+49 1234 5678-10", "email": "alex@example.org", "text": { "en": "Has run the house since 2009 and knows every tree in the garden.", "de": "Führt das Haus seit 2009 und kennt jeden Baum im Garten." } },
+    { "name": "Kim Example", "role": { "en": "Head chef", "de": "Küchenleitung" }, "group": "kitchen", "photo": "images/team/person-2.jpg", "email": "kim@example.org", "text": { "en": "Cooks with what grows nearby. Ask for the soup.", "de": "Kocht mit dem, was in der Nähe wächst. Fragen Sie nach der Suppe." } },
+    { "name": "Robin Placeholder", "role": { "en": "Reception and bookings", "de": "Empfang und Buchungen" }, "group": "office", "photo": "images/team/person-3.jpg", "phone": "+49 1234 5678-20", "email": "robin@example.org", "link": "/contact/", "text": { "en": "Finds the right room for everyone, even at short notice.", "de": "Findet für alle das richtige Zimmer, auch kurzfristig." } },
+    { "name": "Morgan Test", "role": { "en": "House and garden", "de": "Haus und Garten" }, "group": "house", "photo": "images/team/person-4.jpg", "phone": "+49 1234 5678-30", "text": { "en": "Repairs whatever creaks, drips or squeaks.", "de": "Repariert alles, was knarrt, tropft oder quietscht." } },
+    { "name": "Charlie Sample", "role": { "en": "Events", "de": "Veranstaltungen" }, "group": "office", "photo": "images/team/person-5.jpg", "email": "charlie@example.org", "text": { "en": "Plans your celebration from the first idea to the last dance.", "de": "Plant Ihre Feier von der ersten Idee bis zum letzten Tanz." } },
+    { "name": "Jo Demo", "role": { "en": "Pastry kitchen", "de": "Konditorei" }, "group": "kitchen", "text": { "en": "Has no photo yet, so the theme shows the initials.", "de": "Hat noch kein Foto, deshalb zeigt das Theme die Initialen." } }
+  ]
+}

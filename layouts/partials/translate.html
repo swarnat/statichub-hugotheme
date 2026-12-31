@@ -1,0 +1,4 @@
+{{- /* Text aus einer JSON-Datei: "…" für alle Sprachen oder { "de": "…", "en": "…" }. Parameter: text, where (für Meldungen) */ -}}
+{{- $t := .text -}}
+{{- if reflect.IsMap $t }}{{ $t = index .text site.Language.Lang }}{{ if not $t }}{{ errorf "%s fehlt für die Sprache %q." .where site.Language.Lang }}{{ end }}{{ end -}}
+{{- return (trim (string ($t | default "")) " \n\r\t") -}}

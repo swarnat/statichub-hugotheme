@@ -1,0 +1,16 @@
+{{- /* Ein Termin als Kalenderdatei, liefert ihre Adresse */ -}}
+{{- $e := .event -}}
+{{- $utc := "20060102T150405Z" -}}
+{{- $l := slice "BEGIN:VCALENDAR" "VERSION:2.0" "PRODID:-//StaticHub Theme//DE" "BEGIN:VEVENT" -}}
+{{- $key := md5 (printf "%s%s%s%s%s" $e.title $e.start $e.until $e.location $e.text) | truncate 12 "" -}}
+{{- $l = $l | append (printf "UID:%s@statichub-theme" $key) (printf "DTSTAMP:%s" ($e.start.UTC.Format $utc)) -}}
+{{- if $e.hasTime }}{{ $l = $l | append (printf "DTSTART:%s" ($e.start.UTC.Format $utc)) }}{{ if $e.hasEnd }}{{ $l = $l | append (printf "DTEND:%s" ($e.until.UTC.Format $utc)) }}{{ end -}}
+{{- else }}{{ $l = $l | append (printf "DTSTART;VALUE=DATE:%s" ($e.start.Format "20060102")) (printf "DTEND;VALUE=DATE:%s" (($e.last.AddDate 0 0 1).Format "20060102")) }}{{ end -}}
+{{- range $k, $v := dict "SUMMARY" $e.title "LOCATION" $e.location "DESCRIPTION" ($e.text | markdownify | plainify | htmlUnescape) -}}
+  {{- with trim $v " \n" }}{{ $l = $l | append (printf "%s:%s" $k (replaceRE `\r?\n` `\n` (replaceRE `([\\,;])` `\$1` .))) }}{{ end -}}
+{{- end -}}
+{{- if $e.cancelled }}{{ $l = $l | append "STATUS:CANCELLED" }}{{ end -}}
+{{- $l = $l | append "END:VEVENT" "END:VCALENDAR" "" -}}
+{{- /* Zeilen dürfen höchstens 75 Byte lang sein, Fortsetzungen beginnen mit einem Leerzeichen */ -}}
+{{- $text := replaceRE `([^\r\n]{36})` "$1\r\n " (delimit $l "\r\n") -}}
+{{- return (resources.FromString (printf "events/%s.ics" $key) $text).RelPermalink -}}

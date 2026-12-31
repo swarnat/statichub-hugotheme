@@ -1,0 +1,57 @@
+/* Team. Spaltenzahl richtet sich nach der Fensterbreite, --c2 bis --c4 kommen aus dem Template. */
+.team{--n:1;list-style:none;padding:0;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:clamp(20px,3vw,36px);margin-block:36px}
+@media(min-width:560px){.team{--n:var(--c2)}}
+@media(min-width:800px){.team{--n:var(--c3)}}
+@media(min-width:1060px){.team{--n:var(--c4)}}
+/* In Spalten ist kein Platz für mehrere nebeneinander */
+.column .team{--n:1}
+.person{min-width:0}
+.person h3{margin:0;font-size:1.2rem}
+.person__role{margin:2px 0 0;color:var(--primary);font-weight:700;font-size:.9375rem}
+.person__text{margin-top:10px}
+.person__text>:last-child{margin-bottom:0}
+.person__photo{overflow:hidden}
+.person__photo img{width:100%;height:100%;object-fit:cover}
+.person__photo--none{display:grid;place-items:center;background:var(--c);color:#fff;font-weight:700;font-size:3rem;line-height:1}
+.person__links{display:flex;flex-wrap:wrap;gap:4px 16px;margin:12px 0 0}
+.person__links a{display:inline-flex;align-items:center;gap:8px;min-height:36px;min-width:0;overflow-wrap:anywhere;text-decoration:none}
+.person__links a:hover{text-decoration:underline}
+
+.team--cards .person{display:flex;flex-direction:column;overflow:hidden;border-radius:max(var(--radius),6px);background:var(--surface);box-shadow:0 1px 4px #0002}
+.team--cards .person__photo{aspect-ratio:1}
+.team--cards .person__photo--none{font-size:4.5rem}
+.team--cards .person__body{flex:1;display:flex;flex-direction:column;padding:20px 22px 18px}
+.team--cards .person__links{flex-direction:column;margin-top:auto;padding-top:14px}
+
+.team--round{text-align:center}
+.team--round .person__photo{width:min(180px,60vw);aspect-ratio:1;margin:0 auto 16px;border-radius:50%}
+.team--round .person__links{justify-content:center}
+:is(.team--round,.team--compact) .person__links a{justify-content:center;width:40px;height:40px;border:1px solid currentColor;border-radius:50%}
+:is(.team--round,.team--compact) .person__links{gap:8px}
+
+.team--overlay .person{position:relative;overflow:hidden;aspect-ratio:4/5;border-radius:max(var(--radius),6px);color:#fff}
+.team--overlay .person__photo{position:absolute;inset:0}
+.team--overlay .person__photo img{transition:transform .5s}
+.team--overlay .person:hover .person__photo img{transform:scale(1.05)}
+.team--overlay .person__photo--none{font-size:6rem;padding-bottom:30%}
+.team--overlay .person__body{position:absolute;inset:auto 0 0;padding:80px 22px 18px;background:linear-gradient(#0000,#000c 55%)}
+.team--overlay :is(h3,.person__role,a){color:#fff}
+.team--overlay .person__text{font-size:.9375rem;line-height:1.5}
+.team--overlay a:focus-visible{outline-color:#fff}
+/* Text erst beim Überfahren, wo es eine Maus gibt. Mit der Tastatur öffnen ihn die Links darin. */
+@media(hover:hover){
+  .team--overlay :is(.person__text,.person__links){max-height:0;margin-top:0;overflow:hidden;opacity:0;transition:max-height .4s,margin .4s,opacity .3s}
+  .team--overlay .person:is(:hover,:focus-within) :is(.person__text,.person__links){max-height:260px;margin-top:10px;opacity:1;overflow:visible}
+}
+
+.team--list .person{display:grid;grid-template-columns:minmax(80px,220px) minmax(0,1fr);gap:clamp(16px,3vw,36px);align-items:center}
+.team--list .person__photo{aspect-ratio:1;border-radius:max(var(--radius),6px)}
+.team--list .person+.person{padding-top:clamp(20px,3vw,36px);border-top:1px solid #0000001f}
+@media(max-width:559px){.team--list .person{grid-template-columns:88px minmax(0,1fr);align-items:start}.team--list .person__photo--none{font-size:2rem}}
+
+.team--compact .person{display:grid;grid-template-columns:64px minmax(0,1fr);gap:16px;align-items:center}
+.team--compact .person__photo{width:64px;height:64px;border-radius:50%}
+.team--compact .person__photo--none{font-size:1.3rem}
+.team--compact .person__text{display:none}
+.team--compact h3{font-size:1.0625rem}
+.team--compact .person__links{margin-top:8px}

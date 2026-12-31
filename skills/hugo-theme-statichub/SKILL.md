@@ -1,11 +1,11 @@
 ---
 name: hugo-theme-statichub
-description: Set up, build and edit websites that use the Hugo theme "StaticHub" (hugo-statichub, statichub-hugotheme). Use when hugo.yaml of a site names hugo-statichub as its theme, or when asked to add or change its pages, sliders, heroes, galleries, teasers, offers, reviews, maps, forms, booking bars, menus, header, footer, opening hours or translations, or to move a WordPress site to this theme.
+description: Set up, build and edit websites that use the Hugo theme "StaticHub" (hugo-statichub, statichub-hugotheme). Use when hugo.yaml of a site names hugo-statichub as its theme, or when asked to add or change its pages, sliders, heroes, galleries, teasers, offers, reviews, events, team, videos, notices, maps, forms, booking bars, menus, header, footer, opening hours or translations, or to move a WordPress site to this theme.
 ---
 
 # Hugo Theme StaticHub
 
-Theme for company websites, built from shortcodes in Markdown. No npm, no framework, no external servers except the tile server of maps. Needs Hugo **extended** 0.144 or newer.
+Theme for company websites, built from shortcodes in Markdown. No npm, no framework, no external servers except the tile server of maps and YouTube, both only after a click. Needs Hugo **extended** 0.144 or newer.
 
 ## Where to look things up
 
@@ -76,13 +76,13 @@ To publish with StaticHub, use `themes/hugo-statichub/.github/workflows/demo.yml
 4. Look at visible changes in a browser with `hugo server`, at about 390, 800 and 1400 px. A successful build says nothing about the look.
 5. Ask before pushing to `main`: in many sites this publishes at once.
 
-Never invent facts of the business, such as prices, opening hours, reviews or legal texts. Ask, or mark the gap clearly.
+Never invent facts of the business, such as prices, opening hours, events, people, reviews or legal texts. Ask, or mark the gap clearly.
 
 ## Rules for shortcodes
 
 - Always `{{< name >}}`, all values in quotes: `full="true"`, `columns="3"`.
 - **Need a closing tag**, even when empty: `slider` `slide` `hero` `columns` `column` `cards` `tabs` `tab` `tiles` `teasers` `offers` `form` `step` `searchbar` `map`. A map without own markers may end with `/>}}`.
-- **Must not have one**: `layer` `card` `tile` `teaser` `offer` `field` `searchfield` `button` `image` `gallery` `reviews` `heading` `edge` `marker`.
+- **Must not have one**: `layer` `card` `tile` `teaser` `offer` `field` `searchfield` `button` `image` `gallery` `reviews` `events` `team` `video` `heading` `edge` `marker`.
 - Shortcodes inside others vanish unless the site sets `markup: { goldmark: { renderer: { unsafe: true } } }`.
 - Full-width blocks (`slider`, `hero`, `edge`, everything with `full="true"`) go directly on the page, not into columns or tabs.
 - Internal links start with `/` and carry no language: `/contact/`, never `/de/contact/`.
@@ -107,6 +107,9 @@ Never invent facts of the business, such as prices, opening hours, reviews or le
 | `teasers` > `teaser` | Picture, small line, heading, link: the way into subpages | `columns` `ratio`; `image` `title` `subtitle` `link` | `shortcodes/teasers` |
 | `offers` > `offer` | Large pictures to browse: offers, packages, rooms | `full` `height`; `image` `title` `link` `badge` `images` | `shortcodes/teasers` |
 | `reviews` | Customer reviews from `data/reviews.json` | `layout` `columns` `limit` `full` | `shortcodes/reviews` |
+| `events` | Dates from `data/events.json`, also repeating ones; past ones disappear | `layout` (`list` `badge` `cards` `image` `timeline` `month`) `limit` `category` | `shortcodes/events` |
+| `team` | People from `data/team.json` | `layout` (`cards` `round` `overlay` `list` `compact`) `columns` `group` `only` | `shortcodes/team` |
+| `video` | Own MP4 or YouTube | `src` or `youtube`; `title` `poster` `ratio` `loop` | `shortcodes/video` |
 | `map` > `marker` | Map with popups; places from `assets/maps/*.geojson`, from `marker`, or both | `file` `lat` `lon` `zoom` `height` `list`; `lat` `lon` `title` `description` `link` `icon` | `shortcodes/map` |
 | `form` > `step` > `field` | Enquiries, with steps, conditions and seven designs | `name` `design` `privacy`; `title`; `name` `label` `type` `required` `showIf` | `shortcodes/forms` |
 | `gallery` | Several pictures, opens a lightbox | `images` `layout` `columns` `full` `captions` | `galleries/index` |
@@ -127,6 +130,8 @@ Gallery layouts: `grid` `justified` `masonry` `carousel` `focus` `honeycomb` `ji
 | Small map in the footer | `map` in a column of `params.footer.columns` | `configuration` |
 | Tile server and privacy notice of maps | `params.map` | `shortcodes/map` |
 | Opening hours | `data/opening-hours.json` | `opening-hours` |
+| Notice above the header, with start and end | `data/notices.json` | `notices` |
+| Address, phone and type of business for Google | `params.business` | `search-engines` |
 | Translations | `index.de.md` next to `index.md` | `languages` |
 | Own CSS, JavaScript, icons, edges | `assets/css/custom.css`, `assets/js/custom.js`, `assets/icons/`, `assets/edges/` | `customizing` |
 | Old sites with German shortcode names | Migration script | `migration` |

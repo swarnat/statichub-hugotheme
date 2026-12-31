@@ -31,6 +31,9 @@ Some blocks contain others and need a closing tag:
 | [`teasers`](/shortcodes/teasers), `teaser` | Picture, small line, heading and link side by side |
 | [`offers`](/shortcodes/teasers#offers), `offer` | Carousel with large pictures, for offers and packages |
 | [`reviews`](/shortcodes/reviews) | Reviews from a JSON file, as a carousel or grid |
+| [`events`](/shortcodes/events) | Events from a JSON file: list, cards, timeline or month |
+| [`team`](/shortcodes/team) | People from a JSON file, in five layouts |
+| [`video`](/shortcodes/video) | Your own video, or YouTube after a click |
 | [`map`](/shortcodes/map), `marker` | Map with markers from the page or from GeoJSON files |
 | [`form`](/shortcodes/forms), `step`, `field` | Forms with steps, columns and conditions |
 | [`gallery`](/galleries/) | Pictures in twelve layouts |

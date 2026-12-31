@@ -66,3 +66,18 @@ mapTouch: Karte mit zwei Fingern bewegen
 mapError: Die Karte ist gerade nicht erreichbar.
 zoomIn: Vergrößern
 zoomOut: Verkleinern
+notices: Hinweise
+eventDate: "Mon, 2. January 2006"
+timeAt: "{{ .t }} Uhr"
+eventsNone: Zurzeit sind keine Termine geplant.
+eventsNoneMonth: Keine Termine in diesem Monat.
+eventSave: In Kalender übernehmen
+eventCancelled: Abgesagt
+monthPrev: Voriger Monat
+monthNext: Nächster Monat
+videoPlay: "Video abspielen: {{ . }}"
+videoPlain: Video
+videoConsent: Das Video kommt von YouTube. Beim Abspielen werden Daten an Google übertragen.
+sendMail: "E-Mail an {{ . }}"
+callPerson: "{{ .name }} anrufen: {{ .phone }}"
+profileOf: "Mehr über {{ . }}"

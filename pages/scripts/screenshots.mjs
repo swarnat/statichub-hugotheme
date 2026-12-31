@@ -52,6 +52,17 @@ const shots = [
   ['teasers', '/elements/', section('teasers')],
   ['offers', '/elements/', section('offers')],
   ['reviews', '/elements/', section('reviews')],
+  ['notice', '/events/'],
+  ...['list', 'badge', 'cards', 'image', 'timeline', 'month'].map((name) => [`events-${name}`, '/events/', section(name)]),
+  ['events-detail', '/events/', async (page) => {
+    await section('list')(page);
+    await page.locator('.events--list .event h3 button', { hasText: 'Live music' }).first().click();
+  }],
+  ...['cards', 'round', 'overlay', 'list', 'compact'].map((name) => [`team-${name}`, '/team/', async (page) => {
+    await section(name)(page);
+    if (name === 'overlay') await page.locator('.team--overlay .person').first().hover();
+  }]),
+  ['video', '/video/', section('youtube')],
   // Real tiles of OpenStreetMap, a handful per run
   ['map', '/elements/', async (page) => {
     await section('map')(page);

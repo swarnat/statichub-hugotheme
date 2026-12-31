@@ -1,0 +1,64 @@
+{{- /* @editor
+label: Video
+icon: 🎬
+description: Eigenes Video oder YouTube. YouTube lädt erst nach Klick.
+group: Bilder
+paired: false
+summary: "{title|youtube|src}"
+params:
+  src: { type: string, label: Videodatei, help: "MP4 neben der Seite, in assets/ oder static/" }
+  youtube: { type: string, label: YouTube, help: Adresse oder Kennung des Videos }
+  poster: { type: image, label: Vorschaubild }
+  title: { type: string, label: Titel, required: true }
+  caption: { type: string, label: Bildunterschrift }
+  ratio: { type: select, label: Format, options: ["", "16:9", "4:3", "1:1", "9:16", "21:9"] }
+  width: { type: number, label: Maximale Breite (px) }
+  start: { type: number, label: Beginnen bei Sekunde }
+  loop: { type: boolean, label: Stumm in Endlosschleife }
+  subtitles: { type: string, label: Untertitel, help: VTT-Datei }
+  full: { type: boolean, label: Volle Fensterbreite }
+*/ -}}
+{{- $pos := string .Position -}}
+{{- $o := .Params }}{{ if not .IsNamedParams }}{{ errorf "video braucht benannte Angaben, z. B. src=\"film.mp4\" (%s)" $pos }}{{ $o = dict }}{{ end -}}
+{{- range $k, $_ := $o }}{{ if not (in (slice "src" "youtube" "poster" "title" "caption" "ratio" "width" "start" "loop" "subtitles" "full") $k) }}{{ errorf "video: den Parameter %q gibt es nicht (%s)" $k $pos }}{{ end }}{{ end -}}
+{{- if eq (not $o.src) (not $o.youtube) }}{{ errorf "video: genau eins von src und youtube angeben (%s)" $pos }}{{ end -}}
+{{- $title := $o.title }}{{ if not $title }}{{ errorf "video: title fehlt, Screenreader lesen ihn vor (%s)" $pos }}{{ end -}}
+{{- $ratio := $o.ratio | default "16:9" }}{{ if not (in (slice "16:9" "4:3" "1:1" "9:16" "21:9") $ratio) }}{{ errorf "video: ratio=%q gibt es nicht, nur 16:9, 4:3, 1:1, 9:16 und 21:9 (%s)" $ratio $pos }}{{ $ratio = "16:9" }}{{ end -}}
+{{- $r := split $ratio ":" -}}
+{{- $full := eq (printf "%v" $o.full) "true" }}{{ if and $full .Parent }}{{ errorf "video: full geht nur direkt auf der Seite (%s)" $pos }}{{ end -}}
+{{- $start := string ($o.start | default "0") }}{{ if not (findRE `^[0-9]{1,5}$` $start) }}{{ errorf "video: start=%q ist keine ganze Zahl (Sekunden) (%s)" $start $pos }}{{ $start = "0" }}{{ end -}}
+{{- $w := string ($o.width | default (cond (eq $ratio "9:16") "380" "1200")) }}{{ if not (findRE `^[1-9][0-9]{1,3}$` $w) }}{{ errorf "video: width=%q ist keine Zahl in Pixeln (%s)" $w $pos }}{{ $w = "1200" }}{{ end -}}
+{{- $poster := "" }}{{ $h := div (float (index $r 1)) (float (index $r 0)) -}}
+{{- $style := printf "--ratio:%s/%s;--w:%spx" (index $r 0) (index $r 1) $w -}}
+<figure class="video{{ if $full }} full{{ end }}" style="{{ $style | safeCSS }}">
+{{- with $o.youtube -}}
+  {{- $id := . -}}
+  {{- with findRESubmatch `(?:youtu\.be/|[?&]v=|/embed/|/shorts/|/live/)([A-Za-z0-9_-]{11})` . }}{{ $id = index . 0 1 }}{{ end -}}
+  {{- if not (findRE `^[A-Za-z0-9_-]{11}$` $id) }}{{ errorf "video: youtube=%q ist weder Adresse noch Kennung eines Videos (%s)" . $pos }}{{ end -}}
+  {{- range slice "loop" "subtitles" }}{{ if index $o . }}{{ errorf "video: %s gibt es nur mit src, nicht mit youtube (%s)" . $pos }}{{ end }}{{ end -}}
+<div class="video__stage" data-youtube="{{ $id }}" data-start="{{ $start }}" data-title="{{ $title }}">
+{{- with $o.poster }}{{ partial "img.html" (dict "page" $.Page "src" . "alt" "" "ratio" $h "widths" (slice 480 800 1200) "sizes" (cond $full "100vw" (printf "(max-width: %spx) 100vw, %spx" $w $w))) }}{{ end -}}
+<a class="video__play" href="https://www.youtube.com/watch?v={{ $id }}{{ if ne $start "0" }}&amp;t={{ $start }}s{{ end }}" target="_blank" rel="noopener" aria-label="{{ T "videoPlay" $title }}"><span>{{ partial "icon.html" "play" }}</span></a>
+<div class="video__note"><strong>{{ $title }}</strong><p>{{ T "videoConsent" }}{{ with site.Params.video.privacy }} <a href="{{ partial "url.html" . }}">{{ T "mapPrivacy" }}</a>{{ end }}</p></div></div>
+{{- else -}}
+  {{- /* Datei neben der Seite, in assets/ oder in static/ */ -}}
+  {{- $file := partial "inline/file-url" (dict "page" $.Page "src" $o.src "who" "video" "position" $pos) -}}
+  {{- with $o.poster }}{{ with partial "find-image.html" (dict "page" $.Page "src" .) }}{{ $poster = (.Fill (printf "1200x%d webp q80" (int (math.Round (mul 1200 $h))))).RelPermalink }}{{ end }}{{ end -}}
+  {{- $loop := eq (printf "%v" $o.loop) "true" -}}
+<video class="video__stage" src="{{ $file }}{{ if ne $start "0" }}#t={{ $start }}{{ end }}" aria-label="{{ $title }}" controls playsinline{{ if $poster }} poster="{{ $poster }}" preload="none"{{ else }} preload="metadata"{{ end }}{{ if $loop }} muted loop data-loop{{ end }}>
+{{- with $o.subtitles }}<track kind="captions" src="{{ partial "inline/file-url" (dict "page" $.Page "src" . "who" "video" "position" $pos) }}" srclang="{{ site.Language.Lang }}" label="{{ site.Language.LanguageName | default site.Language.Lang }}" default>{{ end -}}
+<a href="{{ $file }}">{{ $title }}</a></video>
+{{- end -}}
+{{- with $o.caption }}<figcaption>{{ . }}</figcaption>{{ end -}}
+</figure>
+{{- define "partials/inline/file-url" -}}
+{{- $u := "" -}}
+{{- if findRE `^(https?:)?//` .src }}{{ errorf "%s: %q liegt auf einem fremden Server. Bitte die Datei selbst ablegen (%s)" .who .src .position -}}
+{{- else -}}
+  {{- $f := .page.Resources.Get .src }}{{ if not $f }}{{ $f = resources.Get .src }}{{ end -}}
+  {{- if $f }}{{ $u = $f.RelPermalink -}}
+  {{- else if fileExists (path.Join "static" .src) }}{{ $u = partial "url.html" (print "/" (strings.TrimPrefix "/" .src)) -}}
+  {{- else }}{{ errorf "%s: Datei %q nicht gefunden (%s)" .who .src .position }}{{ end -}}
+{{- end -}}
+{{- return $u -}}
+{{- end -}}

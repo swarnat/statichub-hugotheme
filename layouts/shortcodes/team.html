@@ -1,0 +1,16 @@
+{{- /* @editor
+label: Team
+icon: 👥
+description: Personen aus data/team.json, in fünf Darstellungen.
+group: Text & Kästen
+paired: false
+summary: "{only|group}"
+badge: layout
+params:
+  layout: { type: select, label: Darstellung, options: ["", cards, round, overlay, list, compact], help: "cards Karten, round runde Fotos, overlay Name auf dem Foto, list Foto links und Text rechts, compact kleine Zeilen" }
+  columns: { type: number, label: Nebeneinander, help: "1 bis 5 auf großen Bildschirmen" }
+  group: { type: string, label: Nur diese Gruppe }
+  only: { type: string, label: Nur diese Personen, help: "Namen, mit Komma getrennt" }
+  file: { type: string, label: Datei, help: "Name in data/ ohne .json, Standard team" }
+*/ -}}
+{{- partial "team.html" (dict "page" .Page "options" .Params "position" (string .Position)) -}}

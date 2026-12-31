@@ -1,0 +1,19 @@
+{{- /* @editor
+label: Termine
+icon: 📅
+description: Kommende Termine aus data/events.json. Vergangene verschwinden von selbst.
+group: Text & Kästen
+paired: false
+summary: "{category}"
+badge: layout
+params:
+  layout: { type: select, label: Darstellung, options: ["", list, badge, cards, image, timeline, month], help: "list Liste, badge Datumskachel, cards Karten, image Bild rechts, timeline Zeitstrahl, month Monatsraster" }
+  limit: { type: number, label: Höchstens anzeigen, help: Leer zeigt alle }
+  category: { type: string, label: Nur diese Kategorie }
+  columns: { type: number, label: Spalten, help: "1 bis 4" }
+  group: { type: select, label: Monatsüberschriften, options: ["", "true", "false"] }
+  months: { type: number, label: Monate im Monatsraster, help: "1 bis 12, Standard 6" }
+  empty: { type: string, label: Text ohne Termine }
+  file: { type: string, label: Datei, help: "Name in data/ ohne .json, Standard events" }
+*/ -}}
+{{- partial "events.html" (dict "page" .Page "options" .Params "position" (string .Position)) -}}

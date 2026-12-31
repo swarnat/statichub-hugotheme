@@ -1,0 +1,14 @@
+{{- /* Termine für Suchmaschinen. Google verlangt einen Ort mit Anschrift: ohne params.business bleibt es weg. */ -}}
+{{- $b := site.Params.business -}}{{- $page := .page -}}
+{{- if $b.street -}}
+  {{- $list := slice }}{{ $iso := "2006-01-02T15:04:05Z07:00" -}}
+  {{- range first 30 .list }}{{ if .until.After now -}}
+    {{- $e := dict "@context" "https://schema.org" "@type" "Event" "name" .title "startDate" (.start.Format (cond .hasTime $iso "2006-01-02")) "eventStatus" (cond .cancelled "https://schema.org/EventCancelled" "https://schema.org/EventScheduled") "eventAttendanceMode" "https://schema.org/OfflineEventAttendanceMode"
+      "location" (dict "@type" "Place" "name" (.location | default $b.name | default site.Title) "address" (partial "jsonld/address.html" $b)) "organizer" (dict "@type" "Organization" "name" ($b.name | default site.Title) "url" site.Home.Permalink) "url" $page.Permalink -}}
+    {{- if .hasEnd }}{{ $e = merge $e (dict "endDate" (cond .endTime (.until.Format $iso) (.last.Format "2006-01-02"))) }}{{ end -}}
+    {{- with .text }}{{ $e = merge $e (dict "description" (. | markdownify | plainify | htmlUnescape)) }}{{ end -}}
+    {{- with .image }}{{ with partialCached "find-image.html" (dict "page" $page "src" .) $page.Path . }}{{ if not (in (slice "svg" "gif") .MediaType.SubType) }}{{ $e = merge $e (dict "image" (.Resize "1200x webp q80").Permalink) }}{{ end }}{{ end }}{{ end -}}
+    {{- $list = $list | append $e -}}
+  {{- end }}{{ end -}}
+  {{- with $list }}{{ partial "jsonld/script.html" . }}{{ end -}}
+{{- end -}}

@@ -3,8 +3,9 @@ export default function header() {
   if (!el) return;
 
   const topbar = el.querySelector('.topbar');
+  const notices = document.querySelector('.notices');
   const onScroll = () => {
-    el.classList.toggle('is-stuck', el.hasAttribute('data-sticky') && scrollY > (topbar?.offsetHeight || 0) + 4);
+    el.classList.toggle('is-stuck', el.hasAttribute('data-sticky') && scrollY > (notices?.offsetHeight || 0) + (topbar?.offsetHeight || 0) + 4);
     document.body.classList.toggle('is-scrolled', scrollY > innerHeight * 0.6);
   };
   addEventListener('scroll', onScroll, { passive: true });

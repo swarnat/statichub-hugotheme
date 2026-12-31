@@ -1,0 +1,4 @@
+{{- /* Postanschrift aus params.business */ -}}
+{{- $a := dict "@type" "PostalAddress" "streetAddress" .street "postalCode" (string .postalcode) "addressLocality" .city "addressCountry" (.country | default "DE") -}}
+{{- with .region }}{{ $a = merge $a (dict "addressRegion" .) }}{{ end -}}
+{{- return $a -}}

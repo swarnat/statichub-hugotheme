@@ -1,0 +1,86 @@
+{{- /* Termine aus data/<file>.json: geprüft, Serien aufgelöst, sortiert. Parameter: file. Ergebnis: Liste ab Beginn des laufenden Monats.
+       Aufruf mit partialCached, sonst rechnet jeder Baustein alles neu. */ -}}
+{{- $file := printf "data/%s.json" .file -}}{{- $data := index site.Data .file -}}{{- $zone := site.Params.timezone -}}
+{{- $out := slice -}}{{- $list := slice -}}
+{{- if and (reflect.IsMap $data) (reflect.IsSlice $data.events) }}{{ $list = $data.events }}{{ else }}{{ errorf "%s fehlt, enthält einen Schreibfehler (Komma, Klammer oder Anführungszeichen) oder beginnt nicht mit { \"events\": [ … ] }" $file }}{{ end -}}
+{{- $keys := slice "title" "start" "end" "location" "text" "image" "link" "linkText" "category" "color" "badge" "cancelled" "repeat" "repeatUntil" "except" -}}
+{{- $kinds := slice "daily" "weekly" "biweekly" "monthly" "monthly-weekday" "yearly" -}}
+{{- $today := time.AsTime (now.Format "2006-01-02T15:04:05Z07:00") $zone -}}
+{{- $first := time.AsTime (printf "%sT00:00:00" ($today.Format "2006-01-02")) $zone -}}
+{{- $first = $first.AddDate 0 0 (int (sub 1 $first.Day)) -}}
+{{- $horizon := $first.AddDate 1 1 0 -}}
+{{- range $i, $e := $list -}}
+  {{- $where := printf "%s, Termin %d" $file (add $i 1) -}}
+  {{- if not (reflect.IsMap $e) }}{{ errorf "%s: erwartet wird { \"title\": \"…\", \"start\": \"2027-08-17 19:00\" }." $where }}{{ continue }}{{ end -}}
+  {{- $title := partial "translate.html" (dict "text" $e.title "where" (print $where ", title")) -}}
+  {{- if $title }}{{ $where = printf "%s (%s)" $where $title }}{{ else }}{{ errorf "%s: title fehlt." $where }}{{ end -}}
+  {{- $o := dict -}}
+  {{- range $k, $v := $e }}{{ $known := false }}{{ range $keys }}{{ if eq (lower .) (lower $k) }}{{ $known = true }}{{ end }}{{ end }}{{ if not $known }}{{ errorf "%s: %q gibt es nicht, nur %s." $where $k (delimit $keys ", ") }}{{ end }}{{ $o = merge $o (dict (lower $k) $v) }}{{ end -}}
+  {{- if not $o.start }}{{ errorf "%s: start fehlt, zum Beispiel \"start\": \"2027-08-17 19:00\"." $where }}{{ continue }}{{ end -}}
+  {{- $s := partial "datetime.html" (dict "value" $o.start "where" (print $where ", start")) }}{{ if not $s }}{{ continue }}{{ end -}}
+  {{- $start := $s.time -}}
+
+  {{- /* Ende: Uhrzeit, Tag oder beides. Ohne Ende gilt der Termin bis Mitternacht als aktuell. */ -}}
+  {{- $midnight := time.AsTime (printf "%sT00:00:00" ($start.Format "2006-01-02")) $zone -}}
+  {{- $until := $midnight.AddDate 0 0 1 -}}{{- $last := $midnight -}}{{- $endTime := false -}}
+  {{- with $o.end -}}
+    {{- $clock := findRE `^\d{1,2}:\d{2}$` (string .) -}}
+    {{- $x := partial "datetime.html" (dict "value" (cond (gt (len $clock) 0) (printf "%s %s" ($start.Format "2006-01-02") .) .) "where" (print $where ", end")) -}}
+    {{- with $x -}}
+      {{- $t := .time }}{{ if and $clock (not ($t.After $start)) }}{{ $t = $t.AddDate 0 0 1 }}{{ end -}}
+      {{- if and .hasTime (not $s.hasTime) }}{{ errorf "%s: end hat eine Uhrzeit, start nicht." $where }}{{ end -}}
+      {{- if $t.Before (cond .hasTime $start $midnight) }}{{ errorf "%s: end liegt vor start." $where }}{{ end -}}
+      {{- $endTime = .hasTime }}{{ $until = cond .hasTime $t ($t.AddDate 0 0 1) -}}
+      {{- /* Bis 1 Uhr nachts ist noch derselbe Abend, kein zweiter Tag */ -}}
+      {{- if not (and .hasTime (lt ($t.Sub $start).Hours 12)) }}{{ $last = time.AsTime (printf "%sT00:00:00" ($t.Format "2006-01-02")) $zone }}{{ end -}}
+    {{- end -}}
+  {{- end -}}
+
+  {{- $color := $o.color | default "" }}{{ if and $color (not (findRE `^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$` $color)) }}{{ errorf "%s: color %q, erwartet wird zum Beispiel #c2571a." $where $color }}{{ $color = "" }}{{ end -}}
+  {{- if $o.image }}{{ if findRE `^(https?:)?//` $o.image }}{{ errorf "%s: image darf keine Adresse aus dem Internet sein. Bitte das Bild in assets/ ablegen." $where }}{{ end }}{{ end -}}
+  {{- $base := dict "title" $title "image" $o.image "link" $o.link "color" $color "cancelled" (eq $o.cancelled true) "hasTime" $s.hasTime "endTime" $endTime "hasEnd" (ne $o.end nil) -}}
+  {{- range $k := slice "text" "location" "category" "badge" "linktext" }}{{ $v := "" }}{{ with index $o . }}{{ $v = partial "translate.html" (dict "text" . "where" (printf "%s, %s" $where $k)) }}{{ end }}{{ $base = merge $base (dict . $v) }}{{ end -}}
+
+  {{- /* Wiederholungen: Verschiebung je Termin in Tagen, Monaten, Jahren */ -}}
+  {{- $repeat := $o.repeat | default "" -}}
+  {{- if and $repeat (not (in $kinds $repeat)) }}{{ errorf "%s: repeat %q gibt es nicht, nur %s." $where $repeat (delimit $kinds ", ") }}{{ $repeat = "" }}{{ end -}}
+  {{- if and (not $repeat) (or $o.repeatuntil $o.except) }}{{ errorf "%s: repeatUntil und except gibt es nur zusammen mit repeat." $where }}{{ end -}}
+  {{- $stop := $horizon -}}
+  {{- with $o.repeatuntil }}{{ with partial "datetime.html" (dict "value" . "where" (print $where ", repeatUntil")) }}{{ $x := .time.AddDate 0 0 1 }}{{ if $x.Before $stop }}{{ $stop = $x }}{{ end }}{{ end }}{{ end -}}
+  {{- $except := slice -}}
+  {{- with $o.except }}{{ if not (reflect.IsSlice .) }}{{ errorf "%s: except muss eine Liste sein: [\"2027-12-24\"]." $where }}{{ else }}{{ range . }}{{ with partial "datetime.html" (dict "value" . "where" (print $where ", except")) }}{{ $except = $except | append (.time.Format "2006-01-02") }}{{ end }}{{ end }}{{ end }}{{ end -}}
+  {{- $count := 1 }}{{ $from := 0 -}}
+  {{- if $repeat -}}
+    {{- /* Alte Serien nicht vom ersten Tag an durchzählen */ -}}
+    {{- $days := div ($first.Sub $start).Hours 24 }}{{ $step := index (dict "daily" 1 "weekly" 7 "biweekly" 14 "monthly" 31 "monthly-weekday" 31 "yearly" 366) $repeat -}}
+    {{- $from = int (math.Max 0 (sub (math.Floor (div $days (float $step))) 2)) }}{{ $count = index (dict "daily" 430 "weekly" 64 "biweekly" 34 "monthly" 60 "monthly-weekday" 60 "yearly" 6) $repeat -}}
+    {{- if in (slice "monthly" "monthly-weekday") $repeat }}{{ $count = add 18 (int (div $from 50)) }}{{ end -}}
+  {{- end -}}
+  {{- range $n := seq 0 (sub $count 1) -}}
+    {{- $n = add $n $from -}}
+    {{- $a := $start -}}
+    {{- if eq $repeat "daily" }}{{ $a = $start.AddDate 0 0 (int $n) }}{{ else if eq $repeat "weekly" }}{{ $a = $start.AddDate 0 0 (int (mul 7 $n)) }}{{ else if eq $repeat "biweekly" }}{{ $a = $start.AddDate 0 0 (int (mul 14 $n)) }}
+    {{- else if eq $repeat "monthly" }}{{ $a = $start.AddDate 0 (int $n) 0 }}{{ if ne $a.Day $start.Day }}{{ continue }}{{ end }}{{ else if eq $repeat "yearly" }}{{ $a = $start.AddDate (int $n) 0 0 }}{{ if ne $a.Day $start.Day }}{{ continue }}{{ end }}
+    {{- else if eq $repeat "monthly-weekday" -}}
+      {{- /* Der wievielte Freitag im Monat, der fünfte zählt als letzter */ -}}
+      {{- $nth := div (int (sub $start.Day 1)) 7 }}{{ $m := ($start.AddDate 0 0 (int (sub 1 $start.Day))).AddDate 0 (int $n) 0 -}}
+      {{- $a = $m.AddDate 0 0 (int (add (mod (add 7 (sub (int $start.Weekday) (int $m.Weekday))) 7) (mul 7 $nth))) -}}
+      {{- if ne (int $a.Month) (int $m.Month) }}{{ $a = $a.AddDate 0 0 -7 }}{{ end -}}
+    {{- end -}}
+    {{- if and $repeat (not ($a.Before $stop)) }}{{ break }}{{ end -}}
+    {{- /* In Tagen verschieben, damit die Uhrzeit über die Zeitumstellung gleich bleibt */ -}}
+    {{- $shift := int (math.Round (div ($a.Sub $start).Hours 24)) -}}
+    {{- $u := $until.AddDate 0 0 $shift -}}
+    {{- if or (not ($u.After $first)) (in $except ($a.Format "2006-01-02")) }}{{ continue }}{{ end -}}
+    {{- $l := $last.AddDate 0 0 $shift -}}{{- $day := $a.Format "2006-01-02" -}}
+    {{- $layout := T "eventDate" -}}
+    {{- $when := time.Format $layout $a -}}
+    {{- if ne $day ($l.Format "2006-01-02") -}}
+      {{- if $s.hasTime }}{{ $when = print $when ", " (T "timeAt" (dict "t" ($a.Format "15:04"))) }}{{ end -}}
+      {{- $when = print $when " – " (time.Format $layout $l) }}{{ if $endTime }}{{ $when = print $when ", " (T "timeAt" (dict "t" ($u.Format "15:04"))) }}{{ end -}}
+    {{- else if $endTime }}{{ $when = print $when ", " (T "timeRange" (dict "from" ($a.Format "15:04") "to" ($u.Format "15:04"))) -}}
+    {{- else if $s.hasTime }}{{ $when = print $when ", " (T "timeAt" (dict "t" ($a.Format "15:04"))) }}{{ end -}}
+    {{- $out = $out | append (merge $base (dict "start" $a "until" $u "last" $l "when" $when "sort" $a.Unix)) -}}
+  {{- end -}}
+{{- end -}}
+{{- return (sort $out "sort") -}}

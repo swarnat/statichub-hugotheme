@@ -1,0 +1,48 @@
+{{- /* Personen aus data/<file>.json. Parameter: page, options (wie beim Shortcode team), position */ -}}
+{{- $page := .page -}}{{- $o := .options | default dict -}}{{- $pos := .position | default .page.Path -}}
+{{- if not (reflect.IsMap $o) }}{{ errorf "team braucht benannte Angaben, z. B. layout=\"round\" (%s)" $pos }}{{ $o = dict }}{{ end -}}
+{{- range $k, $_ := $o }}{{ if not (in (slice "layout" "columns" "group" "only" "file") $k) }}{{ errorf "team: den Parameter %q gibt es nicht (%s)" $k $pos }}{{ end }}{{ end -}}
+{{- $layouts := slice "cards" "round" "overlay" "list" "compact" -}}
+{{- $layout := $o.layout | default "cards" -}}
+{{- if not (in $layouts $layout) }}{{ errorf "team: layout=%q gibt es nicht, nur %s (%s)" $layout (delimit $layouts ", ") $pos }}{{ $layout = "cards" }}{{ end -}}
+{{- $cols := string ($o.columns | default (index (dict "cards" 3 "round" 4 "overlay" 3 "list" 1 "compact" 3) $layout)) -}}
+{{- if not (findRE `^[1-5]$` $cols) }}{{ errorf "team: columns=%q, erlaubt ist 1 bis 5 (%s)" $cols $pos }}{{ $cols = "3" }}{{ end -}}
+{{- $cols = int $cols -}}
+{{- $key := $o.file | default "team" }}{{ $file := printf "data/%s.json" $key }}{{ $data := index site.Data $key -}}
+{{- $list := slice -}}
+{{- if and (reflect.IsMap $data) (reflect.IsSlice $data.team) }}{{ $list = $data.team }}{{ else }}{{ errorf "%s fehlt, enthält einen Schreibfehler (Komma, Klammer oder Anführungszeichen) oder beginnt nicht mit { \"team\": [ … ] } (%s)" $file $pos }}{{ end -}}
+{{- $people := slice -}}
+{{- range $i, $p := $list -}}
+  {{- $where := printf "%s, Person %d" $file (add $i 1) -}}
+  {{- if not (reflect.IsMap $p) }}{{ errorf "%s: erwartet wird { \"name\": \"…\", \"role\": \"…\" }." $where }}{{ continue }}{{ end -}}
+  {{- with $p.name }}{{ $where = printf "%s (%s)" $where . }}{{ else }}{{ errorf "%s: name fehlt." $where }}{{ end -}}
+  {{- range $k, $_ := $p }}{{ if not (in (slice "name" "role" "text" "photo" "phone" "email" "link" "group") $k) }}{{ errorf "%s: %q gibt es nicht, nur name, role, text, photo, phone, email, link und group." $where $k }}{{ end }}{{ end -}}
+  {{- with $p.email }}{{ if not (findRE `^[^@\s]+@[^@\s]+\.[^@\s]+$` .) }}{{ errorf "%s: %q ist keine E-Mail-Adresse." $where . }}{{ end }}{{ end -}}
+  {{- $people = $people | append (merge $p (dict "where" $where)) -}}
+{{- end -}}
+{{- with $o.group }}{{ $people = where $people "group" . }}{{ if not $people }}{{ errorf "team: in %s gibt es niemanden mit group %q (%s)" $file . $pos }}{{ end }}{{ end -}}
+{{- /* only bestimmt auch die Reihenfolge */ -}}
+{{- with $o.only }}{{ $pick := slice }}{{ range split . "," }}{{ $name := trim . " " }}{{ $hit := where $people "name" $name }}{{ if not $hit }}{{ errorf "team: %q steht nicht in %s (%s)" $name $file $pos }}{{ else }}{{ $pick = $pick | append (index $hit 0) }}{{ end }}{{ end }}{{ $people = $pick }}{{ end -}}
+{{- $ratio := index (dict "cards" 1.0 "round" 1.0 "overlay" 1.25 "list" 1.0 "compact" 1.0) $layout -}}
+{{- $px := index (dict "cards" (div 1200 $cols) "round" 200 "overlay" (div 1200 $cols) "list" 220 "compact" 64) $layout -}}
+{{- $colors := slice "#5f3dc4" "#455a64" "#2e7d32" "#ad1457" "#1565c0" "#a8431a" "#00695c" -}}
+{{- with $people -}}
+<ul class="team team--{{ $layout }}" role="list" style="--c2:{{ int (math.Min 2 $cols) }};--c3:{{ int (math.Min 3 $cols) }};--c4:{{ $cols }}">
+{{- range . -}}
+  {{- $name := .name }}{{ $role := partial "translate.html" (dict "text" .role "where" (print .where ", role")) }}{{ $text := partial "translate.html" (dict "text" .text "where" (print .where ", text")) -}}
+<li class="person">
+{{- if .photo -}}
+  {{- if findRE `^(https?:)?//` .photo }}{{ errorf "%s: photo darf keine Adresse aus dem Internet sein. Bitte das Bild in assets/ ablegen." .where -}}
+  {{- else }}<div class="person__photo">{{ partial "img.html" (dict "page" $page "src" .photo "alt" "" "ratio" $ratio "widths" (slice $px (mul $px 2)) "sizes" (cond (in (slice "cards" "overlay") $layout) (printf "(max-width: 600px) 100vw, %dpx" $px) (printf "%dpx" $px))) }}</div>{{ end -}}
+{{- else }}<div class="person__photo person__photo--none" aria-hidden="true" style="--c:{{ index $colors (mod (hash.FNV32a $name) (len $colors)) | safeCSS }}">{{ range first 2 (split $name " ") }}{{ with . }}{{ upper (substr . 0 1) }}{{ end }}{{ end }}</div>{{ end -}}
+<div class="person__body"><h3>{{ $name }}</h3>{{ with $role }}<p class="person__role">{{ . }}</p>{{ end -}}
+{{- with $text }}<div class="person__text">{{ $page.RenderString (dict "display" "block") . }}</div>{{ end -}}
+{{- if or .phone .email .link }}<p class="person__links">
+{{- with .phone }}<a href="tel:{{ replaceRE `[^0-9+]` "" (replaceRE `\(0\)` "" .) }}" aria-label="{{ T "callPerson" (dict "name" $name "phone" .) }}">{{ partial "icon.html" "phone" }}{{ if in (slice "list" "cards") $layout }}<span>{{ . }}</span>{{ end }}</a>{{ end -}}
+{{- with .email }}<a href="mailto:{{ . }}" aria-label="{{ T "sendMail" $name }}">{{ partial "icon.html" "mail" }}{{ if in (slice "list" "cards") $layout }}<span>{{ . }}</span>{{ end }}</a>{{ end -}}
+{{- with .link }}<a href="{{ partial "url.html" . }}"{{ if hasPrefix . "http" }} target="_blank" rel="noopener"{{ end }} aria-label="{{ T "profileOf" $name }}">{{ partial "icon.html" "arrow-right" }}{{ if in (slice "list" "cards") $layout }}<span>{{ T "moreInfo" }}</span>{{ end }}</a>{{ end -}}
+</p>{{ end -}}
+</div></li>
+{{- end -}}
+</ul>
+{{- end -}}

@@ -1,0 +1,10 @@
+{{- /* Ein Termin in einer der Listen. Parameter: page, event, layout, id, hidden */ -}}
+{{- $e := .event -}}{{- $layout := .layout -}}
+<li class="event{{ if $e.cancelled }} is-cancelled{{ end }}"{{ with $e.color }} style="--c:{{ . | safeCSS }}"{{ end }} data-until="{{ $e.until.Format "2006-01-02T15:04:05Z07:00" }}"{{ if .hidden }} hidden{{ end }}>
+{{- if in (slice "badge" "image" "timeline") $layout }}<div class="event__day" aria-hidden="true">{{ if eq $layout "image" }}<small>{{ time.Format "Mon" $e.start }}</small>{{ end }}<b>{{ $e.start.Day }}</b>{{ if ne $layout "image" }}<small>{{ time.Format "Jan" $e.start }}</small>{{ end }}</div>{{ end -}}
+{{- if and $e.image (in (slice "cards" "image" "timeline") $layout) }}<div class="event__image">{{ partial "img.html" (dict "page" .page "src" $e.image "alt" "" "ratio" 0.5625 "widths" (slice 400 800) "sizes" "(max-width: 600px) 100vw, 400px") }}</div>{{ end -}}
+<div class="event__body"><h3><button type="button" popovertarget="{{ .id }}">{{ $e.title }}</button>{{ partial "events/badge.html" $e }}</h3>
+<p class="event__when"><time datetime="{{ $e.start.Format (cond $e.hasTime "2006-01-02T15:04:05Z07:00" "2006-01-02") }}">{{ $e.when }}</time></p>
+{{- with $e.location }}<p class="event__where">{{ . }}</p>{{ end -}}
+{{- if ne $layout "list" }}{{ with $e.text }}<p class="event__text">{{ . | markdownify | plainify | htmlUnescape }}</p>{{ end }}{{ end -}}
+</div></li>

@@ -15,10 +15,10 @@ Demo-Bilder sind generiert.
 | `hugo.yaml` | Alle Standardwerte. Eine Site überschreibt nur, was abweicht. |
 | `layouts/shortcodes/` | Bausteine für Redakteure, jeweils mit `@editor`-Beschreibung |
 | `layouts/partials/` | Header, Menü, Footer, Bilder, Galerie (`gallery.html` und `gallery/`) |
-| `assets/css/` | `base`, `header`, `components`, `gallery`, `forms`, `reviews`, `teasers`, `hero`, `map`; wird in `head.html` zu einer Datei verbunden |
+| `assets/css/` | `base`, `header`, `components`, `gallery`, `forms`, `reviews`, `teasers`, `hero`, `map`, `notices`, `events`, `team`, `video`; wird in `head.html` zu einer Datei verbunden |
 | `assets/js/` | `main.js` startet die Module, gebündelt mit `js.Build`. `map.js` lädt nur auf Seiten mit Karte. |
 | `assets/edges/`, `assets/ornaments/`, `assets/icons/` | SVG-Kanten, Schmuckformen und Icons |
-| `data/` (in der Site) | Angaben, die Laien pflegen, als JSON: `opening-hours.json`, `reviews.json`. Nicht in `hugo.yaml`, jede falsche Angabe mit Datei und Stelle melden. |
+| `data/` (in der Site) | Angaben, die Laien pflegen, als JSON: `opening-hours.json`, `reviews.json`, `events.json`, `team.json`, `notices.json`. Texte über `translate.html`, Daten über `datetime.html` lesen. Nicht in `hugo.yaml`, jede falsche Angabe mit Datei und Stelle melden. |
 | `exampleSite/` | Demo und Quelle aller Screenshots |
 | `pages/` | Dokumentation (VitePress, Englisch) |
 | `skills/hugo-theme-statichub/` | Skill für KI-Agenten, die Sites mit dem Theme bauen (Englisch) |
@@ -26,7 +26,7 @@ Demo-Bilder sind generiert.
 
 ## Regeln
 
-- **Keine Abhängigkeiten im Theme.** Kein npm, kein Framework, keine Bibliothek, keine externen Server. Einzige Ausnahme ist der Kachelserver der Karte, und der erst nach Klick. npm gibt es nur in `pages/`.
+- **Keine Abhängigkeiten im Theme.** Kein npm, kein Framework, keine Bibliothek, keine externen Server. Ausnahmen sind der Kachelserver der Karte und YouTube, beide erst nach Klick. npm gibt es nur in `pages/`.
 - **Hugo extended ab 0.144**, altes Layout-Verzeichnis (`_default`, `partials`, `shortcodes`).
 - **Sprache:** Shortcodes, Parameter, Werte, CSS-Klassen und die Dokumentation sind Englisch. Kommentare, Fehlermeldungen
   und `@editor`-Beschriftungen sind Deutsch. Sichtbare Texte stehen in `i18n/de.yaml` **und** `i18n/en.yaml`.
@@ -53,6 +53,8 @@ Demo-Bilder sind generiert.
 - Feldnamen verdecken Eigenschaften des Formulars (`name="action"`). In `form.js` nur `getAttribute` und Selektoren verwenden.
 - Container-Queries wirken nur auf Nachkommen des Containers. `cqw` auf dem Container selbst meint den nächsthöheren.
 - Interne Adressen immer durch `url.html` (im Menü `menu/url.html`) schicken, sonst springen Links in die Standardsprache.
+- Was mit der Zeit abläuft (Termine, Hinweise), darf den Bau nie stoppen: Er läuft auch ohne Änderung an der Seite. `data-from` und `data-until` blendet `until.html` im Browser nach.
+- `time.AsTime` immer mit `site.Params.timezone`, der Server rechnet in UTC. Zahlen für `AddDate` mit `int` umwandeln.
 - `site.Home.AllTranslations` liefert alle Sprachen, `.AllTranslations` nur die, in denen es die Seite gibt.
 - Zufällige Anordnungen brauchen einen festen Startwert (`gallery/random.html`, `random.js`), sonst ändert sich die Seite bei jedem Build.
 

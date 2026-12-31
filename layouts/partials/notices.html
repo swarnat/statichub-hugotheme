@@ -1,0 +1,42 @@
+{{- /* Hinweisleisten aus data/notices.json über dem Header. Die Datei pflegen auch Laien: Jede falsche Angabe bricht den Build ab.
+       Noch nicht begonnene Hinweise stehen versteckt im HTML und erscheinen ohne neuen Bau. */ -}}
+{{- $page := . -}}{{- $file := "data/notices.json" -}}
+{{- with site.Data.notices -}}
+{{- $list := slice -}}
+{{- if and (reflect.IsMap .) (reflect.IsSlice .notices) }}{{ $list = .notices }}{{ else }}{{ errorf "%s: erwartet wird { \"notices\": [ { \"text\": \"…\" } ] }" $file }}{{ end -}}
+{{- $out := slice -}}
+{{- range $i, $n := $list -}}
+  {{- $where := printf "%s, Hinweis %d" $file (add $i 1) -}}
+  {{- if not (reflect.IsMap $n) }}{{ errorf "%s: erwartet wird { \"text\": \"…\" }." $where }}{{ continue }}{{ end -}}
+  {{- range $k, $_ := $n }}{{ if not (in (slice "text" "from" "until" "link" "linkText" "linktext" "style" "icon" "closable" "pages") $k) }}{{ errorf "%s: %q gibt es nicht, nur text, from, until, link, linkText, style, icon, closable und pages." $where $k }}{{ end }}{{ end -}}
+  {{- $text := partial "translate.html" (dict "text" $n.text "where" (print $where ", text")) -}}
+  {{- if not $n.text }}{{ errorf "%s: text fehlt." $where }}{{ end -}}
+  {{- $style := $n.style | default "info" -}}
+  {{- if not (in (slice "info" "warning" "accent") $style) }}{{ errorf "%s: style %q gibt es nicht, nur info, warning und accent." $where $style }}{{ end -}}
+  {{- $from := false }}{{ with $n.from }}{{ with partial "datetime.html" (dict "value" . "where" (print $where ", from")) }}{{ $from = .time }}{{ end }}{{ end -}}
+  {{- /* "bis 17.08." meint den ganzen Tag */ -}}
+  {{- $until := false }}{{ with $n.until }}{{ with partial "datetime.html" (dict "value" . "where" (print $where ", until")) }}{{ $until = cond .hasTime .time (.time.AddDate 0 0 1) }}{{ end }}{{ end -}}
+  {{- if and $from $until }}{{ if not ($until.After $from) }}{{ errorf "%s: until liegt vor from." $where }}{{ end }}{{ end -}}
+  {{- $here := not $n.pages -}}
+  {{- with $n.pages }}{{ if not (reflect.IsSlice .) }}{{ errorf "%s: pages muss eine Liste sein, z. B. [\"/\", \"/restaurant/\"]." $where }}{{ else }}{{ range . }}
+    {{- $p := site.GetPage (strings.TrimSuffix "/" . | default "/") }}{{ if not $p }}{{ $ref := strings.TrimSuffix "/" . }}{{ $any := false }}{{ range site.Home.AllTranslations }}{{ if .Site.GetPage $ref }}{{ $any = true }}{{ end }}{{ end }}{{ if not $any }}{{ errorf "%s: die Seite %q gibt es nicht." $where . }}{{ end }}{{ else if eq $p $page }}{{ $here = true }}{{ end -}}
+  {{- end }}{{ end }}{{ end -}}
+  {{- $over := false }}{{ with $until }}{{ $over = not (.After now) }}{{ end -}}
+  {{- if and $here (not $over) $text -}}
+    {{- $wait := false }}{{ with $from }}{{ $wait = .After now }}{{ end -}}
+    {{- $link := $n.link }}{{ $label := index $n "linkText" | default (index $n "linktext") -}}
+    {{- $out = $out | append (dict "text" $text "style" $style "icon" ($n.icon | default "info") "from" $from "until" $until "wait" $wait "link" $link
+         "label" (cond (ne $label nil) (partial "translate.html" (dict "text" $label "where" (print $where ", linkText"))) (T "moreInfo")) "closable" (eq $n.closable true) "id" (md5 (jsonify $n) | truncate 8 "")) -}}
+  {{- end -}}
+{{- end -}}
+{{- with $out }}
+<div class="notices" role="region" aria-label="{{ T "notices" }}">
+{{- range . }}
+<div class="notice notice--{{ .style }}"{{ with .from }} data-from="{{ .Format "2006-01-02T15:04:05Z07:00" }}"{{ else }} data-from{{ end }}{{ with .until }} data-until="{{ .Format "2006-01-02T15:04:05Z07:00" }}"{{ end }}{{ if .closable }} data-id="{{ .id }}"{{ end }}{{ if .wait }} hidden{{ end }}><div class="container notice__inner">
+{{- partial "icon.html" .icon }}<p>{{ $page.RenderString (dict "display" "inline") .text }}{{ if .link }} <a href="{{ partial "url.html" .link }}"{{ if hasPrefix .link "http" }} target="_blank" rel="noopener"{{ end }}>{{ .label }}</a>{{ end }}</p>
+{{- if .closable }}<button type="button" data-notice-close aria-label="{{ T "close" }}">{{ partial "icon.html" "x" }}</button>{{ end }}</div></div>
+{{- end }}
+</div>
+{{ partial "until.html" . }}
+{{- end -}}
+{{- end -}}

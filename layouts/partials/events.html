@@ -1,0 +1,44 @@
+{{- /* Termine. Parameter: page, options (wie beim Shortcode events), position */ -}}
+{{- $page := .page -}}{{- $o := .options | default dict -}}{{- $pos := .position | default .page.Path -}}
+{{- if not (reflect.IsMap $o) }}{{ errorf "events braucht benannte Angaben, z. B. layout=\"cards\" (%s)" $pos }}{{ $o = dict }}{{ end -}}
+{{- range $k, $_ := $o }}{{ if not (in (slice "layout" "limit" "category" "columns" "group" "months" "empty" "file") $k) }}{{ errorf "events: den Parameter %q gibt es nicht (%s)" $k $pos }}{{ end }}{{ end -}}
+{{- $layouts := slice "list" "badge" "cards" "image" "timeline" "month" -}}
+{{- $layout := $o.layout | default "list" -}}
+{{- if not (in $layouts $layout) }}{{ errorf "events: layout=%q gibt es nicht, nur %s (%s)" $layout (delimit $layouts ", ") $pos }}{{ $layout = "list" }}{{ end -}}
+{{- $n := dict -}}
+{{- range slice (slice "limit" 0 0 500) (slice "columns" (cond (eq $layout "cards") 3 1) 1 4) (slice "months" 6 1 12) -}}
+  {{- $k := index . 0 }}{{ $v := index . 1 }}{{ with string (index $o $k | default "") }}{{ if not (findRE `^[0-9]{1,3}$` .) }}{{ errorf "events: %s=%q ist keine ganze Zahl (%s)" $k . $pos }}{{ else }}{{ $v = int (strings.TrimLeft "0" . | default "0") }}{{ end }}{{ end -}}
+  {{- $n = merge $n (dict $k (int (math.Max (index . 2) (math.Min (index . 3) $v)))) -}}
+{{- end -}}
+{{- $file := $o.file | default "events" -}}
+{{- $list := partialCached "events/load.html" (dict "file" $file) $file -}}
+{{- with $o.category }}{{ $want := . }}{{ $list = where $list "category" $want -}}
+  {{- /* Nur unbekannte Namen melden: Sind alle Termine der Kategorie vorbei, muss die Seite weiter bauen */ -}}
+  {{- $known := slice }}{{ range (index site.Data $file).events }}{{ with .category }}{{ if reflect.IsMap . }}{{ $known = $known | append (index . site.Language.Lang) }}{{ else }}{{ $known = $known | append . }}{{ end }}{{ end }}{{ end -}}
+  {{- if not (in $known $want) }}{{ errorf "events: category=%q gibt es in data/%s.json nicht, nur %s (%s)" $want $file (delimit (uniq $known) ", ") $pos }}{{ end -}}
+{{- end -}}
+{{- $key := md5 (print $pos $layout) | truncate 6 "" -}}
+{{- if ne $layout "month" }}{{ $keep := slice }}{{ range $list }}{{ if .until.After now }}{{ $keep = $keep | append . }}{{ end }}{{ end }}{{ $list = $keep }}
+  {{- /* Reserve: Läuft ein Termin ab, rückt ohne neuen Bau der nächste nach */ -}}
+  {{- if $n.limit }}{{ $list = first (add $n.limit 12) $list }}{{ end -}}
+{{- else }}{{ $end := time.AsTime (printf "%s-01T00:00:00" ((time.AsTime (now.Format "2006-01-02T15:04:05Z07:00") site.Params.timezone).Format "2006-01")) site.Params.timezone }}{{ $end = $end.AddDate 0 $n.months 0 }}{{ $keep := slice }}{{ range $list }}{{ if .start.Before $end }}{{ $keep = $keep | append . }}{{ end }}{{ end }}{{ $list = $keep }}{{ end -}}
+{{- $ids := slice }}{{ range $i, $_ := $list }}{{ $ids = $ids | append (printf "event-%s-%d" $key $i) }}{{ end -}}
+{{- $empty := $o.empty | default (T "eventsNone") -}}
+<div class="events events--{{ $layout }}"{{ if gt $n.columns 1 }} style="--n:{{ $n.columns }}"{{ end }}{{ if and $n.limit (ne $layout "month") }} data-limit="{{ $n.limit }}"{{ end }}>
+{{- if eq $layout "month" }}{{ partial "events/month.html" (dict "list" $list "ids" $ids "months" $n.months) -}}
+{{- else -}}
+  {{- $group := cond (isset $o "group") (eq (printf "%v" $o.group) "true") (in (slice "image" "timeline") $layout) -}}
+  {{- $month := "" -}}
+  {{- if not $group }}<ul class="events__list" role="list">{{ end -}}
+  {{- range $i, $e := $list -}}
+    {{- $hidden := and $n.limit (ge $i $n.limit) -}}
+    {{- if $group }}{{ $m := $e.start.Format "2006-01" }}{{ if ne $m $month }}{{ if $month }}</ul></section>{{ end }}<section data-group{{ if $hidden }} hidden{{ end }}><h3 class="events__month">{{ time.Format "January 2006" $e.start }}</h3><ul class="events__list" role="list">{{ $month = $m }}{{ end }}{{ end -}}
+    {{- partial "events/item.html" (dict "page" $page "event" $e "layout" $layout "id" (index $ids $i) "hidden" $hidden) -}}
+  {{- end -}}
+  {{- if not $group }}</ul>{{ else if $month }}</ul></section>{{ end -}}
+  <p class="events__empty" data-empty{{ if $list }} hidden{{ end }}>{{ $empty }}</p>
+{{- end -}}
+{{- range $i, $e := $list }}{{ partial "events/popover.html" (dict "page" $page "event" $e "id" (index $ids $i)) }}{{ end -}}
+</div>
+{{- if ne $layout "month" }}{{ partial "until.html" . }}{{ end -}}
+{{- if not ($page.Store.Get "events-ld") }}{{ $page.Store.Set "events-ld" true }}{{ partial "jsonld/events.html" (dict "page" $page "list" $list) }}{{ end -}}

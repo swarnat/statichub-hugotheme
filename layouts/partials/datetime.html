@@ -1,0 +1,16 @@
+{{- /* Datum aus einer JSON-Datei: 2027-08-17 oder 17.08.2027, wahlweise mit Uhrzeit dahinter. Parameter: value, where.
+       Ergebnis: time (in params.timeZone, sonst wechselte ein Termin auf dem Server den Tag) und hasTime; bei Fehlern false */ -}}
+{{- $out := false -}}
+{{- $v := trim (string .value) " " -}}
+{{- $d := replaceRE `^(\d{1,2})\.(\d{1,2})\.(\d{4})` "$3-0$2-0$1" $v -}}
+{{- $d = replaceRE `-0(\d\d)` "-$1" $d -}}
+{{- $m := findRESubmatch `^(\d{4}-\d{2}-\d{2})(?:[T ]\s*(\d{1,2}):([0-5]\d))?$` $d -}}
+{{- with $m -}}
+  {{- $p := index . 0 -}}
+  {{- $has := ne (index $p 2) "" -}}
+  {{- $clock := cond $has (printf "%02s:%s:00" (index $p 2) (index $p 3)) "00:00:00" -}}
+  {{- $t := try (time.AsTime (printf "%sT%s" (index $p 1) $clock) site.Params.timezone) -}}
+  {{- if not $t.Err }}{{ $out = dict "time" $t.Value "hasTime" $has }}{{ end -}}
+{{- end -}}
+{{- if not $out }}{{ errorf "%s: %q ist kein Datum. Richtig ist zum Beispiel 2027-08-17, 17.08.2027 oder mit Uhrzeit 2027-08-17 19:30." .where $v }}{{ end -}}
+{{- return $out -}}

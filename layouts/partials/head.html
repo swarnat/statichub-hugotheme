@@ -21,10 +21,11 @@
 {{ range $k, $v := dict "primary" $p.colors.primary "on-primary" $p.colors.onprimary "text" $p.colors.text "heading" $p.colors.heading "bg" $p.colors.background "surface" $p.colors.surface "topbar" $p.colors.topbar "footer" $p.colors.footer "footer-text" $p.colors.footertext "font-body" $p.fonts.body "font-heading" $p.fonts.heading "font-script" $p.fonts.script "font-size" $p.fonts.size "container" $p.layout.container "radius" $p.layout.radius "bar-h" $h.height "bar-h-small" $h.heightsmall "logo-h" $h.logoheight "banner-h" $p.banner.height "banner-overlay" $p.banner.overlay }}--{{ $k | safeCSS }}:{{ $v | string | safeCSS }};{{ end }}
 }
 </style>
-{{- $css := slice (resources.Get "css/base.css") (resources.Get "css/header.css") (resources.Get "css/components.css") (resources.Get "css/gallery.css") (resources.Get "css/forms.css") (resources.Get "css/reviews.css") (resources.Get "css/teasers.css") (resources.Get "css/hero.css") (resources.Get "css/map.css") -}}
+{{- $css := slice (resources.Get "css/base.css") (resources.Get "css/header.css") (resources.Get "css/components.css") (resources.Get "css/gallery.css") (resources.Get "css/forms.css") (resources.Get "css/reviews.css") (resources.Get "css/teasers.css") (resources.Get "css/hero.css") (resources.Get "css/map.css") (resources.Get "css/notices.css") (resources.Get "css/events.css") (resources.Get "css/team.css") (resources.Get "css/video.css") -}}
 {{- with resources.Get "css/custom.css" }}{{ $css = $css | append . }}{{ end -}}
 {{- $css = $css | resources.Concat "css/theme.css" | minify | fingerprint }}
 <link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}">
+{{ partial "jsonld.html" . }}
 {{- $js := resources.Get "js/main.js" | js.Build (dict "minify" true "target" "es2020" "format" "esm" "targetPath" "js/theme.js") | fingerprint }}
 <script type="module" src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}"></script>
 {{- /* Eigenes JavaScript der Site, Gegenstück zu css/custom.css */ -}}

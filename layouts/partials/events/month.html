@@ -1,0 +1,31 @@
+{{- /* Monatsraster, auf schmalem Platz eine Tagesliste. Alle Monate stehen im HTML, events.js blättert. Parameter: list, ids, months */ -}}
+{{- $list := .list -}}{{- $ids := .ids -}}
+{{- $zone := site.Params.timezone -}}
+{{- $today := time.AsTime (now.Format "2006-01-02T15:04:05Z07:00") $zone -}}
+{{- $first := time.AsTime (printf "%sT00:00:00" ($today.Format "2006-01-02")) $zone -}}{{- $first = $first.AddDate 0 0 (int (sub 1 $first.Day)) -}}
+{{- $days := dict -}}
+{{- range $i, $e := $list -}}
+  {{- $n := int (math.Min 60 (math.Round (div ($e.last.Sub (time.AsTime (printf "%sT00:00:00" ($e.start.Format "2006-01-02")) $zone)).Hours 24))) -}}
+  {{- range seq 0 $n }}{{ $k := ($e.start.AddDate 0 0 (int .)).Format "2006-01-02" }}{{ $days = merge $days (dict $k (index $days $k | default slice | append $i)) }}{{ end -}}
+{{- end -}}
+<div class="months" data-months>
+<div class="months__nav" hidden><button type="button" data-prev aria-label="{{ T "monthPrev" }}">{{ partial "icon.html" "chevron-left" }}</button><p aria-live="polite"></p><button type="button" data-next aria-label="{{ T "monthNext" }}">{{ partial "icon.html" "chevron-right" }}</button></div>
+{{- range $m := seq 0 (sub .months 1) -}}
+  {{- $month := $first.AddDate 0 (int $m) 0 -}}
+  {{- $lead := mod (add 6 (int $month.Weekday)) 7 -}}
+  {{- $len := (($month.AddDate 0 1 0).AddDate 0 0 -1).Day -}}
+  {{- $weeks := int (math.Ceil (div (float (add $lead $len)) 7)) -}}
+  {{- $any := false -}}
+<table class="month" data-month="{{ $month.Format "2006-01" }}"><caption>{{ time.Format "January 2006" $month }}</caption>
+<thead><tr>{{ range slice "monday" "tuesday" "wednesday" "thursday" "friday" "saturday" "sunday" }}<th scope="col" abbr="{{ T . }}">{{ substr (T .) 0 2 }}</th>{{ end }}</tr></thead><tbody>
+{{- range $w := seq 0 (sub $weeks 1) }}<tr>{{ range $c := seq 0 6 -}}
+  {{- $d := add 1 (sub (add (mul 7 $w) $c) $lead) -}}
+  {{- if or (lt $d 1) (gt $d $len) }}<td class="is-out"></td>
+  {{- else -}}
+    {{- $date := $month.AddDate 0 0 (int (sub $d 1)) }}{{ $on := index $days ($date.Format "2006-01-02") -}}
+    <td{{ with $on }} class="has-events"{{ end }} data-day="{{ $date.Format "2006-01-02" }}"><time datetime="{{ $date.Format "2006-01-02" }}"><span>{{ time.Format "Mon" $date }} </span>{{ $d }}</time>
+    {{- with $on }}{{ $any = true }}<ul role="list">{{ range . }}{{ $e := index $list . }}<li><button type="button" popovertarget="{{ index $ids . }}"{{ if $e.cancelled }} class="is-cancelled"{{ end }}{{ with $e.color }} style="--c:{{ . | safeCSS }}"{{ end }}>{{ if and $e.hasTime (eq ($e.start.Format "2006-01-02") ($date.Format "2006-01-02")) }}<small>{{ $e.start.Format "15:04" }}</small> {{ end }}{{ $e.title }}</button></li>{{ end }}</ul>{{ end }}</td>
+  {{- end -}}
+{{- end }}</tr>{{ end }}</tbody>{{ if not $any }}<tfoot><tr><td colspan="7">{{ T "eventsNoneMonth" }}</td></tr></tfoot>{{ end }}</table>
+{{- end }}
+</div>

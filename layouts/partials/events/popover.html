@@ -1,0 +1,11 @@
+{{- /* Alle Angaben eines Termins. Das Popover öffnet der Browser selbst, ganz ohne JavaScript. */ -}}
+{{- $e := .event -}}
+<div class="event-detail{{ if $e.cancelled }} is-cancelled{{ end }}" id="{{ .id }}" popover role="dialog" aria-label="{{ $e.title }}"{{ with $e.color }} style="--c:{{ . | safeCSS }}"{{ end }}>
+<button class="event-detail__close" type="button" popovertarget="{{ .id }}" popovertargetaction="hide" aria-label="{{ T "close" }}" autofocus>{{ partial "icon.html" "x" }}</button>
+{{- with $e.image }}{{ partial "img.html" (dict "page" $.page "src" . "alt" "" "ratio" 0.5 "widths" (slice 600 1200) "sizes" "600px") }}{{ end -}}
+<div class="event-detail__body"><h3>{{ $e.title }}{{ partial "events/badge.html" $e }}</h3>
+<p class="event__when">{{ partial "icon.html" "calendar-days" }}{{ $e.when }}</p>
+{{- with $e.location }}<p class="event__where">{{ partial "icon.html" "map-pin" }}{{ . }}</p>{{ end -}}
+{{- with $e.text }}<div class="event-detail__text">{{ $.page.RenderString (dict "display" "block") . }}</div>{{ end -}}
+<p class="event-detail__links">{{ with $e.link }}<a class="btn" href="{{ partial "url.html" . }}"{{ if hasPrefix . "http" }} target="_blank" rel="noopener"{{ end }}>{{ $e.linktext | default (T "moreInfo") }}</a>{{ end }}
+{{- if not $e.cancelled }}<a class="btn btn--outline" href="{{ partial "events/ics.html" (dict "event" $e) }}" download>{{ partial "icon.html" "calendar-days" }}{{ T "eventSave" }}</a>{{ end }}</p></div></div>

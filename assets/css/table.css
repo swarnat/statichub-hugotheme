@@ -1,0 +1,10 @@
+.content>.table{margin-block:36px}
+.table{position:relative;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin}
+.table table{width:100%;margin:0;border-collapse:separate;border-spacing:0}
+.table :is(th,td){padding:12px 16px;text-align:center;vertical-align:middle}
+.table :is(th,td):first-child{position:sticky;left:0;z-index:1;min-width:120px;text-align:left;background:var(--bg);color:var(--heading)}
+.table thead th{font-size:1.0625rem;border-bottom:2px solid var(--primary)}
+.table__yes,.table__no{display:inline-grid;place-items:center}
+.table__yes{color:var(--primary);font-size:1.15rem}
+:is(.table__yes,.table__no)>span:not(.icon){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.table--h2 :is(th,td):nth-child(2),.table--h3 :is(th,td):nth-child(3),.table--h4 :is(th,td):nth-child(4),.table--h5 :is(th,td):nth-child(5),.table--h6 :is(th,td):nth-child(6),.table--h7 :is(th,td):nth-child(7),.table--h8 :is(th,td):nth-child(8){background:color-mix(in srgb,var(--primary) 9%,var(--bg))}

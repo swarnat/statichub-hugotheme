@@ -12,6 +12,6 @@
   {{ partial "lightbox.html" . }}
   {{- /* nach dem Inhalt: Erst dann steht fest, ob ein Baustein das Fenster braucht */ -}}
   {{ partial "overlay.html" . }}
-  {{ partial "map-script.html" . }}
+  {{ if templates.Exists "partials/custom/end.html" }}{{ partial "custom/end.html" . }}{{ end }}
 </body>
 </html>

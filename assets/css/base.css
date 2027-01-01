@@ -23,10 +23,12 @@ main:focus{outline:none}
 .content>.full{width:100%}
 .content>.full+*{margin-top:56px}
 .content>:is(.cols,.gallery,.tiles,.linkcards,.tabs,.ruled,.cards,.reviews,.teasers,.offers,.map){margin-block:36px}
+/* Ein Knopf allein in seiner Zeile steht ohne Absatz direkt auf der Seite */
+.content>.btn{display:flex;width:fit-content;max-width:calc(100% - 40px);margin:0 auto 1em max(20px,(100% - var(--container))/2)}
 .page-title{padding-top:56px;margin-bottom:-40px}
 
 table{border-collapse:collapse;margin-bottom:1em}
-th,td{text-align:left;padding:10px 28px 10px 0;border-bottom:1px solid #0000001f}
+th,td{text-align:left;padding:10px 28px 10px 0;border-bottom:1px solid var(--border,#0000001f)}
 th{color:var(--heading)}
 
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:.5em;padding:.75em 1.4em;border:2px solid var(--primary);border-radius:var(--radius);background:var(--primary);color:var(--on-primary);font:inherit;font-weight:700;line-height:1.25;text-decoration:none;cursor:pointer;transition:filter .2s,background .2s,color .2s}

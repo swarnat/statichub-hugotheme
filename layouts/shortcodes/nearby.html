@@ -1,0 +1,19 @@
+{{- /* @editor
+label: In meiner Nähe
+icon: 📡
+description: Knopf, der die nächstgelegenen Seiten mit Entfernung zeigt.
+group: Text & Kästen
+paired: false
+summary: "{pages}"
+params:
+  pages: { type: string, label: Seiten unterhalb von, help: "Seiten mit geo im Front Matter, Standard /" }
+  limit: { type: number, label: Wie viele, help: "1 bis 20, Standard 3" }
+  text: { type: string, label: Beschriftung }
+*/ -}}
+{{- if not .IsNamedParams }}{{ if .Params }}{{ errorf "nearby braucht benannte Angaben, z. B. limit=\"5\" (%s)" .Position }}{{ end }}{{ else }}{{ range $k, $_ := .Params }}{{ if not (in (slice "pages" "limit" "text") $k) }}{{ errorf "nearby: den Parameter %q gibt es nicht (%s)" $k $.Position }}{{ end }}{{ end }}{{ end -}}
+{{- $n := string (.Get "limit" | default 3) }}{{ if not (findRE `^([1-9]|1[0-9]|20)$` $n) }}{{ errorf "nearby: limit=%q, erlaubt ist 1 bis 20 (%s)" $n .Position }}{{ $n = "3" }}{{ end -}}
+{{- $list := partial "map/pages.html" (dict "path" (.Get "pages" | default "/") "position" (string .Position)) -}}
+{{- partial "use.html" (dict "page" .Page "name" "nearby") -}}
+<div class="nearby" data-nearby="{{ $n }}" data-lang="{{ site.Language.LanguageCode | default site.Language.Lang }}"><button type="button" class="btn">{{ partial "icon.html" "locate-fixed" }}{{ .Get "text" | default (T "nearby") }}</button>
+<p class="nearby__status" role="status" data-search="{{ T "locating" }}" data-denied="{{ T "locateDenied" }}"></p>
+<ol role="list">{{ range $list }}{{ $c := partial "map/position.html" (dict "lat" .lat "lon" .lon "where" .where) }}<li data-lat="{{ index $c 0 }}" data-lon="{{ index $c 1 }}"><a href="{{ .link }}"><strong>{{ .title }}</strong>{{ with .description }}<span>{{ . }}</span>{{ end }}</a></li>{{ end }}</ol></div>

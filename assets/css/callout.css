@@ -1,0 +1,9 @@
+.content>.callout{margin-block:28px}
+.callout{--tone:#1f6fb2;display:flex;gap:14px;padding:18px 20px;border-left:4px solid var(--tone);border-radius:var(--radius);background:color-mix(in srgb,var(--tone) 9%,var(--bg))}
+.callout--tip{--tone:var(--primary)}
+.callout--success{--tone:#2e7d32}
+.callout--warning{--tone:#c77700}
+.callout>.icon{margin-top:.15em;color:var(--tone);font-size:1.2rem}
+.callout>div{min-width:0;flex:1}
+.callout__title{margin-bottom:4px;color:var(--heading);font-weight:700}
+.callout>div>:last-child{margin-bottom:0}

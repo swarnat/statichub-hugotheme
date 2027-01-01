@@ -11,10 +11,18 @@ params:
   caption: { type: string, label: Bildunterschrift }
   style: { type: select, label: Aussehen, options: ["", frame, shadow, round] }
   width: { type: number, label: Maximale Breite (px) }
+  height: { type: number, label: Höhe (px), help: "Statt der Breite, die sich dann aus dem Bild ergibt" }
+  align: { type: select, label: Text läuft herum, options: ["", left, right], help: "left Bild links, right Bild rechts" }
   link: { type: url, label: Link statt Großansicht }
 */ -}}
 {{- $src := .Get "src" -}}{{- $style := .Get "style" -}}{{- $w := int (.Get "width" | default 1200) -}}
-<figure class="figure{{ with $style }} figure--{{ . }}{{ end }}" style="max-width:{{ $w }}px">
+{{- $align := .Get "align" }}{{ if not (in (slice nil "" "left" "right") $align) }}{{ errorf "image: align=%q gibt es nicht, nur left und right (%s)" $align .Position }}{{ end -}}
+{{- with .Get "height" -}}
+  {{- if $.Get "width" }}{{ errorf "image: entweder width oder height (%s)" $.Position }}{{ end -}}
+  {{- if not (findRE `^[1-9][0-9]{1,3}$` (string .)) }}{{ errorf "image: height=%q ist keine ganze Zahl (%s)" (string .) $.Position -}}
+  {{- else }}{{ $h := int . }}{{ with partialCached "find-image.html" (dict "page" $.Page "src" $src) $.Page.Path $src }}{{ if eq $style "round" }}{{ $w = $h }}{{ else if ne .MediaType.SubType "svg" }}{{ $w = int (math.Round (div (mul (float $h) .Width) .Height)) }}{{ end }}{{ end }}{{ end -}}
+{{- end -}}
+<figure class="figure{{ with $style }} figure--{{ . }}{{ end }}{{ with $align }} figure--{{ . }}{{ end }}" style="max-width:{{ $w }}px">
 {{- $img := partial "img.html" (dict "page" .Page "src" $src "alt" (.Get "alt" | default (.Get "caption")) "ratio" (cond (eq $style "round") 1 nil) "sizes" (printf "(max-width: %dpx) 100vw, %dpx" $w $w) "widths" (slice $w (mul $w 2))) -}}
 {{- with .Get "link" }}<a href="{{ partial "url.html" . }}">{{ $img }}</a>{{ else }}{{ partial "lightbox-link.html" (dict "page" .Page "src" $src "caption" (.Get "caption") "group" "" "inner" $img) }}{{ end -}}
 {{- with .Get "caption" }}<figcaption>{{ . }}</figcaption>{{ end -}}

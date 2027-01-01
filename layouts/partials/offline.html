@@ -1,0 +1,25 @@
+{{- /* Seiten ohne Netz lesen (params.offline): Service Worker und Manifest. remove: true räumt beides bei allen Besuchern wieder ab. */ -}}
+{{- with site.Params.offline -}}
+{{- range $k, $_ := . }}{{ if not (in (slice "pages" "name" "icon" "color" "remove") $k) }}{{ errorf "params.offline: %q gibt es nicht, nur pages, name, icon, color und remove" $k }}{{ end }}{{ end -}}
+{{- $o := . -}}
+{{- $urls := slice -}}
+{{- if not .remove -}}
+  {{- $pages := .pages | default (slice "/") -}}
+  {{- if eq $pages "all" }}{{ range site.Pages }}{{ if .RelPermalink }}{{ $urls = $urls | append .RelPermalink }}{{ end }}{{ end -}}
+  {{- else if not (reflect.IsSlice $pages) }}{{ errorf "params.offline.pages: erwartet wird eine Liste wie [\"/\", \"/kontakt/\"] oder all" -}}
+  {{- else }}{{ range $pages }}{{ $ref := strings.TrimSuffix "/" . | default "/" }}{{ with site.GetPage $ref }}{{ $urls = $urls | append .RelPermalink }}{{ else }}{{ errorf "params.offline.pages: die Seite %q gibt es nicht" . }}{{ end }}{{ end }}{{ end -}}
+  {{- $icons := slice -}}
+  {{- $icon := .icon | default "" }}{{ if not $icon }}{{ errorf "params.offline.icon fehlt: ein quadratisches PNG in assets/, mindestens 512 px" }}{{ else }}{{ with resources.Get $icon -}}
+    {{- if ne .MediaType.SubType "png" }}{{ errorf "params.offline.icon: %q ist kein PNG" $icon }}{{ else }}{{ $r := . }}{{ range slice 192 512 }}{{ $i := $r.Fill (printf "%dx%d png" . .) }}{{ $icons = $icons | append (dict "src" $i.RelPermalink "sizes" (printf "%dx%d" . .) "type" "image/png") }}{{ end }}{{ end -}}
+  {{- else }}{{ errorf "params.offline.icon: %q nicht in assets/ gefunden" $icon }}{{ end }}{{ end -}}
+  {{- $color := .color | default site.Params.colors.primary -}}
+  {{- $m := dict "name" (.name | default site.Title) "short_name" (.name | default site.Title) "start_url" site.Home.RelPermalink "scope" site.Home.RelPermalink "display" "standalone" "background_color" site.Params.colors.background "theme_color" $color "icons" $icons "lang" (site.Language.LanguageCode | default site.Language.Lang) -}}
+  {{- with $m | jsonify | resources.FromString (printf "manifest.%s.webmanifest" site.Language.Lang) }}<link rel="manifest" href="{{ .RelPermalink }}"><meta name="theme-color" content="{{ $color }}">
+{{ end }}{{ with index $icons 0 }}<link rel="apple-touch-icon" href="{{ .src }}">
+{{ end -}}
+{{- end -}}
+{{- /* Eine Datei für alle Sprachen im Wurzelverzeichnis, sonst gälte sie nur für ein Unterverzeichnis */ -}}
+{{- $all := $urls }}{{ if and (not .remove) (gt (len site.Home.AllTranslations) 1) }}{{ $all = slice }}{{ range site.Home.AllTranslations }}{{ $s := .Site }}{{ if eq ($o.pages | default (slice "/")) "all" }}{{ range $s.Pages }}{{ if .RelPermalink }}{{ $all = $all | append .RelPermalink }}{{ end }}{{ end }}{{ else }}{{ range $o.pages | default (slice "/") }}{{ with $s.GetPage (strings.TrimSuffix "/" . | default "/") }}{{ $all = $all | append .RelPermalink }}{{ end }}{{ end }}{{ end }}{{ end }}{{ end -}}
+{{- $sw := resources.Get "js/offline-worker.js" | resources.ExecuteAsTemplate "sw.js" (dict "pages" (uniq $all) "remove" (eq .remove true)) -}}
+<script>navigator.serviceWorker?.register("{{ $sw.RelPermalink }}")</script>
+{{- end -}}

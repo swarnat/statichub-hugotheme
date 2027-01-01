@@ -11,6 +11,7 @@ params:
   ratio: { type: select, label: Bildformat, options: ["", "3:2", "4:3", "16:9", "1:1"] }
   center: { type: boolean, label: Text zentrieren }
 */ -}}
+{{- partial "use.html" (dict "page" .Page "name" "teasers") -}}
 {{- $cols := string (.Get "columns" | default 3) -}}
 {{- if not (in (slice "2" "3" "4") $cols) }}{{ errorf "teasers: columns=%q gibt es nicht, nur 2, 3 und 4 (%s)" $cols .Position }}{{ end -}}
 {{- if not (in (slice "" "3:2" "4:3" "16:9" "1:1") (.Get "ratio" | default "")) }}{{ errorf "teasers: ratio=%q gibt es nicht, nur 3:2, 4:3, 16:9 und 1:1 (%s)" (.Get "ratio") .Position }}{{ end -}}

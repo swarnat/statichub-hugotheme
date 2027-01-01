@@ -1,0 +1,22 @@
+{{- /* @editor
+label: Route starten
+icon: 🧭
+description: Knopf, der die Navigation des Handys zu einem Ort öffnet.
+group: Text & Kästen
+paired: false
+summary: "{text|address}"
+params:
+  text: { type: string, label: Beschriftung, help: "Standard: Route planen" }
+  address: { type: string, label: Adresse, help: "Ohne Adresse und Koordinaten gilt geo der Seite, sonst die Anschrift aus params.business" }
+  lat: { type: string, label: Breitengrad }
+  lon: { type: string, label: Längengrad }
+  style: { type: select, label: Aussehen, options: ["", outline, large] }
+*/ -}}
+{{- if not .IsNamedParams }}{{ if .Params }}{{ errorf "directions braucht benannte Angaben, z. B. address=\"…\" (%s)" .Position }}{{ end }}{{ else }}{{ range $k, $_ := .Params }}{{ if not (in (slice "text" "address" "lat" "lon" "style") $k) }}{{ errorf "directions: den Parameter %q gibt es nicht (%s)" $k $.Position }}{{ end }}{{ end }}{{ end -}}
+{{- $to := .Get "address" }}{{ $b := site.Params.business | default dict -}}
+{{- $lat := .Get "lat" }}{{ $lon := .Get "lon" -}}
+{{- if not (or $to $lat $lon) }}{{ with .Page.Params.geo }}{{ $lat = .lat }}{{ $lon = .lon }}{{ end }}{{ end -}}
+{{- if and (not $to) (or $lat $lon) }}{{ $c := partial "map/position.html" (dict "lat" $lat "lon" $lon "where" (printf "directions (%s)" .Position)) }}{{ $to = printf "%v,%v" (index $c 0) (index $c 1) }}{{ end -}}
+{{- if and (not $to) $b.street }}{{ $to = printf "%s, %s, %s %s" ($b.name | default site.Title) $b.street $b.postalcode $b.city }}{{ end -}}
+{{- if not $to }}{{ errorf "directions: kein Ziel. Möglich sind address, lat und lon, geo im Front Matter der Seite oder params.business (%s)" .Position }}{{ end -}}
+<a class="btn{{ with .Get "style" }} btn--{{ . }}{{ end }}" href="{{ printf "https://www.google.com/maps/dir/?%s" (querify "api" "1" "destination" $to) | safeURL }}" target="_blank" rel="noopener">{{ partial "icon.html" "navigation" }}{{ .Get "text" | default (T "directions") }}</a>

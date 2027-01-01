@@ -1,5 +1,5 @@
 // Karussell, Fokus-Galerie, Rezensionen und Angebote: Der Browser scrollt und rastet selbst, hier kommen nur Knöpfe, Zähler und Vorschaubilder dazu.
-export default function strip(root) {
+function strip(root) {
   const view = root.querySelector('.strip__view');
   const items = [...view.querySelector('ul').children];
   const nav = root.querySelector('.strip__nav');
@@ -73,3 +73,5 @@ export default function strip(root) {
   if (status) status.hidden = false;
   update();
 }
+
+document.querySelectorAll('[data-strip]').forEach(strip);

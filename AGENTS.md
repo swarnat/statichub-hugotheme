@@ -15,10 +15,11 @@ Demo-Bilder sind generiert.
 | `hugo.yaml` | Alle Standardwerte. Eine Site überschreibt nur, was abweicht. |
 | `layouts/shortcodes/` | Bausteine für Redakteure, jeweils mit `@editor`-Beschreibung |
 | `layouts/partials/` | Header, Menü, Footer, Bilder, Galerie (`gallery.html` und `gallery/`) |
-| `assets/css/` | `base`, `header`, `components`, `gallery`, `forms`, `reviews`, `teasers`, `hero`, `map`, `notices`, `events`, `team`, `video`; wird in `head.html` zu einer Datei verbunden |
-| `assets/js/` | `main.js` startet die Module, gebündelt mit `js.Build`. `map.js` lädt nur auf Seiten mit Karte. |
+| `assets/css/` | `base`, `header`, `components` lädt jede Seite als eine Datei. Alle anderen gehören zu je einem Baustein und werden nur auf Seiten geladen, die ihn verwenden. |
+| `assets/js/` | `main.js` lädt jede Seite. Die Module der Bausteine starten sich selbst und laden nur bei Bedarf. |
+| `layouts/partials/use.html`, `assets.html` | Bausteine melden mit `use.html` ihre Stile an, `assets.html` gibt sie am Ende im Kopf aus und sucht zusätzlich nach Klassen im Inhalt |
 | `assets/edges/`, `assets/ornaments/`, `assets/icons/` | SVG-Kanten, Schmuckformen und Icons |
-| `data/` (in der Site) | Angaben, die Laien pflegen, als JSON: `opening-hours.json`, `reviews.json`, `events.json`, `team.json`, `notices.json`. Texte über `translate.html`, Daten über `datetime.html` lesen. Nicht in `hugo.yaml`, jede falsche Angabe mit Datei und Stelle melden. |
+| `data/` (in der Site) | Angaben, die Laien pflegen, als JSON: `opening-hours.json`, `reviews.json`, `events.json`, `team.json`, `notices.json`, `prices.json`. Texte über `translate.html`, Daten über `datetime.html` lesen. Nicht in `hugo.yaml`, jede falsche Angabe mit Datei und Stelle melden. |
 | `exampleSite/` | Demo und Quelle aller Screenshots |
 | `pages/` | Dokumentation (VitePress, Englisch) |
 | `skills/hugo-theme-statichub/` | Skill für KI-Agenten, die Sites mit dem Theme bauen (Englisch) |
@@ -56,15 +57,18 @@ Demo-Bilder sind generiert.
 - Was mit der Zeit abläuft (Termine, Hinweise), darf den Bau nie stoppen: Er läuft auch ohne Änderung an der Seite. `data-from` und `data-until` blendet `until.html` im Browser nach.
 - `time.AsTime` immer mit `site.Params.timezone`, der Server rechnet in UTC. Zahlen für `AddDate` mit `int` umwandeln.
 - `site.Home.AllTranslations` liefert alle Sprachen, `.AllTranslations` nur die, in denen es die Seite gibt.
+- Bindet eine Seite `.Content` einer anderen ein, landen deren `use.html`-Meldungen dort. Deshalb steht jeder Baustein auch in `$marks` in `assets.html`.
+- Ein neues Icon ändert Rezensionen und andere Stellen, die ein Icon mit dem Namen einer Quelle suchen (`newspaper`).
 - Zufällige Anordnungen brauchen einen festen Startwert (`gallery/random.html`, `random.js`), sonst ändert sich die Seite bei jedem Build.
 
 ## Neuer oder geänderter Shortcode
 
 1. Datei in `layouts/shortcodes/` mit `@editor`-Beschreibung oben. Alle Parameter mit `label` aufführen.
-2. Beispiel in `exampleSite/content/`.
-3. Eintrag in `pages/`: Beispiel, Tabelle aller Parameter mit Standardwert, Screenshot.
-4. Screenshot in `pages/scripts/screenshots.mjs` ergänzen und neu erzeugen.
-5. Tabelle und Tag-Listen in `skills/hugo-theme-statichub/SKILL.md` ergänzen.
+2. Eigene CSS- oder JS-Datei? Mit `use.html` anmelden und in `assets.html` in `$parts`, `$marks` und bei JavaScript in `$scripts` eintragen.
+3. Beispiel in `exampleSite/content/`.
+4. Eintrag in `pages/`: Beispiel, Tabelle aller Parameter mit Standardwert, Screenshot.
+5. Screenshot in `pages/scripts/screenshots.mjs` ergänzen und neu erzeugen.
+6. Tabelle und Tag-Listen in `skills/hugo-theme-statichub/SKILL.md` ergänzen.
 
 Für ein neues Galerie-Layout zusätzlich: Liste in `layouts/partials/gallery.html`, Auswahl in `gallery.html` (Shortcode),
 Bildgröße in `gallery/item.html`, Abschnitt in `assets/css/gallery.css`.

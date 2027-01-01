@@ -9,6 +9,7 @@ params:
   height: { type: number, label: Höhe (px), help: "200 bis 900, Standard 500, auf dem Handy niedriger" }
   full: { type: boolean, label: Volle Fensterbreite, help: "Nur direkt auf der Seite, nicht in Spalten oder Reitern" }
 */ -}}
+{{- partial "use.html" (dict "page" .Page "name" (slice "strip" "teasers")) -}}
 {{- $full := eq (printf "%v" (.Get "full")) "true" -}}
 {{- if and .Parent $full }}{{ errorf "offers: full geht nur direkt auf der Seite, nicht in %s (%s)" .Parent.Name .Position }}{{ end -}}
 {{- $h := string (.Get "height" | default 500) -}}

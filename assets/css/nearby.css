@@ -1,0 +1,10 @@
+.content>.nearby{margin-block:28px}
+.nearby__status{margin:12px 0 0}
+.nearby__status:empty{display:none}
+.nearby ol{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:8px}
+.nearby a{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px;padding:12px 16px;border-radius:var(--radius);background:var(--surface);color:var(--text);text-decoration:none}
+.nearby strong{color:var(--heading)}
+.nearby a:hover strong{text-decoration:underline;text-underline-offset:3px}
+.nearby small{margin-left:auto;font-size:.9375rem;font-weight:700;color:var(--primary);white-space:nowrap}
+@media(scripting:enabled){.nearby:not(.is-ready) ol{display:none}}
+@media(scripting:none){.nearby .btn{display:none}}

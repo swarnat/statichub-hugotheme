@@ -41,9 +41,14 @@ button.map__marker:is(:hover,[aria-expanded=true]) .map__pin{transform:scale(1.1
 .map__text strong{display:block;color:var(--heading);line-height:1.35}
 .map__text p{margin:4px 0 0;font-size:.9375rem;line-height:1.5;white-space:pre-line}
 .map__text a{display:inline-block;margin-top:8px;font-weight:700}
+.map__lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.map__line{stroke:var(--pin,var(--primary));stroke-width:4}
+.map__casing{stroke:#fffc;stroke-width:8}
+.map__me{position:absolute;left:-10px;top:-10px;width:20px;height:20px;border:3px solid #fff;border-radius:50%;background:#1a73e8;box-shadow:0 0 0 6px #1a73e840,0 1px 4px #0006}
+.map__zoom .icon{justify-content:center;font-size:1.1rem}
 .map__zoom{position:absolute;right:10px;top:10px;display:grid;border-radius:max(var(--radius),4px);overflow:hidden;box-shadow:0 1px 5px #0006}
 .map__zoom button{width:40px;height:40px;padding:0;border:0;background:var(--bg);color:var(--heading);font:700 1.35rem/1 system-ui,sans-serif;cursor:pointer}
-.map__zoom button+button{border-top:1px solid #0000001f}
+.map__zoom button+button{border-top:1px solid var(--border,#0000001f)}
 .map__zoom button:disabled{color:#0000004d;cursor:default}
 .map__zoom button:focus-visible{outline-offset:-3px}
 .map__hint{position:absolute;left:50%;top:50%;width:max-content;max-width:calc(100% - 40px);margin:0;padding:10px 16px;transform:translate(-50%,-50%);border-radius:max(var(--radius),6px);background:#000c;color:#fff;text-align:center;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s}

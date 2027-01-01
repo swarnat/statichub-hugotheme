@@ -1,0 +1,23 @@
+{{- /* @editor
+label: Ereignis
+icon: ▫
+group: Aufbau
+parents: [timeline]
+palette: false
+imageDrop: image
+summary: "{date} {title}"
+params:
+  date: { type: string, label: Jahr oder Datum, help: "Beliebiger Text, z. B. 1890 oder Mai 1931. Bei steps zählt das Theme, wenn es fehlt." }
+  title: { type: string, label: Überschrift }
+  image: { type: image, label: Bild }
+  caption: { type: string, label: Bildunterschrift }
+*/ -}}
+{{- $in := false }}{{ with .Parent }}{{ $in = eq .Name "timeline" }}{{ end }}{{ if not $in }}{{ errorf "milestone gehört in timeline (%s)" .Position }}{{ end -}}
+{{- if not .IsNamedParams }}{{ if .Params }}{{ errorf "milestone braucht benannte Angaben, z. B. date=\"1890\" (%s)" .Position }}{{ end }}{{ else }}{{ range $k, $_ := .Params }}{{ if not (in (slice "date" "title" "image" "caption") $k) }}{{ errorf "milestone: den Parameter %q gibt es nicht (%s)" $k $.Position }}{{ end }}{{ end }}{{ end -}}
+{{- $steps := false }}{{ with .Parent }}{{ $steps = eq (.Get "layout") "steps" }}{{ .Store.Set "count" (add 1 (.Store.Get "count" | default 0)) }}{{ end -}}
+{{- if and (not $steps) (not (.Get "date")) }}{{ errorf "milestone: date fehlt (%s)" .Position }}{{ end -}}
+{{- $text := .Inner | .Page.RenderString (dict "display" "block") -}}
+<li class="milestone"><p class="milestone__date{{ if not (.Get "date") }} milestone__date--auto{{ end }}">{{ .Get "date" }}</p><div class="milestone__body">
+{{- with .Get "title" }}<h3>{{ . }}</h3>{{ end }}{{ $text }}
+{{- with .Get "image" }}<figure class="figure">{{ partial "lightbox-link.html" (dict "page" $.Page "src" . "caption" ($.Get "caption") "group" "" "inner" (partial "img.html" (dict "page" $.Page "src" . "alt" ($.Get "caption" | default ($.Get "title")) "widths" (slice 480 960) "sizes" "(max-width: 600px) 100vw, 480px"))) }}{{ with $.Get "caption" }}<figcaption>{{ . }}</figcaption>{{ end }}</figure>{{ end -}}
+</div></li>

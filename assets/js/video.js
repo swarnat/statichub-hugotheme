@@ -1,5 +1,5 @@
 // YouTube erst nach Klick. Ohne Skript führt der Knopf zu YouTube.
-export function youtube(stage) {
+function youtube(stage) {
   stage.querySelector('.video__play').addEventListener('click', (e) => {
     if (e.ctrlKey || e.metaKey || e.shiftKey) return;
     e.preventDefault();
@@ -17,7 +17,7 @@ export function youtube(stage) {
 }
 
 // Endlosschleifen laufen nur, solange sie zu sehen sind, und nie bei reduzierter Bewegung
-export function loop(video) {
+function loop(video) {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   let stopped = false;
   let own = false;
@@ -34,3 +34,6 @@ export function loop(video) {
     }
   }, { threshold: 0.25 }).observe(video);
 }
+
+document.querySelectorAll('[data-youtube]').forEach(youtube);
+document.querySelectorAll('video[data-loop]').forEach(loop);

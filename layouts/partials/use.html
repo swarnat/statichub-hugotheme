@@ -1,0 +1,2 @@
+{{- /* Meldet an, dass die Seite Stile und Skript eines Bausteins braucht (Namen siehe assets.html). Parameter: page, name (Text oder Liste) */ -}}
+{{- $p := .page }}{{ range (cond (reflect.IsSlice .name) .name (slice .name)) }}{{ $p.Store.SetInMap "use" . true }}{{ end -}}

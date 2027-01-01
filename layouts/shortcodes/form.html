@@ -13,6 +13,7 @@ params:
   submit: { type: string, label: Text des Sendeknopfs }
   privacy: { type: url, label: Link zur Datenschutzerklärung }
 */ -}}
+{{- partial "use.html" (dict "page" .Page "name" "forms") -}}
 {{- $name := .Get "name" -}}
 {{- if not $name }}{{ errorf "form: name fehlt (%s)" .Position }}{{ end -}}
 {{- $designs := slice "classic" "floating" "minimal" "dark-focus" "guided-card" "animated-float" "surprise-motion" -}}

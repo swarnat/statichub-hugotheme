@@ -3,5 +3,6 @@
 <div class="content{{ if eq .Params.banner "none" }} content--home{{ end }}">
   {{ .Content }}
   {{ with .Pages }}<div class="cards">{{ range . }}{{ partial "card.html" . }}{{ end }}</div>{{ end }}
+  {{ if eq .Params.pager true }}{{ partial "pager.html" (dict "page" .) }}{{ end }}
 </div>
 {{ end }}

@@ -1,0 +1,31 @@
+{{- /* Stile und Skripte: der gemeinsame Teil und nur die Bausteine, die diese Seite verwendet (use.html).
+       Läuft über templates.Defer erst, wenn die ganze Seite fertig ist. Eigene Templates können also auch nach dem Kopf noch Bausteine aufrufen.
+       Die Reihenfolge ist fest, sonst sähe derselbe Baustein je nach Seite anders aus. custom.css kommt immer zuletzt. */ -}}
+{{- $parts := slice "slider" "strip" "gallery" "planned" "tabs" "forms" "searchbar" "reviews" "teasers" "hero" "map" "notices" "events" "months" "team" "video" "faq" "features" "stats" "callout" "cta" "logos" "downloads" "compare" "timeline" "pricing" "table" "pricelist" "news" "nearby" -}}
+{{- $scripts := dict "slider" "slider" "strip" "gallery/strip" "planned" "gallery/planned" "tabs" "tabs" "forms" "form" "searchbar" "searchbar" "reviews" "reviews" "map" "map" "months" "months" "video" "video" "faq" "faq" "compare" "compare" "nearby" "nearby" -}}
+{{- $use := .Store.Get "use" | default dict -}}
+{{- /* Bindet eine Seite den Inhalt einer anderen ein, melden sich die Bausteine dort an und nicht hier. Deshalb zählt auch, was im fertigen Inhalt steht.
+       Das gilt ebenso für HTML von Hand. Nur Klassen, deren Name auch ein eigener Baustein der Site tragen könnte, brauchen ihren Zusatz (features--…). */ -}}
+{{- $marks := dict "slider" "slider" "strip" "strip" "gallery" "gallery" "data-plan" "planned" "tabs" "tabs" "form" "forms" "field" "forms" "searchbar" (slice "hero" "searchbar") "reviews" "reviews" "review" "reviews" "teasers" "teasers" "teaser" "teasers" "offers" "teasers" "offer" "teasers" "hero" "hero" "map" "map" "events" "events" "event" "events" "months" (slice "events" "months") "team" "team" "person" "team" "video" "video" "faq" "faq" "features--plain" "features" "features--boxes" "features" "features--inline" "features" "stats" "stats" "callout" "callout" "cta" "cta" "logos" "logos" "downloads" "downloads" "compare" "compare" "timeline" "timeline" "pricing" "pricing" "table" "table" "pricelist" "pricelist" "news" "news" "nearby" "nearby" -}}
+{{- $found := slice -}}
+{{- range findRE `\s(?:class="[^"]*"|data-plan\b)` .Content }}{{ $found = $found | append (split (. | replaceRE `^\s(?:class=)?|"` "" | replaceRE `\s+` " ") " ") }}{{ end -}}
+{{- range uniq $found }}{{ with index $marks . }}{{ range (cond (reflect.IsSlice .) . (slice .)) }}{{ $use = merge $use (dict . true) }}{{ end }}{{ end }}{{ end -}}
+{{- /* styles: eigenes HTML mit Klassen des Themes, params für die ganze Site oder Front Matter der Seite */ -}}
+{{- range slice site.Params.styles .Params.styles }}{{ with . }}{{ range (cond (reflect.IsSlice .) . (slice .)) }}
+  {{- if eq . "all" }}{{ range $parts }}{{ $use = merge $use (dict . true) }}{{ end }}{{ else if in $parts . }}{{ $use = merge $use (dict . true) }}{{ else }}{{ errorf "styles: %q gibt es nicht, nur all, %s" . (delimit $parts ", ") }}{{ end -}}
+{{- end }}{{ end }}{{ end -}}
+{{- range $name, $_ := $use }}{{ if not (in $parts $name) }}{{ errorf "use.html: den Baustein %q kennt assets.html nicht" $name }}{{ end }}{{ end -}}
+{{- $core := slice (resources.Get "css/base.css") (resources.Get "css/header.css") (resources.Get "css/components.css") | resources.Concat "css/theme.css" -}}
+{{- $css := slice $core -}}
+{{- range $parts }}{{ if index $use . }}{{ with resources.Get (printf "css/%s.css" .) }}{{ $css = $css | append . }}{{ end }}{{ end }}{{ end -}}
+{{- with resources.Get "css/custom.css" }}{{ $css = $css | append . }}{{ end -}}
+{{- range $css }}{{ with . | minify | fingerprint }}
+<link rel="stylesheet" href="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}">
+{{- end }}{{ end -}}
+{{- $js := slice (dict "src" "js/main.js" "to" "js/theme.js") -}}
+{{- range $parts }}{{ if index $use . }}{{ with index $scripts . }}{{ $js = $js | append (dict "src" (printf "js/%s.js" .) "to" (printf "js/%s.js" (path.Base .))) }}{{ end }}{{ end }}{{ end -}}
+{{- /* Eigenes JavaScript der Site, Gegenstück zu css/custom.css */ -}}
+{{- if resources.Get "js/custom.js" }}{{ $js = $js | append (dict "src" "js/custom.js" "to" "js/site.js") }}{{ end -}}
+{{- range $js }}{{ with resources.Get .src | js.Build (dict "minify" true "target" "es2020" "format" "esm" "targetPath" .to) | fingerprint }}
+<script type="module" src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}"></script>
+{{- end }}{{ end }}

@@ -1,6 +1,0 @@
-{{- /* Nur auf Seiten mit Karte, der Baustein meldet sich in .Store an */ -}}
-{{- if .Store.Get "map" -}}
-{{- with resources.Get "js/map.js" | js.Build (dict "minify" true "target" "es2020" "format" "esm" "targetPath" "js/map.js") | fingerprint -}}
-<script type="module" src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}"></script>
-{{- end -}}
-{{- end -}}

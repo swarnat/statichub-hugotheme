@@ -1,0 +1,10 @@
+{{ define "main" }}
+{{ partial "banner.html" . }}
+{{ partial "use.html" (dict "page" . "name" "news") }}
+<article class="content content--news">
+  {{ with .Date }}{{ if not .IsZero }}<p class="news-date"><time datetime="{{ .Format "2006-01-02" }}">{{ time.Format (T "newsDate") . }}</time></p>{{ end }}{{ end }}
+  {{ .Content }}
+  {{ $all := .CurrentSection.RegularPages.ByDate }}
+  {{ partial "pager.html" (dict "page" . "pages" $all "up" .CurrentSection) }}
+</article>
+{{ end }}

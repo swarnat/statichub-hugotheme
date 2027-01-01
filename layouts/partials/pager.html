@@ -1,0 +1,12 @@
+{{- /* Vorherige und nächste Seite. Parameter: page, pages (Reihenfolge), up (Übersicht, wahlweise). Ohne pages: Nachbarn mit pager: true in der Reihenfolge des Menüs (weight). */ -}}
+{{- $page := .page }}{{ $list := .pages -}}
+{{- if not $list }}{{ $list = slice }}{{ with $page.Parent }}{{ range .Pages }}{{ if eq .Params.pager true }}{{ $list = $list | append . }}{{ end }}{{ end }}{{ end }}{{ end -}}
+{{- $at := -1 }}{{ range $i, $p := $list }}{{ if eq $p.Path $page.Path }}{{ $at = $i }}{{ end }}{{ end -}}
+{{- $prev := false }}{{ $next := false }}{{ if gt $at 0 }}{{ $prev = index $list (sub $at 1) }}{{ end }}{{ if and (ge $at 0) (lt (add $at 1) (len $list)) }}{{ $next = index $list (add $at 1) }}{{ end -}}
+{{- if or $prev $next .up }}
+<nav class="pager" aria-label="{{ T "pager" }}">
+{{- with $prev }}<a class="pager__prev" rel="prev" href="{{ .RelPermalink }}">{{ partial "icon.html" "chevron-left" }}<span><small>{{ T "prev" }}</small><strong>{{ .LinkTitle }}</strong></span></a>{{ end -}}
+{{- with .up }}<a class="pager__up" href="{{ .RelPermalink }}">{{ T "overview" }}</a>{{ end -}}
+{{- with $next }}<a class="pager__next" rel="next" href="{{ .RelPermalink }}"><span><small>{{ T "next" }}</small><strong>{{ .LinkTitle }}</strong></span>{{ partial "icon.html" "chevron-right" }}</a>{{ end -}}
+</nav>
+{{- end -}}

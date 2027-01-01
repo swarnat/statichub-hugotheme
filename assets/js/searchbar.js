@@ -1,5 +1,5 @@
 // Datumsfelder mit „today“ oder „today+1“ füllen und Tage in der Vergangenheit sperren
-export default function searchbar(input) {
+function searchbar(input) {
   const day = (plus) => {
     const d = new Date();
     d.setDate(d.getDate() + plus);
@@ -9,3 +9,5 @@ export default function searchbar(input) {
   input.min = day(0);
   if (!input.value) input.value = day(Number(input.dataset.today));
 }
+
+document.querySelectorAll('[data-today]').forEach(searchbar);

@@ -81,3 +81,28 @@ videoConsent: Das Video kommt von YouTube. Beim Abspielen werden Daten an Google
 sendMail: "E-Mail an {{ . }}"
 callPerson: "{{ .name }} anrufen: {{ .phone }}"
 profileOf: "Mehr über {{ . }}"
+before: Vorher
+after: Nachher
+compareLabel: "Mehr von „{{ .before }}“ oder „{{ .after }}“ zeigen"
+"yes": ja
+"no": nein
+table: Tabelle
+priceGroups: Gruppen
+allergens: Allergene und Zusatzstoffe
+tag_vegetarian: vegetarisch
+tag_vegan: vegan
+tag_spicy: scharf
+tag_glutenfree: glutenfrei
+tag_fish: mit Fisch
+newsDate: "2. January 2006"
+newsAll: Alle Meldungen
+newsNone: Zurzeit gibt es keine Meldungen.
+newer: Neuere
+older: Ältere
+pages: Seiten
+pager: Weiterblättern
+directions: Route planen
+nearby: Was ist in meiner Nähe?
+locate: Meinen Standort zeigen
+locating: Standort wird gesucht …
+locateDenied: Der Standort ist nicht verfügbar. Bitte im Browser erlauben.

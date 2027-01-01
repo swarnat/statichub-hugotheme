@@ -1,5 +1,5 @@
 // Ohne JavaScript stehen alle Inhalte mit Überschrift untereinander.
-export default function tabs(root) {
+function tabs(root) {
   const list = root.querySelector('.tabs__list');
   const panels = [...root.querySelectorAll(':scope > .tab')];
   if (!panels.length) return;
@@ -34,3 +34,5 @@ export default function tabs(root) {
   root.classList.add('is-ready');
   select(Math.max(0, panels.findIndex((p) => `#${p.id}` === decodeURIComponent(location.hash))));
 }
+
+document.querySelectorAll('.tabs').forEach(tabs);

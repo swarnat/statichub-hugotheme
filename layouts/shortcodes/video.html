@@ -18,6 +18,7 @@ params:
   subtitles: { type: string, label: Untertitel, help: VTT-Datei }
   full: { type: boolean, label: Volle Fensterbreite }
 */ -}}
+{{- partial "use.html" (dict "page" .Page "name" "video") -}}
 {{- $pos := string .Position -}}
 {{- $o := .Params }}{{ if not .IsNamedParams }}{{ errorf "video braucht benannte Angaben, z. B. src=\"film.mp4\" (%s)" $pos }}{{ $o = dict }}{{ end -}}
 {{- range $k, $_ := $o }}{{ if not (in (slice "src" "youtube" "poster" "title" "caption" "ratio" "width" "start" "loop" "subtitles" "full") $k) }}{{ errorf "video: den Parameter %q gibt es nicht (%s)" $k $pos }}{{ end }}{{ end -}}

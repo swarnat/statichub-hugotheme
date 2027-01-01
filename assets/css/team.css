@@ -46,7 +46,7 @@
 
 .team--list .person{display:grid;grid-template-columns:minmax(80px,220px) minmax(0,1fr);gap:clamp(16px,3vw,36px);align-items:center}
 .team--list .person__photo{aspect-ratio:1;border-radius:max(var(--radius),6px)}
-.team--list .person+.person{padding-top:clamp(20px,3vw,36px);border-top:1px solid #0000001f}
+.team--list .person+.person{padding-top:clamp(20px,3vw,36px);border-top:1px solid var(--border,#0000001f)}
 @media(max-width:559px){.team--list .person{grid-template-columns:88px minmax(0,1fr);align-items:start}.team--list .person__photo--none{font-size:2rem}}
 
 .team--compact .person{display:grid;grid-template-columns:64px minmax(0,1fr);gap:16px;align-items:center}

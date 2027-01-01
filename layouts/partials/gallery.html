@@ -92,6 +92,7 @@
 {{- $masonry := dict -}}
 {{- if eq $layout "masonry" }}{{ $masonry = partial "gallery/masonry.html" (dict "items" $items "cols" $cols) }}{{ end -}}
 
+{{- partial "use.html" (dict "page" $page "name" (cond (in (slice "carousel" "focus") $layout) (slice "strip" "gallery") (cond (in (slice "mosaic" "bubbles" "shattered") $layout) (slice "gallery" "planned") (slice "gallery")))) -}}
 {{- if $count }}
 <div class="gallery gallery--{{ $layout }} gallery--cap-{{ $captions }}{{ range $mods }} {{ . }}{{ end }}"{{ $data | safeHTMLAttr }} style="{{ $css | safeCSS }}">
 {{- if eq $layout "jigsaw" }}{{ partial "gallery/jigsaw-paths.html" (dict "id" $id "tab" $n.tab "ratio" ($ratio | default 1.0) "count" $count "cols" $cols "seed" $n.variation) }}{{ end -}}

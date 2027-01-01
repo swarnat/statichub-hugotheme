@@ -122,7 +122,7 @@ li.is-open>.mega,html:not(.js) .has-mega:is(:hover,:focus-within)>.mega{display:
 .drawer::backdrop{background:#0008}
 .drawer__close{position:absolute;top:12px;right:12px;width:44px;height:44px;display:grid;place-items:center;border:0;background:var(--primary);color:var(--on-primary);cursor:pointer;font-size:1.3rem}
 .mmenu{list-style:none;margin:0;padding:0}
-.mmenu>li+li{border-top:1px solid #0000001f}
+.mmenu>li+li{border-top:1px solid var(--border,#0000001f)}
 .mmenu :is(a,summary){display:flex;align-items:center;gap:10px;padding:13px 0;color:inherit;font-weight:700;text-decoration:none;cursor:pointer;list-style:none}
 .mmenu summary::-webkit-details-marker{display:none}
 .mmenu summary>.icon:last-child{margin-left:auto;transition:transform .2s}

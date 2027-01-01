@@ -1,0 +1,6 @@
+.content>.logos{margin-block:36px}
+.logos{list-style:none;padding:0;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:28px clamp(28px,5vw,64px)}
+.logos img{height:var(--h);width:auto;max-width:min(240px,42vw);object-fit:contain}
+.logos a{display:block}
+.logos--gray img{filter:grayscale(1);opacity:.65;transition:filter .25s,opacity .25s}
+.logos--gray li:is(:hover,:focus-within) img{filter:none;opacity:1}

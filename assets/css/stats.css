@@ -1,0 +1,8 @@
+.content>.stats{margin-block:36px}
+.stats{display:flex;flex-wrap:wrap;justify-content:center;gap:28px clamp(28px,6vw,90px);text-align:center}
+.stat{display:flex;flex-direction:column-reverse;justify-content:flex-end;min-width:120px;max-width:100%}
+.stat dd{display:flex;flex-direction:column;align-items:center;gap:6px;margin:0;font-family:var(--font-heading);font-size:clamp(2rem,1.4rem + 2.4vw,3.25rem);font-weight:700;line-height:1.1;color:var(--primary)}
+.stat dd .icon{font-size:.6em}
+.stat dt{margin-top:6px}
+.stats.full{padding:48px 20px;background:var(--primary);color:var(--on-primary)}
+.stats.full dd{color:inherit}

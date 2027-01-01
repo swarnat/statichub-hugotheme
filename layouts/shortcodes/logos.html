@@ -1,0 +1,17 @@
+{{- /* @editor
+label: Logoleiste
+icon: 🏅
+description: Logos von Partnern, Auszeichnungen oder Zertifikaten in einer Reihe.
+group: Bilder
+children: [logo]
+layout: row
+template: '{{< logo image="" name="Name" >}}'
+params:
+  height: { type: number, label: Höhe der Logos (px), help: "30 bis 200, Standard 64" }
+  gray: { type: boolean, label: Grau, help: "Farbe erscheint unter der Maus" }
+*/ -}}
+{{- if not .IsNamedParams }}{{ if .Params }}{{ errorf "logos braucht benannte Angaben, z. B. height=\"64\" (%s)" .Position }}{{ end }}{{ else }}{{ range $k, $_ := .Params }}{{ if not (in (slice "height" "gray") $k) }}{{ errorf "logos: den Parameter %q gibt es nicht (%s)" $k $.Position }}{{ end }}{{ end }}{{ end -}}
+{{- $h := string (.Get "height" | default 64) -}}
+{{- if not (findRE `^([3-9][0-9]|1[0-9][0-9]|200)$` $h) }}{{ errorf "logos: height=%q, erwartet wird eine Zahl von 30 bis 200 (%s)" $h .Position }}{{ $h = "64" }}{{ end -}}
+{{- partial "use.html" (dict "page" .Page "name" "logos") -}}
+<ul class="logos{{ if eq (printf "%v" (.Get "gray")) "true" }} logos--gray{{ end }}" role="list" style="--h:{{ $h }}px">{{ .Inner }}</ul>

@@ -26,6 +26,7 @@
 {{- end -}}
 {{- if $n.limit }}{{ $list = first $n.limit $list }}{{ end -}}
 
+{{- partial "use.html" (dict "page" $page "name" (slice "strip" "reviews")) -}}
 {{- with $list -}}
 {{- $full := eq (printf "%v" $o.full) "true" -}}
 {{- $style := printf "--c2:%d;--c3:%d;--c4:%d;--lines:%d" (int (math.Min 2 $n.columns)) (int (math.Min 3 $n.columns)) $n.columns $n.lines -}}

@@ -1,0 +1,16 @@
+{{- /* @editor
+label: Zahlen
+icon: 🔢
+description: Große Zahlen mit Beschriftung, z. B. 120 Betten, 3 Säle.
+group: Aufbau
+children: [stat]
+layout: row
+template: '{{< stat value="120" label="Betten" >}}'
+params:
+  full: { type: boolean, label: Farbiges Band über die volle Breite, help: "Nur direkt auf der Seite, nicht in Spalten oder Reitern" }
+*/ -}}
+{{- if not .IsNamedParams }}{{ if .Params }}{{ errorf "stats braucht benannte Angaben, z. B. full=\"true\" (%s)" .Position }}{{ end }}{{ else }}{{ range $k, $_ := .Params }}{{ if not (in (slice "full") $k) }}{{ errorf "stats: den Parameter %q gibt es nicht (%s)" $k $.Position }}{{ end }}{{ end }}{{ end -}}
+{{- $full := eq (printf "%v" (.Get "full")) "true" -}}
+{{- if and .Parent $full }}{{ errorf "stats: full geht nur direkt auf der Seite, nicht in %s (%s)" .Parent.Name .Position }}{{ end -}}
+{{- partial "use.html" (dict "page" .Page "name" "stats") -}}
+<dl class="stats{{ if $full }} full{{ end }}">{{ .Inner }}</dl>

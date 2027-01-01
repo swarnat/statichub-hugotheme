@@ -1,5 +1,5 @@
 /* Termine. --c ist die Farbe des Termins. */
-.events{--line:#0000001f;margin-block:36px;container:events/inline-size}
+.events{--line:var(--border,#0000001f);margin-block:36px;container:events/inline-size}
 .events [hidden]{display:none!important}
 .events__list{--g:20px;list-style:none;margin:0;padding:0;display:grid;gap:0 var(--g)}
 @container events (min-width:640px){.events__list{grid-template-columns:repeat(min(var(--n,1),2),minmax(0,1fr))}}

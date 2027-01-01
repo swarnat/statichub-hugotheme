@@ -1,0 +1,35 @@
+{{- /* @editor
+label: Aufruf-Band
+icon: 📣
+description: Farbiger Streifen mit Satz und Knopf, z. B. „Jetzt Tisch reservieren“.
+group: Aufbau
+paired: false
+imageDrop: image
+summary: "{title} → {link}"
+params:
+  title: { type: string, label: Überschrift, required: true }
+  text: { type: text, label: Text }
+  button: { type: string, label: Knopf, required: true }
+  link: { type: url, label: Ziel, required: true }
+  button2: { type: string, label: Zweiter Knopf }
+  link2: { type: url, label: Ziel des zweiten Knopfs }
+  icon: { type: string, label: Icon im Knopf, help: "Name aus assets/icons/" }
+  open: { type: select, label: Öffnen, options: ["", tab, overlay], help: "tab öffnet einen neuen Tab, overlay ein Fenster über der Seite" }
+  call: { type: string, label: JavaScript-Funktion }
+  color: { type: color, label: Hintergrundfarbe, help: "Dunkel genug für weiße Schrift" }
+  image: { type: image, label: Hintergrundbild }
+  center: { type: boolean, label: Zentriert }
+  full: { type: boolean, label: Volle Fensterbreite, help: "Nur direkt auf der Seite, nicht in Spalten oder Reitern" }
+*/ -}}
+{{- if not .IsNamedParams }}{{ if .Params }}{{ errorf "cta braucht benannte Angaben, z. B. title=\"…\" (%s)" .Position }}{{ end }}{{ else }}{{ range $k, $_ := .Params }}{{ if not (in (slice "title" "text" "button" "link" "button2" "link2" "icon" "open" "call" "color" "image" "center" "full") $k) }}{{ errorf "cta: den Parameter %q gibt es nicht (%s)" $k $.Position }}{{ end }}{{ end }}{{ end -}}
+{{- range slice "title" "button" "link" }}{{ if not ($.Get .) }}{{ errorf "cta: %s fehlt (%s)" . $.Position }}{{ end }}{{ end -}}
+{{- $full := eq (printf "%v" (.Get "full")) "true" -}}
+{{- if and .Parent $full }}{{ errorf "cta: full geht nur direkt auf der Seite, nicht in %s (%s)" .Parent.Name .Position }}{{ end -}}
+{{- if ne (not (.Get "button2")) (not (.Get "link2")) }}{{ errorf "cta: button2 und link2 gehören zusammen (%s)" .Position }}{{ end -}}
+{{- $color := .Get "color" }}{{ if and $color (not (findRE `^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$` $color)) }}{{ errorf "cta: color=%q ist keine Farbe wie #c2571a (%s)" $color .Position }}{{ $color = "" }}{{ end -}}
+{{- $l := .Get "link" }}{{ $open := .Get "open" }}{{ if and (not $open) (hasPrefix $l "http") }}{{ $open = "tab" }}{{ end -}}
+{{- partial "use.html" (dict "page" .Page "name" "cta") -}}
+<section class="cta{{ if $full }} full{{ end }}{{ if eq (printf "%v" (.Get "center")) "true" }} cta--center{{ end }}{{ if .Get "image" }} cta--image{{ end }}"{{ with $color }} style="--cta:{{ . }};--cta-text:#fff"{{ end }}>
+{{- with .Get "image" }}{{ partial "img.html" (dict "page" $.Page "src" . "alt" "" "class" "cta__image" "sizes" (cond $full "100vw" "(max-width: 1240px) 100vw, 1200px")) }}{{ end -}}
+<div class="cta__inner"><div class="cta__text"><h2>{{ .Get "title" }}</h2>{{ with .Get "text" }}<p>{{ . }}</p>{{ end }}</div><p class="cta__actions"><a class="btn" href="{{ partial "url.html" $l }}"{{ partial "open.html" (dict "page" .Page "open" $open "call" (.Get "call") "who" "cta" "position" (string .Position)) }}>{{ with .Get "icon" }}{{ partial "icon.html" . }}{{ end }}{{ .Get "button" }}</a>
+{{- with .Get "button2" }}{{ $l := $.Get "link2" }}<a class="btn btn--outline" href="{{ partial "url.html" $l }}"{{ if hasPrefix $l "http" }} target="_blank" rel="noopener"{{ end }}>{{ . }}</a>{{ end }}</p></div></section>

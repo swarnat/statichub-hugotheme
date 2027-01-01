@@ -1,0 +1,28 @@
+{{- /* @editor
+label: Paket
+icon: ▫
+description: Leistungen als Liste. Durchgestrichenes (~~so~~) zeigt, was nicht enthalten ist.
+group: Aufbau
+parents: [pricing]
+palette: false
+summary: "{title} {price}"
+params:
+  title: { type: string, label: Name, required: true }
+  price: { type: string, label: Preis, help: "z. B. ab 89 €" }
+  unit: { type: string, label: Einheit, help: "z. B. pro Nacht" }
+  text: { type: text, label: Kurzer Text }
+  badge: { type: string, label: Schildchen, help: "z. B. Beliebt" }
+  highlight: { type: boolean, label: Hervorheben }
+  button: { type: string, label: Knopf }
+  link: { type: url, label: Ziel }
+*/ -}}
+{{- $in := false }}{{ with .Parent }}{{ $in = eq .Name "pricing" }}{{ end }}{{ if not $in }}{{ errorf "plan gehört in pricing (%s)" .Position }}{{ end -}}
+{{- if not .IsNamedParams }}{{ if .Params }}{{ errorf "plan braucht benannte Angaben, z. B. title=\"…\" price=\"…\" (%s)" .Position }}{{ end }}{{ else }}{{ range $k, $_ := .Params }}{{ if not (in (slice "title" "price" "unit" "text" "badge" "highlight" "button" "link") $k) }}{{ errorf "plan: den Parameter %q gibt es nicht (%s)" $k $.Position }}{{ end }}{{ end }}{{ end -}}
+{{- range slice "title" }}{{ if not ($.Get .) }}{{ errorf "plan: %s fehlt (%s)" . $.Position }}{{ end }}{{ end -}}
+{{- $l := .Get "link" -}}
+<section class="plan{{ if eq (printf "%v" (.Get "highlight")) "true" }} plan--highlight{{ end }}">
+<div class="plan__head">{{ with .Get "badge" }}<p class="plan__badge">{{ . }}</p>{{ end }}<h3>{{ .Get "title" }}</h3>{{ with .Get "text" }}<p>{{ . }}</p>{{ end }}</div>
+<p class="plan__price">{{ with .Get "price" }}<strong>{{ . }}</strong>{{ end }}{{ with .Get "unit" }} <span>{{ . }}</span>{{ end }}</p>
+<div class="plan__text">{{ .Inner | .Page.RenderString (dict "display" "block") }}</div>
+{{ if $l }}<p class="plan__more"><a class="btn{{ if ne (printf "%v" (.Get "highlight")) "true" }} btn--outline{{ end }}" href="{{ partial "url.html" $l }}"{{ if hasPrefix $l "http" }} target="_blank" rel="noopener"{{ end }} aria-label="{{ .Get "button" | default (T "moreInfo") }}: {{ .Get "title" }}">{{ .Get "button" | default (T "moreInfo") }}</a></p>{{ end }}
+</section>

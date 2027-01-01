@@ -1,0 +1,14 @@
+{{- /* @editor
+label: Speise- oder Preisliste
+icon: 🍽
+description: Gerichte oder Leistungen mit Preisen aus data/prices.json.
+group: Text & Kästen
+paired: false
+summary: "{file|group}"
+params:
+  file: { type: string, label: Datei, help: "Name in data/ ohne .json, Standard prices" }
+  group: { type: string, label: Nur diese Gruppen, help: "Werte von id, mit Komma getrennt" }
+  columns: { type: select, label: Spalten, options: ["", "1", "2"] }
+  nav: { type: boolean, label: Sprungmarken zu den Gruppen }
+*/ -}}
+{{- partial "pricelist.html" (dict "page" .Page "options" .Params "position" (string .Position)) -}}

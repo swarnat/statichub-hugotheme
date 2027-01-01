@@ -1,0 +1,12 @@
+{{- /* @editor
+label: Pakete
+icon: 💶
+description: Pakete oder Zimmer mit Preis und Leistungen nebeneinander.
+group: Aufbau
+children: [plan]
+layout: row
+template: '{{< plan title="Paket" price="99 €" >}}\n- Leistung\n{{< /plan >}}'
+*/ -}}
+{{- if not .IsNamedParams }}{{ if .Params }}{{ errorf "pricing hat keine Angaben (%s)" .Position }}{{ end }}{{ else }}{{ range $k, $_ := .Params }}{{ if not (in (slice "") $k) }}{{ errorf "pricing: den Parameter %q gibt es nicht (%s)" $k $.Position }}{{ end }}{{ end }}{{ end -}}
+{{- partial "use.html" (dict "page" .Page "name" "pricing") -}}
+<div class="pricing">{{ .Inner }}</div>

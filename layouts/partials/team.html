@@ -26,6 +26,7 @@
 {{- $ratio := index (dict "cards" 1.0 "round" 1.0 "overlay" 1.25 "list" 1.0 "compact" 1.0) $layout -}}
 {{- $px := index (dict "cards" (div 1200 $cols) "round" 200 "overlay" (div 1200 $cols) "list" 220 "compact" 64) $layout -}}
 {{- $colors := slice "#5f3dc4" "#455a64" "#2e7d32" "#ad1457" "#1565c0" "#a8431a" "#00695c" -}}
+{{- partial "use.html" (dict "page" $page "name" "team") -}}
 {{- with $people -}}
 <ul class="team team--{{ $layout }}" role="list" style="--c2:{{ int (math.Min 2 $cols) }};--c3:{{ int (math.Min 3 $cols) }};--c4:{{ $cols }}">
 {{- range . -}}

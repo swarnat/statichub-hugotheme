@@ -3,7 +3,7 @@
 .notice--warning{background:#ffe9a8;color:#3d2c00}
 .notice--accent{background:var(--primary);color:var(--on-primary)}
 .notice[hidden]{display:none}
-.notice+.notice{border-top:1px solid #0000001f}
+.notice+.notice{border-top:1px solid var(--border,#0000001f)}
 .notice__inner{display:flex;align-items:center;gap:12px;min-height:44px;padding-block:8px}
 .notice p{flex:1;margin:0;line-height:1.45}
 .notice a{color:inherit;font-weight:700}

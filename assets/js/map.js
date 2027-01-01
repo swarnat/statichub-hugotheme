@@ -24,6 +24,7 @@ function start(root, o) {
   let min = o.min;
   let moved = false; // erst nach einer Bewegung bleibt der Ausschnitt bei neuer Fenstergröße stehen
   let frame = 0, goal = null, active = null, shown = false;
+  let me = null; // eigener Standort, nur auf Knopfdruck
   const levels = new Map(); // Zoomstufe → { el, ox, oy, tiles }
 
   // ---- Kacheln
@@ -95,13 +96,39 @@ function start(root, o) {
     const world = o.size * 2 ** cz;
     return [Math.round((p.x - cx) * world + w / 2), Math.round((p.y - cy) * world + h / 2)];
   };
+  // Strecken: Punkte in Weltkoordinaten, dazu das SVG, in das sie bei jeder Bewegung neu gezeichnet werden
+  const svg = view.querySelector('.map__lines');
+  const lines = JSON.parse(root.dataset.lines ?? '[]').map((line) => {
+    const paths = ['map__casing', 'map__line'].map((name) => {
+      const el = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      el.setAttribute('class', name);
+      if (line.color) el.style.setProperty('--pin', line.color);
+      return el;
+    });
+    svg.append(...paths);
+    return { paths, points: line.points.split(',').map((p) => { const [lon, lat] = p.split(' '); return project(+lat, +lon); }) };
+  });
+  const drawLines = () => lines.forEach(({ paths, points }) => {
+    let d = '';
+    let last = null;
+    points.forEach((p, i) => {
+      const at = screen(p);
+      // Punkte im selben Pixel sieht niemand
+      if (last && i < points.length - 1 && Math.abs(at[0] - last[0]) + Math.abs(at[1] - last[1]) < 3) return;
+      d += `${last ? 'L' : 'M'}${at}`;
+      last = at;
+    });
+    paths.forEach((el) => el.setAttribute('d', d));
+  });
   const place = (el, p) => { const [px, py] = screen(p); el.style.transform = `translate(${px}px,${py}px)`; };
   const draw = () => {
     levels.forEach((level, tz) => {
       const [px, py] = screen({ x: level.ox / 2 ** tz, y: level.oy / 2 ** tz });
       level.el.style.transform = `translate(${px}px,${py}px) scale(${2 ** (z - tz)})`;
     });
+    drawLines();
     pins.forEach((pin) => place(pin.el, pin));
+    if (me) place(me.el, me);
     if (active) place(popup, active);
     zoomIn.disabled = (goal?.z ?? z) >= o.max;
     zoomOut.disabled = (goal?.z ?? z) <= min;
@@ -222,8 +249,11 @@ function start(root, o) {
       jump(c.x, c.y, Math.max(min, o.zoom ?? 13));
       return;
     }
-    const [xs, ys] = ['x', 'y'].map((k) => pins.map((p) => p[k]));
-    const [x1, x2, y1, y2] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+    // Schleife statt Math.min(...liste): Aufgezeichnete Wege haben oft Zehntausende Punkte
+    let [x1, x2, y1, y2] = [1, 0, 1, 0];
+    [pins, ...lines.map((l) => l.points)].forEach((list) => list.forEach((p) => {
+      [x1, x2, y1, y2] = [Math.min(x1, p.x), Math.max(x2, p.x), Math.min(y1, p.y), Math.max(y2, p.y)];
+    }));
     const room = Math.min(Math.max(80, w - 80) / (x2 - x1), Math.max(80, h - 100) / (y2 - y1)); // Infinity bei einem Marker
     const cz = o.zoom ?? clamp(Math.floor(Math.log2(room / o.size)), min, Math.min(o.max, x1 === x2 && y1 === y2 ? 15 : FIT));
     // Marker ragen nach oben, die Mitte rückt deshalb ein Stück hinauf
@@ -238,15 +268,32 @@ function start(root, o) {
 
   // ---- Bedienung
   let timer;
-  const say = (kind) => {
+  const say = (kind, time = 1600) => {
     hint.textContent = hint.dataset[kind];
     hint.classList.add('is-on');
     clearTimeout(timer);
-    timer = setTimeout(() => { if (!hint.classList.contains('is-fixed')) hint.classList.remove('is-on'); }, 1600);
+    timer = setTimeout(() => { if (!hint.classList.contains('is-fixed')) hint.classList.remove('is-on'); }, time);
   };
   const local = (e) => { const r = view.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
   const control = (e) => e.target.closest('.map__popup, .map__zoom, .map__credit');
   view.querySelectorAll('[data-zoom]').forEach((b) => b.addEventListener('click', () => zoomTo((goal?.z ?? z) + +b.dataset.zoom)));
+
+  const locate = view.querySelector('[data-locate]');
+  locate?.addEventListener('click', () => {
+    if (!navigator.geolocation) { say('denied', 5000); return; }
+    say('search', 15000);
+    navigator.geolocation.getCurrentPosition(({ coords }) => {
+      hint.classList.remove('is-on');
+      if (!me) {
+        me = { el: document.createElement('span') };
+        me.el.className = 'map__me';
+        markers.append(me.el);
+      }
+      Object.assign(me, project(coords.latitude, coords.longitude));
+      moved = true;
+      jump(me.x, me.y, clamp(Math.max(15, Math.round(z)), min, o.max));
+    }, () => say('denied', 5000), { enableHighAccuracy: true, timeout: 15000, maximumAge: 30000 });
+  });
 
   let wheel = 0;
   view.addEventListener('wheel', (e) => {

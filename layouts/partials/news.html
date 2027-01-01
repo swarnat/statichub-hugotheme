@@ -1,0 +1,10 @@
+{{- /* Meldungen. Parameter: page (für die sie erscheinen), pages, layout: cards | list, position */ -}}
+{{- $layout := .layout | default "cards" -}}
+{{- if not (in (slice "cards" "list") $layout) }}{{ errorf "news: layout=%q gibt es nicht, nur cards und list (%s)" $layout .position }}{{ end -}}
+{{- partial "use.html" (dict "page" .page "name" "news") -}}
+<ul class="news news--{{ $layout }}" role="list">
+{{- range .pages -}}{{ $p := . -}}
+{{- $image := .Params.image }}{{ if not $image }}{{ with .Params.banner }}{{ if and (ne (printf "%T" .) "bool") (ne . "none") }}{{ $image = . }}{{ end }}{{ end }}{{ end -}}
+<li>{{ with $image }}<div class="news__image">{{ partial "img.html" (dict "page" $p "src" . "alt" "" "ratio" 0.6 "widths" (slice 400 800) "sizes" "(max-width: 600px) 100vw, 400px") }}</div>{{ end }}<div class="news__body">{{ with .Date }}{{ if not .IsZero }}<time datetime="{{ .Format "2006-01-02" }}">{{ time.Format (T "newsDate") . }}</time>{{ end }}{{ end }}<h3><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a></h3>{{ with .Description | default (.Summary | plainify | htmlUnescape | truncate 160) }}<p>{{ . }}</p>{{ end }}</div></li>
+{{- end -}}
+</ul>

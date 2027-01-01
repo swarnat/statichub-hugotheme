@@ -1,4 +1,4 @@
 {{ define "main" }}
 {{ partial "banner.html" . }}
-<div class="content{{ if eq .Params.banner "none" }} content--home{{ end }}">{{ .Content }}</div>
+<div class="content{{ if eq .Params.banner "none" }} content--home{{ end }}">{{ .Content }}{{ if eq .Params.pager true }}{{ partial "pager.html" (dict "page" .) }}{{ end }}</div>
 {{ end }}

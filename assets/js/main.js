@@ -1,29 +1,11 @@
+// Läuft auf jeder Seite. Bausteine bringen ihr eigenes Skript mit, siehe layouts/partials/assets.html.
 import header from './header';
-import slider from './slider';
 import lightbox from './lightbox';
-import tabs from './tabs';
-import form from './form';
-import searchbar from './searchbar';
 import open from './open';
-import strip from './gallery/strip';
-import reviews from './reviews';
-import planned from './gallery/planned';
-import months from './months';
-import { youtube, loop } from './video';
 import notices from './notices';
 
 document.documentElement.classList.add('js');
 header();
-document.querySelectorAll('.slider').forEach(slider);
-document.querySelectorAll('.tabs').forEach(tabs);
-document.querySelectorAll('[data-form]').forEach(form);
-document.querySelectorAll('[data-reviews]').forEach(reviews);
-document.querySelectorAll('[data-today]').forEach(searchbar);
-document.querySelectorAll('[data-strip]').forEach(strip);
-document.querySelectorAll('[data-plan]').forEach(planned);
-document.querySelectorAll('[data-months]').forEach(months);
-document.querySelectorAll('[data-youtube]').forEach(youtube);
-document.querySelectorAll('video[data-loop]').forEach(loop);
 notices();
 lightbox();
 open();

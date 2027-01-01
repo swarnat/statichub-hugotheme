@@ -1,0 +1,17 @@
+{{- /* @editor
+label: Frage
+icon: ❔
+group: Text & Kästen
+parents: [faq]
+palette: false
+summary: "{title}"
+params:
+  title: { type: string, label: Frage, required: true }
+  open: { type: boolean, label: Geöffnet }
+*/ -}}
+{{- $in := false }}{{ with .Parent }}{{ $in = eq .Name "faq" }}{{ end }}{{ if not $in }}{{ errorf "question gehört in faq (%s)" .Position }}{{ end -}}
+{{- if not .IsNamedParams }}{{ if .Params }}{{ errorf "question braucht benannte Angaben, z. B. title=\"…\" (%s)" .Position }}{{ end }}{{ else }}{{ range $k, $_ := .Params }}{{ if not (in (slice "title" "open") $k) }}{{ errorf "question: den Parameter %q gibt es nicht (%s)" $k $.Position }}{{ end }}{{ end }}{{ end -}}
+{{- range slice "title" }}{{ if not ($.Get .) }}{{ errorf "question: %s fehlt (%s)" . $.Position }}{{ end }}{{ end -}}
+{{- $t := .Get "title" }}{{ $open := eq (printf "%v" (.Get "open")) "true" }}{{ $group := "" -}}
+{{- with .Parent }}{{ if and (eq (printf "%v" (.Get "open")) "true") (eq $.Ordinal 0) }}{{ $open = true }}{{ end }}{{ if eq (printf "%v" (.Get "single")) "true" }}{{ $group = printf "faq-%d" .Ordinal }}{{ end }}{{ end -}}
+<details class="faq__item" id="{{ $t | anchorize }}"{{ with $group }} name="{{ . }}"{{ end }}{{ if $open }} open{{ end }}><summary><h3>{{ $t }}</h3>{{ partial "icon.html" "chevron-down" }}</summary><div class="faq__text">{{ .Inner | .Page.RenderString (dict "display" "block") }}</div></details>

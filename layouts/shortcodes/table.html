@@ -1,0 +1,17 @@
+{{- /* @editor
+label: Vergleichstabelle
+icon: ▦
+description: Tabelle in Markdown. Auf dem Handy bleibt die erste Spalte stehen. „ja“ und „nein“ werden zu Häkchen und Strich.
+group: Text & Kästen
+params:
+  highlight: { type: number, label: Spalte hervorheben, help: "2 ist die erste nach den Beschriftungen, höchstens 8" }
+  label: { type: string, label: Beschreibung für Vorleseprogramme }
+*/ -}}
+{{- if not .IsNamedParams }}{{ if .Params }}{{ errorf "table braucht benannte Angaben, z. B. highlight=\"3\" (%s)" .Position }}{{ end }}{{ else }}{{ range $k, $_ := .Params }}{{ if not (in (slice "highlight" "label") $k) }}{{ errorf "table: den Parameter %q gibt es nicht (%s)" $k $.Position }}{{ end }}{{ end }}{{ end -}}
+{{- $h := string (.Get "highlight" | default "") }}{{ if and $h (not (findRE `^[2-8]$` $h)) }}{{ errorf "table: highlight=%q, erlaubt ist 2 bis 8 (%s)" $h .Position }}{{ $h = "" }}{{ end -}}
+{{- $html := .Inner | .Page.RenderString (dict "display" "block") | string -}}
+{{- if not (in $html "<table") }}{{ errorf "table: hier fehlt eine Tabelle in Markdown, mit einer Zeile | --- | --- | unter der Kopfzeile (%s)" .Position }}{{ end -}}
+{{- $html = replaceRE `(<td[^>]*>)\s*(?i:ja|yes)\s*</td>` (printf `$1<span class="table__yes">%s<span>%s</span></span></td>` (partial "icon.html" "check") (T "yes")) $html -}}
+{{- $html = replaceRE `(<td[^>]*>)\s*(?i:nein|no)\s*</td>` (printf `$1<span class="table__no">–<span>%s</span></span></td>` (T "no")) $html -}}
+{{- partial "use.html" (dict "page" .Page "name" "table") -}}
+<div class="table{{ with $h }} table--h{{ . }}{{ end }}" role="region" tabindex="0" aria-label="{{ .Get "label" | default (T "table") }}">{{ $html | safeHTML }}</div>

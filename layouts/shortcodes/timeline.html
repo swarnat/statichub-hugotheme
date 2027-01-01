@@ -1,0 +1,16 @@
+{{- /* @editor
+label: Zeitstrahl
+icon: 📜
+description: Geschichte mit Jahreszahlen oder Ablauf in Schritten.
+group: Aufbau
+children: [milestone]
+template: '{{< milestone date="1890" title="Titel" >}}Text{{< /milestone >}}'
+params:
+  layout: { type: select, label: Darstellung, options: ["", line, alternate, steps], help: "line Jahre links, alternate abwechselnd links und rechts, steps nummerierte Schritte nebeneinander" }
+*/ -}}
+{{- if not .IsNamedParams }}{{ if .Params }}{{ errorf "timeline braucht benannte Angaben, z. B. layout=\"steps\" (%s)" .Position }}{{ end }}{{ else }}{{ range $k, $_ := .Params }}{{ if not (in (slice "layout") $k) }}{{ errorf "timeline: den Parameter %q gibt es nicht (%s)" $k $.Position }}{{ end }}{{ end }}{{ end -}}
+{{- $layout := .Get "layout" | default "line" -}}
+{{- if not (in (slice "line" "alternate" "steps") $layout) }}{{ errorf "timeline: layout=%q gibt es nicht, nur line, alternate und steps (%s)" $layout .Position }}{{ end -}}
+{{- partial "use.html" (dict "page" .Page "name" "timeline") -}}
+{{- $inner := .Inner -}}
+<ol class="timeline timeline--{{ $layout }}" role="list" style="--cols:{{ int (math.Min 4 (.Store.Get "count" | default 1)) }}">{{ $inner }}</ol>

@@ -1,0 +1,14 @@
+{{- /* @editor
+label: Fragen und Antworten
+icon: ❓
+description: Fragen, deren Antworten auf Klick aufklappen.
+group: Text & Kästen
+children: [question]
+template: '{{< question title="Frage" >}}Antwort{{< /question >}}'
+params:
+  single: { type: boolean, label: Immer nur eine offen }
+  open: { type: boolean, label: Erste Frage geöffnet }
+*/ -}}
+{{- if not .IsNamedParams }}{{ if .Params }}{{ errorf "faq braucht benannte Angaben, z. B. single=\"true\" (%s)" .Position }}{{ end }}{{ else }}{{ range $k, $_ := .Params }}{{ if not (in (slice "single" "open") $k) }}{{ errorf "faq: den Parameter %q gibt es nicht (%s)" $k $.Position }}{{ end }}{{ end }}{{ end -}}
+{{- partial "use.html" (dict "page" .Page "name" "faq") -}}
+<div class="faq">{{ .Inner }}</div>

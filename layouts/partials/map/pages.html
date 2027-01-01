@@ -1,0 +1,13 @@
+{{- /* Alle Seiten unterhalb von path, die im Front Matter geo: { lat: …, lon: … } haben, in der Form des Shortcodes marker. Parameter: path, position */ -}}
+{{- $out := slice }}{{ $pos := .position -}}
+{{- $ref := strings.TrimSuffix "/" .path | default "/" }}{{ $root := site.GetPage $ref -}}
+{{- if not $root }}{{ errorf "pages=%q: diese Seite gibt es nicht (%s)" .path $pos -}}
+{{- else -}}
+  {{- range site.Pages.ByWeight }}{{ if and .Params.geo (or $root.IsHome (.IsDescendant $root)) -}}
+    {{- $where := printf "%s, geo" .Path }}{{ $g := .Params.geo -}}
+    {{- if not (reflect.IsMap $g) }}{{ errorf "%s: erwartet wird geo: { lat: 52.5163, lon: 13.3777 }" $where }}{{ continue }}{{ end -}}
+    {{- $out = $out | append (dict "where" $where "lat" $g.lat "lon" $g.lon "title" .LinkTitle "description" (.Params.subtitle | default .Description) "link" .RelPermalink "icon" $g.icon "color" $g.color) -}}
+  {{- end }}{{ end -}}
+  {{- if not $out }}{{ errorf "pages=%q: keine Seite darunter hat geo: { lat: …, lon: … } im Front Matter (%s)" .path $pos }}{{ end -}}
+{{- end -}}
+{{- return $out -}}

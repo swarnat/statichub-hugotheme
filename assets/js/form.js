@@ -3,7 +3,7 @@
 // Feldnamen verdecken Eigenschaften des Formulars (name="action"), deshalb hier nur getAttribute und Selektoren.
 const CONTROLS = 'input:not([type=hidden]),select,textarea';
 
-export default function form(form) {
+function form(form) {
   const $ = (s) => form.querySelector(s);
   const all = (s, root = form) => [...root.querySelectorAll(s)];
   const fields = all('.field');
@@ -160,3 +160,5 @@ export default function form(form) {
   if (multi) show(0, false);
   form.classList.add('is-ready');
 }
+
+document.querySelectorAll('[data-form]').forEach(form);

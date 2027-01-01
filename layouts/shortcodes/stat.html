@@ -1,0 +1,16 @@
+{{- /* @editor
+label: Zahl
+icon: ▫
+group: Aufbau
+parents: [stats]
+palette: false
+summary: "{value} {label}"
+params:
+  value: { type: string, label: Zahl, required: true, help: "Auch mit Zeichen: 1.200 m², 98 %" }
+  label: { type: string, label: Beschriftung, required: true }
+  icon: { type: string, label: Icon, help: "Name aus assets/icons/" }
+*/ -}}
+{{- $in := false }}{{ with .Parent }}{{ $in = eq .Name "stats" }}{{ end }}{{ if not $in }}{{ errorf "stat gehört in stats (%s)" .Position }}{{ end -}}
+{{- if not .IsNamedParams }}{{ if .Params }}{{ errorf "stat braucht benannte Angaben, z. B. value=\"120\" (%s)" .Position }}{{ end }}{{ else }}{{ range $k, $_ := .Params }}{{ if not (in (slice "value" "label" "icon") $k) }}{{ errorf "stat: den Parameter %q gibt es nicht (%s)" $k $.Position }}{{ end }}{{ end }}{{ end -}}
+{{- range slice "value" "label" }}{{ if not ($.Get .) }}{{ errorf "stat: %s fehlt (%s)" . $.Position }}{{ end }}{{ end -}}
+<div class="stat"><dt>{{ .Get "label" }}</dt><dd>{{ with .Get "icon" }}{{ partial "icon.html" . }}{{ end }}{{ .Get "value" }}</dd></div>

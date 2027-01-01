@@ -12,6 +12,7 @@ params:
   open: { type: select, label: Öffnen, options: ["", tab, overlay], help: "tab öffnet einen neuen Tab, overlay ein Fenster über der Seite" }
   call: { type: string, label: JavaScript-Funktion, help: "Name einer eigenen Funktion, z. B. openBooking. Die Adresse gilt, falls sie fehlt." }
 */ -}}
+{{- partial "use.html" (dict "page" .Page "name" (slice "hero" "searchbar")) -}}
 {{- $a := .Get "action" | default "" -}}
 {{- if not (findRE `^(https?://|/)` $a) }}{{ errorf "searchbar: action muss mit https:// oder / beginnen, nicht %q (%s)" $a .Position }}{{ end -}}
 {{- $color := "" }}{{ with .Get "color" }}{{ if findRE `^#[0-9a-fA-F]{3,8}$` . }}{{ $color = . }}{{ else }}{{ errorf "searchbar: color=%q ist keine Farbe wie #6fae2e (%s)" . $.Position }}{{ end }}{{ end -}}

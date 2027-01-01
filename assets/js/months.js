@@ -1,5 +1,5 @@
 // Monatsraster: Die Monate stehen schon im HTML, hier wird nur geblättert und der heutige Tag markiert.
-export default function months(root) {
+function months(root) {
   const tables = [...root.querySelectorAll('.month')];
   const nav = root.querySelector('.months__nav');
   const now = new Date();
@@ -21,3 +21,5 @@ export default function months(root) {
   nav.hidden = false;
   show(index);
 }
+
+document.querySelectorAll('[data-months]').forEach(months);

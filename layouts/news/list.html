@@ -1,0 +1,10 @@
+{{ define "main" }}
+{{ partial "banner.html" . }}
+<div class="content">
+  {{ .Content }}
+  {{ $all := .RegularPages.ByDate.Reverse }}
+  {{ if $all }}{{ $pages := .Paginate $all 12 }}{{ partial "news.html" (dict "page" . "pages" $pages.Pages "layout" .Params.newsLayout "position" .Path) }}
+  {{ if gt $pages.TotalPages 1 }}<nav class="pager" aria-label="{{ T "pages" }}">{{ if $pages.HasPrev }}<a class="pager__prev" href="{{ $pages.Prev.URL }}">{{ partial "icon.html" "chevron-left" }}<span><strong>{{ T "newer" }}</strong></span></a>{{ end }}<p>{{ $pages.PageNumber }} / {{ $pages.TotalPages }}</p>{{ if $pages.HasNext }}<a class="pager__next" href="{{ $pages.Next.URL }}"><span><strong>{{ T "older" }}</strong></span>{{ partial "icon.html" "chevron-right" }}</a>{{ end }}</nav>{{ end }}
+  {{ else }}<p>{{ T "newsNone" }}</p>{{ end }}
+</div>
+{{ end }}

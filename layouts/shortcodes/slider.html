@@ -10,6 +10,7 @@ params:
   effect: { type: select, label: Übergang, options: ["", fade, slide] }
   seconds: { type: number, label: Sekunden pro Bild, default: "7", help: 0 schaltet den automatischen Wechsel aus. }
 */ -}}
+{{- partial "use.html" (dict "page" .Page "name" "slider") -}}
 {{- $s := int (.Get "seconds" | default 7) -}}
 <section class="slider full slider--{{ .Get "height" | default "medium" }}" data-effect="{{ .Get "effect" | default "fade" }}" data-interval="{{ $s }}" aria-roledescription="carousel" aria-label="Slider">
 <div class="slider__track">{{ .Inner }}</div>

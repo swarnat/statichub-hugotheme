@@ -1,0 +1,21 @@
+{{- /* @editor
+label: Aktuelles
+icon: 📰
+description: Die neuesten Meldungen aus dem Bereich Aktuelles.
+group: Aufbau
+paired: false
+summary: "{section}"
+badge: layout
+params:
+  section: { type: string, label: Bereich, help: "Ordner mit den Meldungen, Standard news" }
+  limit: { type: number, label: Wie viele, help: "Standard 3" }
+  layout: { type: select, label: Darstellung, options: ["", cards, list] }
+  more: { type: string, label: Text des Links zu allen, help: "none lässt ihn weg" }
+*/ -}}
+{{- if not .IsNamedParams }}{{ if .Params }}{{ errorf "news braucht benannte Angaben, z. B. limit=\"3\" (%s)" .Position }}{{ end }}{{ else }}{{ range $k, $_ := .Params }}{{ if not (in (slice "section" "limit" "layout" "more") $k) }}{{ errorf "news: den Parameter %q gibt es nicht (%s)" $k $.Position }}{{ end }}{{ end }}{{ end -}}
+{{- $ref := .Get "section" | default "news" }}{{ $limit := string (.Get "limit" | default 3) -}}
+{{- if not (findRE `^[1-9][0-9]?$` $limit) }}{{ errorf "news: limit=%q ist keine Zahl von 1 bis 99 (%s)" $limit .Position }}{{ $limit = "3" }}{{ end -}}
+{{- $s := site.GetPage (printf "/%s" (strings.Trim $ref "/")) -}}
+{{- if not $s }}{{ errorf "news: den Bereich %q gibt es nicht (%s)" $ref .Position -}}
+{{- else }}{{ partial "news.html" (dict "page" .Page "pages" (first (int $limit) $s.RegularPages.ByDate.Reverse) "layout" (.Get "layout") "position" (string .Position)) -}}
+{{- if ne (.Get "more") "none" }}<p class="news-more"><a class="btn btn--outline" href="{{ $s.RelPermalink }}">{{ .Get "more" | default (T "newsAll") }}</a></p>{{ end }}{{ end -}}

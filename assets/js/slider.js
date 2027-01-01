@@ -1,6 +1,6 @@
 import swipe from './swipe';
 
-export default function slider(root) {
+function slider(root) {
   const slides = [...root.querySelectorAll('.slide')];
   if (slides.length < 2) return;
 
@@ -60,3 +60,5 @@ export default function slider(root) {
   ui.hidden = false;
   show(0);
 }
+
+document.querySelectorAll('.slider').forEach(slider);

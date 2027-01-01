@@ -19,6 +19,7 @@ params:
   ornamentColor: { type: color, label: Farbe der Schmuckform }
   ornamentSize: { type: number, label: Größe der Schmuckform (%), help: "20 bis 150, bezogen auf die Höhe, Standard 100" }
 */ -}}
+{{- partial "use.html" (dict "page" .Page "name" "hero") -}}
 {{- $pos := .Position -}}
 {{- if .Parent }}{{ errorf "hero geht nur direkt auf der Seite, nicht in %s (%s)" .Parent.Name $pos }}{{ end -}}
 {{- if not (.Get "image") }}{{ errorf "hero: image fehlt (%s)" $pos }}{{ end -}}

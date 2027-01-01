@@ -1,5 +1,5 @@
 // „Weiterlesen“ nur dort zeigen, wo wirklich Text fehlt. Den Platz für den Knopf hält das CSS frei.
-export default function reviews(root) {
+function reviews(root) {
   const cards = [...root.querySelectorAll('.review')].filter((c) => c.querySelector('.review__more'));
   const check = () => cards.forEach((card) => {
     const text = card.querySelector('.review__text');
@@ -20,3 +20,5 @@ export default function reviews(root) {
   new ResizeObserver(check).observe(root);
   document.fonts?.ready.then(check);
 }
+
+document.querySelectorAll('[data-reviews]').forEach(reviews);

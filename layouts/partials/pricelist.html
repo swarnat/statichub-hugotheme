@@ -1,0 +1,75 @@
+{{- /* Speise- oder Preisliste aus data/<file>.json. Parameter: page, options (wie beim Shortcode pricelist), position */ -}}
+{{- $page := .page -}}{{- $o := .options | default dict -}}{{- $pos := .position | default .page.Path -}}
+{{- if not (reflect.IsMap $o) }}{{ errorf "pricelist braucht benannte Angaben, z. B. group=\"soups\" (%s)" $pos }}{{ $o = dict }}{{ end -}}
+{{- range $k, $_ := $o }}{{ if not (in (slice "file" "group" "columns" "nav") $k) }}{{ errorf "pricelist: den Parameter %q gibt es nicht (%s)" $k $pos }}{{ end }}{{ end -}}
+{{- $cols := string ($o.columns | default 1) }}{{ if not (in (slice "1" "2") $cols) }}{{ errorf "pricelist: columns=%q, erlaubt ist 1 oder 2 (%s)" $cols $pos }}{{ end -}}
+{{- $key := $o.file | default "prices" }}{{ $file := printf "data/%s.json" $key }}{{ $data := index site.Data $key -}}
+{{- $groups := slice }}{{ $legend := dict }}{{ $currency := "€" -}}
+{{- if and (reflect.IsMap $data) (reflect.IsSlice $data.groups) -}}
+  {{- $groups = $data.groups }}{{ $legend = $data.allergens | default dict }}{{ $currency = $data.currency | default "€" -}}
+  {{- range $k, $_ := $data }}{{ if not (in (slice "groups" "allergens" "currency" "note") $k) }}{{ errorf "%s: %q gibt es nicht, nur groups, allergens, currency und note." $file $k }}{{ end }}{{ end -}}
+{{- else }}{{ errorf "%s fehlt, enthält einen Schreibfehler (Komma, Klammer oder Anführungszeichen) oder beginnt nicht mit { \"groups\": [ … ] } (%s)" $file $pos }}{{ end -}}
+{{- if not (reflect.IsMap $legend) }}{{ errorf "%s: allergens muss so aussehen: { \"A\": \"Glutenhaltiges Getreide\" }." $file }}{{ $legend = dict }}{{ end -}}
+{{- $only := slice }}{{ with $o.group }}{{ range split . "," }}{{ $only = $only | append (trim . " ") }}{{ end }}{{ end -}}
+{{- $icons := dict "vegetarian" "leaf" "vegan" "vegan" "spicy" "flame" "glutenfree" "wheat-off" "fish" "fish" -}}
+{{- $used := dict }}{{ $list := slice }}{{ $ids := slice -}}
+{{- range $i, $g := $groups -}}
+  {{- $where := printf "%s, Gruppe %d" $file (add $i 1) -}}
+  {{- if not (reflect.IsMap $g) }}{{ errorf "%s: erwartet wird { \"title\": \"…\", \"items\": [ … ] }." $where }}{{ continue }}{{ end -}}
+  {{- $title := partial "translate.html" (dict "text" $g.title "where" (print $where ", title")) -}}
+  {{- if $title }}{{ $where = printf "%s (%s)" $where $title }}{{ else }}{{ errorf "%s: title fehlt." $where }}{{ end -}}
+  {{- range $k, $_ := $g }}{{ if not (in (slice "id" "title" "text" "from" "until" "items") $k) }}{{ errorf "%s: %q gibt es nicht, nur id, title, text, from, until und items." $where $k }}{{ end }}{{ end -}}
+  {{- $id := $g.id | default ($title | anchorize) }}{{ $ids = $ids | append $id -}}
+  {{- if not (reflect.IsSlice $g.items) }}{{ errorf "%s: items fehlt oder ist keine Liste." $where }}{{ continue }}{{ end -}}
+  {{- $from := false }}{{ with $g.from }}{{ with partial "datetime.html" (dict "value" . "where" (print $where ", from")) }}{{ $from = .time }}{{ end }}{{ end -}}
+  {{- $until := false }}{{ with $g.until }}{{ with partial "datetime.html" (dict "value" . "where" (print $where ", until")) }}{{ $until = cond .hasTime .time (.time.AddDate 0 0 1) }}{{ end }}{{ end -}}
+  {{- $items := slice -}}
+  {{- range $n, $it := $g.items -}}
+    {{- $w := printf "%s, Eintrag %d" $where (add $n 1) -}}
+    {{- if not (reflect.IsMap $it) }}{{ errorf "%s: erwartet wird { \"title\": \"…\", \"price\": 12.5 }." $w }}{{ continue }}{{ end -}}
+    {{- $t := partial "translate.html" (dict "text" $it.title "where" (print $w ", title")) -}}
+    {{- if $t }}{{ $w = printf "%s (%s)" $w $t }}{{ else }}{{ errorf "%s: title fehlt." $w }}{{ end -}}
+    {{- range $k, $_ := $it }}{{ if not (in (slice "title" "text" "price" "prices" "tags" "allergens" "badge") $k) }}{{ errorf "%s: %q gibt es nicht, nur title, text, price, prices, tags, allergens und badge." $w $k }}{{ end }}{{ end -}}
+    {{- $prices := slice -}}
+    {{- if and (isset $it "price") (isset $it "prices") }}{{ errorf "%s: entweder price oder prices." $w }}{{ end -}}
+    {{- if isset $it "price" }}{{ $prices = $prices | append (dict "label" "" "text" (partial "inline/price.html" (dict "v" $it.price "currency" $currency "where" $w))) }}{{ end -}}
+    {{- with $it.prices }}{{ if not (reflect.IsSlice .) }}{{ errorf "%s: prices muss eine Liste sein: [ { \"label\": \"0,3 l\", \"price\": 3.2 } ]." $w }}{{ else }}{{ range . }}{{ if not (reflect.IsMap .) }}{{ errorf "%s: prices, erwartet wird { \"label\": \"0,3 l\", \"price\": 3.2 }." $w }}{{ continue }}{{ end }}{{ $prices = $prices | append (dict "label" (partial "translate.html" (dict "text" .label "where" (print $w ", label"))) "text" (partial "inline/price.html" (dict "v" .price "currency" $currency "where" $w))) }}{{ end }}{{ end }}{{ end -}}
+    {{- $tags := slice }}{{ with $it.tags }}{{ range (cond (reflect.IsSlice .) . (slice .)) }}{{ if not (isset $icons .) }}{{ errorf "%s: tags %q gibt es nicht, nur vegetarian, vegan, spicy, glutenfree und fish. Freier Text gehört in badge." $w . }}{{ else }}{{ $tags = $tags | append . }}{{ end }}{{ end }}{{ end -}}
+    {{- $codes := slice }}{{ with $it.allergens }}{{ range (cond (reflect.IsSlice .) . (split . ",")) }}{{ $c := trim (string .) " " }}{{ with $c }}{{ if not (isset $legend (lower .)) }}{{ if not (isset $legend .) }}{{ errorf "%s: das Kürzel %q steht nicht oben unter allergens." $w . }}{{ end }}{{ end }}{{ $codes = $codes | append . }}{{ $used = merge $used (dict . true) }}{{ end }}{{ end }}{{ end -}}
+    {{- $items = $items | append (dict "title" $t "text" (partial "translate.html" (dict "text" $it.text "where" (print $w ", text"))) "badge" (partial "translate.html" (dict "text" $it.badge "where" (print $w ", badge"))) "prices" $prices "tags" $tags "codes" $codes) -}}
+  {{- end -}}
+  {{- $over := false }}{{ with $until }}{{ $over = not (.After now) }}{{ end -}}
+  {{- $wait := false }}{{ with $from }}{{ $wait = .After now }}{{ end -}}
+  {{- if and (not $over) (or (not $only) (in $only $id)) }}{{ $list = $list | append (dict "id" $id "title" $title "text" (partial "translate.html" (dict "text" $g.text "where" (print $where ", text"))) "items" $items "from" $from "until" $until "wait" $wait) }}{{ end -}}
+{{- end -}}
+{{- range $only }}{{ if not (in $ids .) }}{{ errorf "pricelist: die Gruppe %q gibt es in %s nicht, nur %s (%s)" . $file (delimit $ids ", ") $pos }}{{ end }}{{ end -}}
+{{- partial "use.html" (dict "page" $page "name" "pricelist") -}}
+{{- if eq (printf "%v" $o.nav) "true" }}<nav class="pricelist-nav" aria-label="{{ T "priceGroups" }}"><ul role="list">{{ range $list }}{{ if not .wait }}<li><a href="#{{ .id }}">{{ .title }}</a></li>{{ end }}{{ end }}</ul></nav>{{ end -}}
+<div class="pricelist{{ if eq $cols "2" }} pricelist--2{{ end }}">
+{{- range $list }}
+<section id="{{ .id }}"{{ if or .from .until }}{{ with .from }} data-from="{{ .Format "2006-01-02T15:04:05Z07:00" }}"{{ else }} data-from{{ end }}{{ with .until }} data-until="{{ .Format "2006-01-02T15:04:05Z07:00" }}"{{ end }}{{ if .wait }} hidden{{ end }}{{ end }}><h3 class="pricelist__title">{{ .title }}</h3>{{ with .text }}<div class="pricelist__intro">{{ $page.RenderString (dict "display" "block") . }}</div>{{ end }}
+<ul role="list">
+{{- range .items }}<li class="price{{ if gt (len .prices) 1 }} price--several{{ end }}"><div class="price__head"><h4>{{ .title }}{{ with .codes }} <small>{{ range $i, $c := . }}{{ if $i }}, {{ end }}<abbr title="{{ partial "inline/allergen.html" (dict "legend" $legend "code" $c "file" $file) }}">{{ $c }}</abbr>{{ end }}</small>{{ end }}
+{{- range .tags }}<span class="price__tag price__tag--{{ . }}" title="{{ T (print "tag_" .) }}">{{ partial "icon.html" (index $icons .) }}<span>{{ T (print "tag_" .) }}</span></span>{{ end }}{{ with .badge }}<span class="price__badge">{{ . }}</span>{{ end }}</h4><i aria-hidden="true"></i>
+{{- if eq (len .prices) 1 }}{{ with index .prices 0 }}<p class="price__value">{{ with .label }}<span>{{ . }}</span> {{ end }}{{ .text }}</p>{{ end }}{{ end }}</div>
+{{- with .text }}<p class="price__text">{{ $page.RenderString (dict "display" "inline") . }}</p>{{ end }}
+{{- if gt (len .prices) 1 }}<ul class="price__list" role="list">{{ range .prices }}<li><span>{{ .label }}</span> <strong>{{ .text }}</strong></li>{{ end }}</ul>{{ end }}</li>{{ end }}
+</ul></section>
+{{- end }}
+</div>
+{{ partial "until.html" . }}
+{{- if $used }}<details class="pricelist-legend"><summary>{{ T "allergens" }}</summary><p>{{ $first := true }}{{ range $code, $_ := $used }}{{ if not $first }}, {{ end }}{{ $first = false }}<strong>{{ $code }}</strong> {{ partial "inline/allergen.html" (dict "legend" $legend "code" $code "file" $file) }}{{ end }}</p></details>{{ end }}
+{{- with $data.note }}<p class="pricelist-note">{{ $page.RenderString (dict "display" "inline") (partial "translate.html" (dict "text" . "where" (print $file ", note"))) }}</p>{{ end -}}
+
+{{- /* Zahl → „12,50 €“, Text bleibt, wie er ist */ -}}
+{{- define "partials/inline/price.html" -}}
+{{- $s := "" -}}
+{{- if eq .v nil }}{{ errorf "%s: price fehlt." .where }}
+{{- else if findRE `^[0-9.]+$` (string .v) }}{{ $s = printf "%s %s" (lang.FormatNumberCustom 2 (float .v) (T "numberFormat")) .currency }}
+{{- else }}{{ $s = string .v }}{{ end -}}
+{{- return $s -}}
+{{- end -}}
+{{- define "partials/inline/allergen.html" -}}
+{{- $t := index .legend .code }}{{ if not $t }}{{ $t = index .legend (lower .code) }}{{ end -}}
+{{- return (partial "translate.html" (dict "text" $t "where" (printf "%s, allergens %s" .file .code))) -}}
+{{- end -}}

@@ -7,7 +7,7 @@ const planners = { mosaic, bubbles, shattered };
 /* Anordnungen, die sich nicht mit CSS allein beschreiben lassen. Jeder Planer bekommt die Bilder (ar, weight), das
    Seitenverhältnis der Fläche, eine Startzahl und den Abstand (als Anteil der Flächenhöhe) und liefert je Bild
    x, y, w, h in Prozent, dazu bei Bedarf clip. Gleiche Eingaben ergeben immer dieselbe Anordnung. */
-export default function planned(root) {
+function planned(root) {
   const list = root.querySelector('.gallery__items');
   const nodes = [...list.children];
   const weights = { 1: 1, 2: 1.8, 3: 3 };
@@ -36,3 +36,5 @@ export default function planned(root) {
     });
   }).observe(root);
 }
+
+document.querySelectorAll('[data-plan]').forEach(planned);

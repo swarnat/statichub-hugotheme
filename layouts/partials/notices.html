@@ -29,6 +29,7 @@
          "label" (cond (ne $label nil) (partial "translate.html" (dict "text" $label "where" (print $where ", linkText"))) (T "moreInfo")) "closable" (eq $n.closable true) "id" (md5 (jsonify $n) | truncate 8 "")) -}}
   {{- end -}}
 {{- end -}}
+{{- partial "use.html" (dict "page" $page "name" "notices") -}}
 {{- with $out }}
 <div class="notices" role="region" aria-label="{{ T "notices" }}">
 {{- range . }}

@@ -16,13 +16,13 @@
     {{- $p := $f.properties | default dict -}}{{- $g := $f.geometry | default dict -}}
     {{- $where := printf "%s, Eintrag %d" $file (add $i 1) -}}
     {{- $points := slice -}}
-    {{- if eq $g.type "Point" }}{{ $points = slice $g.coordinates }}{{ else if eq $g.type "MultiPoint" }}{{ $points = $g.coordinates }}{{ else }}{{ $skipped = add $skipped 1 }}{{ end -}}
+    {{- if eq $g.type "Point" }}{{ $points = slice $g.coordinates }}{{ else if eq $g.type "MultiPoint" }}{{ $points = $g.coordinates }}{{ else if in (slice "LineString" "MultiLineString") $g.type }}{{ else }}{{ $skipped = add $skipped 1 }}{{ end -}}
     {{- $m := dict "where" $where "description" $p.description "button" $p.button "title" ($p.title | default $p.name) "link" ($p.link | default $p.url) "color" ($p.color | default (index $p "marker-color")) "icon" $p.icon -}}
     {{- range $points -}}
       {{- if not (and (reflect.IsSlice .) (ge (len .) 2)) }}{{ errorf "%s: coordinates muss [Längengrad, Breitengrad] sein." $where -}}
       {{- else }}{{ $out = $out | append (slice (merge $m (dict "lon" (index . 0) "lat" (index . 1)))) }}{{ end -}}
     {{- end -}}
   {{- end -}}
-  {{- if $skipped }}{{ warnf "%s: %d Einträge sind keine Punkte (Linien, Flächen) und fehlen auf der Karte (%s)" $file $skipped $pos }}{{ end -}}
+  {{- if $skipped }}{{ warnf "%s: %d Einträge sind weder Punkte noch Linien und fehlen auf der Karte (%s)" $file $skipped $pos }}{{ end -}}
 {{- end -}}
 {{- return $out -}}

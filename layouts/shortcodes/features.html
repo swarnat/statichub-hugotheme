@@ -1,0 +1,18 @@
+{{- /* @editor
+label: Vorteile
+icon: ✅
+description: Icons mit Titel und kurzem Text, z. B. WLAN, Parkplatz, Hunde willkommen.
+group: Aufbau
+children: [feature]
+layout: row
+template: '{{< feature icon="wifi" title="WLAN" text="Im ganzen Haus" >}}'
+params:
+  columns: { type: select, label: Nebeneinander, options: ["", "2", "3", "4", "5", "6"] }
+  layout: { type: select, label: Darstellung, options: ["", plain, boxes, inline], help: "plain Icon über dem Text, boxes in Kästen, inline Icon links" }
+*/ -}}
+{{- if not .IsNamedParams }}{{ if .Params }}{{ errorf "features braucht benannte Angaben, z. B. columns=\"4\" (%s)" .Position }}{{ end }}{{ else }}{{ range $k, $_ := .Params }}{{ if not (in (slice "columns" "layout") $k) }}{{ errorf "features: den Parameter %q gibt es nicht (%s)" $k $.Position }}{{ end }}{{ end }}{{ end -}}
+{{- $cols := string (.Get "columns" | default 3) }}{{ $layout := .Get "layout" | default "plain" -}}
+{{- if not (findRE `^[2-6]$` $cols) }}{{ errorf "features: columns=%q, erlaubt ist 2 bis 6 (%s)" $cols .Position }}{{ $cols = "3" }}{{ end -}}
+{{- if not (in (slice "plain" "boxes" "inline") $layout) }}{{ errorf "features: layout=%q gibt es nicht, nur plain, boxes und inline (%s)" $layout .Position }}{{ end -}}
+{{- partial "use.html" (dict "page" .Page "name" "features") -}}
+<ul class="features features--{{ $layout }}" role="list" style="--c2:{{ cond (eq $layout "inline") 1 2 }};--c3:{{ int (math.Min 3 (int $cols)) }};--c4:{{ $cols }}">{{ .Inner }}</ul>

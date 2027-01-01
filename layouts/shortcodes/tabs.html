@@ -6,4 +6,5 @@ group: Aufbau
 children: [tab]
 template: '{{< tab title="Reiter 1" >}}Text{{< /tab >}}'
 */ -}}
+{{- partial "use.html" (dict "page" .Page "name" "tabs") -}}
 <div class="tabs"><div class="tabs__list" role="tablist" hidden></div>{{ .Inner }}</div>

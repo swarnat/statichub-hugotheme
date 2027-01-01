@@ -10,6 +10,7 @@ params:
     topbar: "#2d1600"
     footer: "#1a1c20"
     footerText: "#b4b5ba"
+  darkColors: {}       # andere Farben für Geräte im Dunkelmodus, dieselben Namen wie colors
   fonts:
     body: "system-ui, sans-serif"
     heading: "inherit"
@@ -55,6 +56,8 @@ params:
   forms:
     action: ""           # Empfänger, siehe pages/shortcodes/forms.md
     design: classic      # classic | floating | minimal | dark-focus | guided-card | animated-float | surprise-motion
+  offline: {}          # Seiten ohne Netz lesen, siehe pages/offline.md
+  styles: []           # Stile von Bausteinen auf jeder Seite laden, z. B. [gallery], für eigenes HTML mit Klassen des Themes
   timeZone: Europe/Berlin   # für Termine und Hinweise
   business: {}         # Betrieb für Suchmaschinen, siehe pages/search-engines.md
   video:

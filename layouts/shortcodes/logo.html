@@ -1,0 +1,24 @@
+{{- /* @editor
+label: Logo
+icon: ▫
+group: Bilder
+parents: [logos]
+palette: false
+imageDrop: image
+summary: "{name}"
+params:
+  image: { type: image, label: Bild, required: true }
+  name: { type: string, label: Name, required: true }
+  link: { type: url, label: Ziel }
+*/ -}}
+{{- $in := false }}{{ with .Parent }}{{ $in = eq .Name "logos" }}{{ end }}{{ if not $in }}{{ errorf "logo gehört in logos (%s)" .Position }}{{ end -}}
+{{- if not .IsNamedParams }}{{ if .Params }}{{ errorf "logo braucht benannte Angaben, z. B. image=\"logo.svg\" (%s)" .Position }}{{ end }}{{ else }}{{ range $k, $_ := .Params }}{{ if not (in (slice "image" "name" "link") $k) }}{{ errorf "logo: den Parameter %q gibt es nicht (%s)" $k $.Position }}{{ end }}{{ end }}{{ end -}}
+{{- range slice "image" "name" }}{{ if not ($.Get .) }}{{ errorf "logo: %s fehlt (%s)" . $.Position }}{{ end }}{{ end -}}
+{{- $l := .Get "link" }}{{ $h := 64 }}{{ with .Parent }}{{ $h = int (.Get "height" | default 64) }}{{ end -}}
+{{- $img := "" -}}
+{{- with .Get "image" }}{{ with partialCached "find-image.html" (dict "page" $.Page "src" .) $.Page.Path . -}}
+  {{- $r := . }}{{ $size := "" -}}
+  {{- if ne .MediaType.SubType "svg" }}{{ if gt .Height (mul 2 $h) }}{{ $r = .Resize (printf "x%d webp q90" (mul 2 $h)) }}{{ end }}{{ $size = printf ` width="%d" height="%d"` $r.Width $r.Height }}{{ end -}}
+  {{- $img = printf `<img src="%s" alt="%s" loading="lazy" decoding="async"%s>` $r.RelPermalink ($.Get "name" | htmlEscape) $size -}}
+{{- end }}{{ end -}}
+<li>{{ if $l }}<a href="{{ partial "url.html" $l }}"{{ if hasPrefix $l "http" }} target="_blank" rel="noopener"{{ end }}>{{ $img | safeHTML }}</a>{{ else }}{{ $img | safeHTML }}{{ end }}</li>

@@ -24,6 +24,7 @@
 {{- else }}{{ $end := time.AsTime (printf "%s-01T00:00:00" ((time.AsTime (now.Format "2006-01-02T15:04:05Z07:00") site.Params.timezone).Format "2006-01")) site.Params.timezone }}{{ $end = $end.AddDate 0 $n.months 0 }}{{ $keep := slice }}{{ range $list }}{{ if .start.Before $end }}{{ $keep = $keep | append . }}{{ end }}{{ end }}{{ $list = $keep }}{{ end -}}
 {{- $ids := slice }}{{ range $i, $_ := $list }}{{ $ids = $ids | append (printf "event-%s-%d" $key $i) }}{{ end -}}
 {{- $empty := $o.empty | default (T "eventsNone") -}}
+{{- partial "use.html" (dict "page" $page "name" (cond (eq $layout "month") (slice "events" "months") (slice "events"))) -}}
 <div class="events events--{{ $layout }}"{{ if gt $n.columns 1 }} style="--n:{{ $n.columns }}"{{ end }}{{ if and $n.limit (ne $layout "month") }} data-limit="{{ $n.limit }}"{{ end }}>
 {{- if eq $layout "month" }}{{ partial "events/month.html" (dict "list" $list "ids" $ids "months" $n.months) -}}
 {{- else -}}

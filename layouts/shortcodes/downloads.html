@@ -1,0 +1,33 @@
+{{- /* @editor
+label: Downloads
+icon: 📎
+description: Dateien zum Herunterladen, mit Art und Größe.
+group: Text & Kästen
+paired: false
+summary: "{files}"
+params:
+  files: { type: string, label: Dateien, required: true, help: "Neben der Seite oder in assets/, Namen oder Muster mit Komma: karte.pdf, formulare/*" }
+  titles: { type: string, label: Beschriftungen, help: "In derselben Reihenfolge, mit | getrennt. Sonst gilt der Titel aus dem Front Matter oder der Dateiname." }
+*/ -}}
+{{- if not .IsNamedParams }}{{ if .Params }}{{ errorf "downloads braucht benannte Angaben, z. B. files=\"menu.pdf\" (%s)" .Position }}{{ end }}{{ else }}{{ range $k, $_ := .Params }}{{ if not (in (slice "files" "titles") $k) }}{{ errorf "downloads: den Parameter %q gibt es nicht (%s)" $k $.Position }}{{ end }}{{ end }}{{ end -}}
+{{- range slice "files" }}{{ if not ($.Get .) }}{{ errorf "downloads: %s fehlt (%s)" . $.Position }}{{ end }}{{ end -}}
+{{- $found := slice }}{{ $seen := dict -}}
+{{- range split (.Get "files") "," }}{{ with trim . " " -}}
+  {{- $m := $.Page.Resources.Match . }}{{ if not $m }}{{ $m = resources.Match . }}{{ end -}}
+  {{- if not $m }}{{ errorf "downloads: %q nicht gefunden, weder neben der Seite noch in assets/ (%s)" . $.Position }}{{ end -}}
+  {{- range $m }}{{ if not (index $seen .Name) }}{{ $found = $found | append . }}{{ $seen = merge $seen (dict .Name true) }}{{ end }}{{ end -}}
+{{- end }}{{ end -}}
+{{- $titles := slice }}{{ with .Get "titles" }}{{ $titles = split . "|" }}{{ if gt (len $titles) (len $found) }}{{ errorf "downloads: %d Beschriftungen für %d Dateien (%s)" (len $titles) (len $found) $.Position }}{{ end }}{{ end -}}
+{{- partial "use.html" (dict "page" .Page "name" "downloads") -}}
+<ul class="downloads" role="list">
+{{- range $i, $f := $found -}}
+  {{- $name := path.Base .Name -}}
+  {{- $title := "" }}{{ if lt $i (len $titles) }}{{ $title = trim (index $titles $i) " " }}{{ end -}}
+  {{- /* Ohne eigenen Titel meldet Hugo den Dateinamen */ -}}
+  {{- if not $title }}{{ $title = cond (eq (path.Base .Title) $name) (replaceRE `[-_]+` " " (path.BaseName $name)) .Title }}{{ end -}}
+  {{- $url := .RelPermalink -}}
+  {{- $bytes := 0 }}{{ if eq .ResourceType "image" }}{{ with os.Stat (strings.TrimPrefix "/" (printf "assets/%s" .Name)) }}{{ $bytes = .Size }}{{ end }}{{ else }}{{ $bytes = len .Content }}{{ end -}}
+  {{- $size := "" }}{{ if gt $bytes 0 }}{{ $size = cond (lt $bytes 1000000) (printf "%.0f KB" (math.Max 1 (div $bytes 1000.0))) (printf "%s MB" (lang.FormatNumberCustom 1 (div $bytes 1000000.0) (T "numberFormat"))) }}{{ end -}}
+<li><a href="{{ $url }}" download="{{ $name }}">{{ partial "icon.html" "file-text" }}<span><strong>{{ $title }}</strong><small>{{ upper (strings.TrimPrefix "." (path.Ext $name)) }}{{ with $size }}, {{ . }}{{ end }}</small></span>{{ partial "icon.html" "download" }}</a></li>
+{{- end -}}
+</ul>

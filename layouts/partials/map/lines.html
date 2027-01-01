@@ -1,0 +1,16 @@
+{{- /* Linien aus einer GeoJSON-Datei, z. B. ein Wanderweg. Fehler der Datei meldet schon geojson.html. Ergebnis je Linie: color, width, points als [Länge, Breite] */ -}}
+{{- $out := slice }}{{ $color := .color | default "" }}{{ $file := .file -}}
+{{- $r := .page.Resources.Get .file }}{{ if not $r }}{{ $r = resources.Get .file }}{{ end -}}
+{{- with $r }}{{ with try (transform.Unmarshal (dict "format" "json") .Content) }}{{ with .Value }}{{ if reflect.IsMap . -}}
+  {{- $features := cond (eq .type "Feature") (slice .) (.features | default slice) -}}
+  {{- range $i, $f := $features }}{{ $g := $f.geometry | default dict }}{{ $p := $f.properties | default dict -}}
+    {{- $parts := slice }}{{ if eq $g.type "LineString" }}{{ $parts = slice $g.coordinates }}{{ else if eq $g.type "MultiLineString" }}{{ $parts = $g.coordinates }}{{ end -}}
+    {{- $c := string ($p.stroke | default $p.color | default $color) }}{{ if and $c (not (findRE `^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$` $c)) }}{{ errorf "%s, Eintrag %d: %q ist keine Farbe wie #c2571a" $file (add $i 1) $c }}{{ $c = "" }}{{ end -}}
+    {{- range $parts }}{{ $points := slice -}}
+      {{- /* Fünf Nachkommastellen sind etwa ein Meter. Paare als Text, append würde Listen in Listen auflösen. */ -}}
+      {{- range . }}{{ if and (reflect.IsSlice .) (ge (len .) 2) }}{{ $points = $points | append (printf "%.5f %.5f" (float (index . 0)) (float (index . 1))) }}{{ else }}{{ errorf "%s, Eintrag %d: coordinates muss aus [Längengrad, Breitengrad] bestehen." $file (add $i 1) }}{{ end }}{{ end -}}
+      {{- if gt (len $points) 1 }}{{ $out = $out | append (dict "color" $c "points" (delimit $points ",")) }}{{ end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end }}{{ end }}{{ end }}{{ end -}}
+{{- return $out -}}

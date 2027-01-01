@@ -3,7 +3,7 @@
        Vom Kachelserver wird nichts geladen, bevor jemand zustimmt (params.map.consent). */ -}}
 {{- $page := .page -}}{{- $o := .options | default dict -}}{{- $pos := .position | default .page.Path -}}
 {{- if not (reflect.IsMap $o) }}{{ errorf "map braucht benannte Angaben, z. B. file=\"maps/places.geojson\" (%s)" $pos }}{{ $o = dict }}{{ end -}}
-{{- range $k, $_ := $o }}{{ if not (in (slice "file" "lat" "lon" "zoom" "height" "color" "icon" "list" "scroll" "full") $k) }}{{ errorf "map: den Parameter %q gibt es nicht (%s)" $k $pos }}{{ end }}{{ end -}}
+{{- range $k, $_ := $o }}{{ if not (in (slice "file" "lat" "lon" "zoom" "height" "color" "icon" "list" "scroll" "full" "pages" "locate") $k) }}{{ errorf "map: den Parameter %q gibt es nicht (%s)" $k $pos }}{{ end }}{{ end -}}
 {{- $cfg := site.Params.map -}}{{- $t := $cfg.tiles -}}
 
 {{- /* Kachelserver */ -}}
@@ -30,18 +30,23 @@
 {{- $places := slice -}}
 {{- with $o.file }}{{ range split . "," }}{{ with trim . " " }}{{ $places = $places | append (partial "map/geojson.html" (dict "page" $page "file" . "position" $pos)) }}{{ end }}{{ end }}{{ end -}}
 {{- with $.markers }}{{ $places = $places | append . }}{{ end -}}
-{{- if not (or $places $o.lat) }}{{ errorf "map: weder Marker noch Mitte angegeben (file, marker oder lat und lon) (%s)" $pos }}{{ end -}}
+{{- with $o.pages }}{{ range partial "map/pages.html" (dict "path" . "position" $pos) }}{{ $places = $places | append . }}{{ end }}{{ end -}}
+{{- $lines := slice }}{{ with $o.file }}{{ range split . "," }}{{ with trim . " " }}{{ range partial "map/lines.html" (dict "page" $page "file" . "color" $o.color) }}{{ $lines = $lines | append . }}{{ end }}{{ end }}{{ end }}{{ end -}}
+{{- if not (or $places $lines $o.lat) }}{{ errorf "map: weder Marker noch Mitte angegeben (file, pages, marker oder lat und lon) (%s)" $pos }}{{ end -}}
 
-{{- $page.Store.Set "map" true -}}
-<div class="map{{ if eq (printf "%v" $o.list) "true" }} map--list{{ end }}{{ if eq (printf "%v" $o.full) "true" }} full{{ end }}" style="--h:{{ int $height }}px" data-map="{{ $data | jsonify }}">
+{{- partial "use.html" (dict "page" $page "name" "map") -}}
+<div class="map{{ if eq (printf "%v" $o.list) "true" }} map--list{{ end }}{{ if eq (printf "%v" $o.full) "true" }} full{{ end }}" style="--h:{{ int $height }}px" data-map="{{ $data | jsonify }}"{{ with $lines }} data-lines="{{ . | jsonify }}"{{ end }}>
 <div class="map__view" role="region" aria-label="{{ T "map" }}">
 <div class="map__consent"{{ if not $data.consent }} hidden{{ end }}>{{ partial "icon.html" "map-pin" }}<p>{{ T "mapConsent" (dict "host" $host) }}{{ with $cfg.privacy }} <a href="{{ partial "url.html" . }}">{{ T "mapPrivacy" }}</a>{{ end }}</p><button type="button" class="btn">{{ T "mapLoad" }}</button></div>
 <template>
 <div class="map__tiles" aria-hidden="true"></div>
+{{- if $lines }}
+<svg class="map__lines" aria-hidden="true"></svg>
+{{- end }}
 <div class="map__markers"></div>
 <div class="map__popup" role="dialog" tabindex="-1" hidden><button type="button" data-close aria-label="{{ T "close" }}">{{ partial "icon.html" "x" }}</button><div class="map__body"></div></div>
-<div class="map__zoom"><button type="button" data-zoom="1" aria-label="{{ T "zoomIn" }}">+</button><button type="button" data-zoom="-1" aria-label="{{ T "zoomOut" }}">−</button></div>
-<p class="map__hint" data-wheel="{{ T "mapWheel" }}" data-touch="{{ T "mapTouch" }}" data-error="{{ T "mapError" }}" data-marker="{{ T "mapMarker" }}"></p>
+<div class="map__zoom"><button type="button" data-zoom="1" aria-label="{{ T "zoomIn" }}">+</button><button type="button" data-zoom="-1" aria-label="{{ T "zoomOut" }}">−</button>{{ if eq (printf "%v" $o.locate) "true" }}<button type="button" data-locate aria-label="{{ T "locate" }}">{{ partial "icon.html" "locate-fixed" }}</button>{{ end }}</div>
+<p class="map__hint" data-wheel="{{ T "mapWheel" }}" data-touch="{{ T "mapTouch" }}" data-error="{{ T "mapError" }}" data-marker="{{ T "mapMarker" }}" data-search="{{ T "locating" }}" data-denied="{{ T "locateDenied" }}"></p>
 <p class="map__credit">{{ $page.RenderString (dict "display" "inline") $t.attribution }}</p>
 </template>
 </div>

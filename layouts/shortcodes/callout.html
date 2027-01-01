@@ -1,0 +1,18 @@
+{{- /* @editor
+label: Hinweiskasten
+icon: 💡
+description: Hervorgehobener Text mit Icon.
+group: Text & Kästen
+summary: "{title}"
+badge: type
+params:
+  type: { type: select, label: Art, options: ["", info, tip, success, warning] }
+  title: { type: string, label: Überschrift }
+  icon: { type: string, label: Anderes Icon, help: "Name aus assets/icons/" }
+*/ -}}
+{{- if not .IsNamedParams }}{{ if .Params }}{{ errorf "callout braucht benannte Angaben, z. B. type=\"tip\" (%s)" .Position }}{{ end }}{{ else }}{{ range $k, $_ := .Params }}{{ if not (in (slice "type" "title" "icon") $k) }}{{ errorf "callout: den Parameter %q gibt es nicht (%s)" $k $.Position }}{{ end }}{{ end }}{{ end -}}
+{{- $type := .Get "type" | default "info" -}}
+{{- $icons := dict "info" "info" "tip" "lightbulb" "success" "circle-check" "warning" "triangle-alert" -}}
+{{- if not (isset $icons $type) }}{{ errorf "callout: type=%q gibt es nicht, nur info, tip, success und warning (%s)" $type .Position }}{{ $type = "info" }}{{ end -}}
+{{- partial "use.html" (dict "page" .Page "name" "callout") -}}
+<div class="callout callout--{{ $type }}" role="note">{{ partial "icon.html" (.Get "icon" | default (index $icons $type)) }}<div>{{ with .Get "title" }}<p class="callout__title">{{ . }}</p>{{ end }}{{ .Inner | .Page.RenderString (dict "display" "block") }}</div></div>

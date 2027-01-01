@@ -1,0 +1,18 @@
+{{- /* @editor
+label: Vorteil
+icon: ▫
+group: Aufbau
+parents: [features]
+palette: false
+summary: "{title}"
+params:
+  icon: { type: string, label: Icon, required: true, help: "Name aus assets/icons/, z. B. wifi, square-parking, dog" }
+  title: { type: string, label: Titel, required: true }
+  text: { type: text, label: Text }
+  link: { type: url, label: Ziel }
+*/ -}}
+{{- $in := false }}{{ with .Parent }}{{ $in = eq .Name "features" }}{{ end }}{{ if not $in }}{{ errorf "feature gehört in features (%s)" .Position }}{{ end -}}
+{{- if not .IsNamedParams }}{{ if .Params }}{{ errorf "feature braucht benannte Angaben, z. B. icon=\"wifi\" (%s)" .Position }}{{ end }}{{ else }}{{ range $k, $_ := .Params }}{{ if not (in (slice "icon" "title" "text" "link") $k) }}{{ errorf "feature: den Parameter %q gibt es nicht (%s)" $k $.Position }}{{ end }}{{ end }}{{ end -}}
+{{- range slice "icon" "title" }}{{ if not ($.Get .) }}{{ errorf "feature: %s fehlt (%s)" . $.Position }}{{ end }}{{ end -}}
+{{- $l := .Get "link" -}}
+<li class="feature">{{ with .Get "icon" }}{{ partial "icon.html" . }}{{ end }}<div><h3>{{ if $l }}<a href="{{ partial "url.html" $l }}"{{ if hasPrefix $l "http" }} target="_blank" rel="noopener"{{ end }}>{{ .Get "title" }}</a>{{ else }}{{ .Get "title" }}{{ end }}</h3>{{ with .Get "text" }}<p>{{ . }}</p>{{ end }}</div></li>

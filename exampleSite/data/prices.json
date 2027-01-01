@@ -1,0 +1,204 @@
+{
+  "currency": "€",
+  "allergens": {
+    "A": {
+      "en": "Cereals containing gluten",
+      "de": "Glutenhaltiges Getreide"
+    },
+    "C": {
+      "en": "Eggs",
+      "de": "Eier"
+    },
+    "D": {
+      "en": "Fish",
+      "de": "Fisch"
+    },
+    "G": {
+      "en": "Milk",
+      "de": "Milch"
+    },
+    "L": {
+      "en": "Celery",
+      "de": "Sellerie"
+    }
+  },
+  "groups": [
+    {
+      "id": "soups",
+      "title": {
+        "en": "Soups",
+        "de": "Suppen"
+      },
+      "items": [
+        {
+          "title": {
+            "en": "Pumpkin soup",
+            "de": "Kürbissuppe"
+          },
+          "text": {
+            "en": "With roasted seeds and dark bread",
+            "de": "Mit gerösteten Kernen und dunklem Brot"
+          },
+          "price": 6.5,
+          "tags": [
+            "vegan"
+          ],
+          "allergens": "A, L"
+        },
+        {
+          "title": {
+            "en": "Soup of the day",
+            "de": "Tagessuppe"
+          },
+          "text": {
+            "en": "Ask us what is in the pot",
+            "de": "Fragen Sie, was im Topf ist"
+          },
+          "price": 5.9,
+          "allergens": "L"
+        }
+      ]
+    },
+    {
+      "id": "mains",
+      "title": {
+        "en": "Main courses",
+        "de": "Hauptgerichte"
+      },
+      "text": {
+        "en": "Each with a small salad.",
+        "de": "Alle mit kleinem Salat."
+      },
+      "items": [
+        {
+          "title": {
+            "en": "Cheese noodles",
+            "de": "Käsespätzle"
+          },
+          "text": {
+            "en": "With fried onions",
+            "de": "Mit Röstzwiebeln"
+          },
+          "price": 12.8,
+          "tags": [
+            "vegetarian"
+          ],
+          "allergens": "A, C, G"
+        },
+        {
+          "title": {
+            "en": "Trout from the lake",
+            "de": "Forelle aus dem See"
+          },
+          "text": {
+            "en": "With potatoes and herb butter",
+            "de": "Mit Kartoffeln und Kräuterbutter"
+          },
+          "price": 18.5,
+          "tags": [
+            "fish",
+            "glutenfree"
+          ],
+          "allergens": "D, G"
+        },
+        {
+          "title": {
+            "en": "Lentil curry",
+            "de": "Linsencurry"
+          },
+          "price": 13.9,
+          "tags": [
+            "vegan",
+            "spicy"
+          ],
+          "badge": {
+            "en": "new",
+            "de": "neu"
+          }
+        }
+      ]
+    },
+    {
+      "id": "drinks",
+      "title": {
+        "en": "Drinks",
+        "de": "Getränke"
+      },
+      "items": [
+        {
+          "title": {
+            "en": "Apple juice",
+            "de": "Apfelsaft"
+          },
+          "text": {
+            "en": "From our own trees",
+            "de": "Von unseren Bäumen"
+          },
+          "prices": [
+            {
+              "label": { "en": "0.2 l", "de": "0,2 l" },
+              "price": 2.6
+            },
+            {
+              "label": { "en": "0.4 l", "de": "0,4 l" },
+              "price": 4.2
+            }
+          ]
+        },
+        {
+          "title": {
+            "en": "Lemonade",
+            "de": "Limonade"
+          },
+          "prices": [
+            {
+              "label": { "en": "0.3 l", "de": "0,3 l" },
+              "price": 3.4
+            },
+            {
+              "label": {
+                "en": "Jug",
+                "de": "Krug"
+              },
+              "price": 9.5
+            }
+          ]
+        },
+        {
+          "title": {
+            "en": "Bottle of wine",
+            "de": "Flasche Wein"
+          },
+          "price": 19
+        }
+      ]
+    },
+    {
+      "id": "summer",
+      "title": {
+        "en": "Ice cream",
+        "de": "Eis"
+      },
+      "text": {
+        "en": "Only in summer.",
+        "de": "Nur im Sommer."
+      },
+      "from": "2027-05-01",
+      "until": "2027-09-30",
+      "items": [
+        {
+          "title": {
+            "en": "Three scoops",
+            "de": "Drei Kugeln"
+          },
+          "price": 4.8,
+          "allergens": "G"
+        }
+      ]
+    }
+  ],
+  "note": {
+    "en": "All prices include VAT.",
+    "de": "Alle Preise inklusive Mehrwertsteuer."
+  }
+}

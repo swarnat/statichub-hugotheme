@@ -64,6 +64,11 @@ menus:
     - { parent: elements, name: Events, pageRef: /events, weight: 1, params: { icon: calendar-days } }
     - { parent: elements, name: Team, pageRef: /team, weight: 2, params: { icon: users } }
     - { parent: elements, name: Video, pageRef: /video, weight: 3, params: { icon: play } }
+    - { parent: elements, name: Text blocks, pageRef: /blocks, weight: 4, params: { icon: info } }
+    - { parent: elements, name: Prices, pageRef: /prices, weight: 5, params: { icon: utensils } }
+    - { parent: elements, name: History, pageRef: /history, weight: 6, params: { icon: landmark } }
+    - { parent: elements, name: Walking tour, pageRef: /tour, weight: 7, params: { icon: route } }
+    - { parent: elements, name: News, pageRef: /news, weight: 8, params: { icon: news } }
     - { identifier: forms, name: Forms, pageRef: /forms, weight: 35 }
     - { parent: forms, name: Steps, url: "/forms/#steps", weight: 1 }
     - { parent: forms, name: Columns, url: "/forms/#columns", weight: 2 }
@@ -117,6 +122,11 @@ languages:
         - { parent: elements, name: Termine, pageRef: /events, weight: 1, params: { icon: calendar-days } }
         - { parent: elements, name: Team, pageRef: /team, weight: 2, params: { icon: users } }
         - { parent: elements, name: Video, pageRef: /video, weight: 3, params: { icon: play } }
+        - { parent: elements, name: Textbausteine, pageRef: /blocks, weight: 4, params: { icon: info } }
+        - { parent: elements, name: Preise, pageRef: /prices, weight: 5, params: { icon: utensils } }
+        - { parent: elements, name: Geschichte, pageRef: /history, weight: 6, params: { icon: landmark } }
+        - { parent: elements, name: Rundgang, pageRef: /tour, weight: 7, params: { icon: route } }
+        - { parent: elements, name: Aktuelles, pageRef: /news, weight: 8, params: { icon: news } }
         - { name: Kontakt, pageRef: /contact, weight: 50, params: { button: true } }
       footer:
         - { name: Bausteine, pageRef: /elements, weight: 1 }

@@ -15,6 +15,23 @@ All settings live below `params` in the `hugo.yaml` of your site. Set only what 
 | `topbar` | `#2d1600` | Contact strip above the header |
 | `footer`, `footerText` | `#1a1c20`, `#b4b5ba` | Footer |
 
+### Dark mode
+
+Other colours for visitors whose device is set to dark. Without this setting the site always looks the same.
+
+```yaml
+params:
+  darkColors:
+    background: "#15171c"
+    surface: "#22252d"
+    text: "#c9ccd4"
+    heading: "#ffffff"
+    primary: "#7db4e6"
+    onPrimary: "#10202e"
+```
+
+The names are those of `colors`. Check logos and pictures with a transparent background: dark ones disappear.
+
 ## Fonts
 
 ```yaml
@@ -135,6 +152,10 @@ params:
 ## Maps
 
 `params.map` sets the tile server, the privacy notice and the height of all [maps](/shortcodes/map#tile-server).
+
+## Offline
+
+`params.offline` makes pages readable without a network, see [Reading offline](/offline).
 
 ## Languages
 

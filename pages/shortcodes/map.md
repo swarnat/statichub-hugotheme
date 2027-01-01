@@ -28,6 +28,8 @@ Without markers of its own, close the shortcode directly:
 | `height` | Height in pixels, 150 to 900 | `420` |
 | `color`, `icon` | For all markers without their own | main colour, dot |
 | `list` | `true` lists the places below the map. A click on a name opens its popup. | `false` |
+| `pages` | Address of a section such as `/tour/`: every page below it with [coordinates](#places-from-pages) becomes a marker | |
+| `locate` | `true`: button that shows the visitor's position | `false` |
 | `scroll` | `true`: the mouse wheel zooms without <kbd>Ctrl</kbd> | `false` |
 | `full` | `true`: over the full width of the window. Only directly on the page. | `false` |
 
@@ -74,9 +76,63 @@ GeoJSON puts the longitude first: `[lon, lat]`. In `marker` both have a name, so
 - The properties are those of `marker`. `name`, `url` and `marker-color` work as well, because many programs write them. Others are ignored.
 - `title`, `description`, `link` and `button` can have one version per language: `{ "en": "Gate", "de": "Tor" }`.
 - HTML in the texts is turned into plain text.
-- Only points are shown. Lines and areas are left out, with a warning during the build.
+- Points become markers. Lines (`LineString`, `MultiLineString`) are drawn, for example a hiking trail; their colour is `stroke` or `color`. Areas are left out, with a warning during the build.
 
 The files are read during the build. A mistake stops it with a message that names the file and the entry.
+
+## Places from pages
+
+A page becomes a place with coordinates in its front matter:
+
+```yaml
+---
+title: The old school
+description: Two classes, one stove
+geo: { lat: 52.5232, lon: 13.407 }
+---
+```
+
+`geo` can also have `icon` and `color`. The popup shows title and description and links to the page. Together with a line from a file this is a complete walking tour:
+
+```hugo
+{{< map pages="/tour/" file="maps/tour.geojson" locate="true" />}}
+```
+
+![Map with a route and three stations](/screenshots/tour.webp)
+
+With [`pager: true`](/pages-and-images#front-matter) the stations link to the previous and next one.
+
+## nearby
+
+A button that lists the closest pages with their distance.
+
+```hugo
+{{< nearby pages="/tour/" >}}
+```
+
+| Parameter | Meaning | Default |
+| --- | --- | --- |
+| `pages` | Section whose pages with `geo` are searched | `/`, the whole site |
+| `limit` | How many, 1 to 20 | `3` |
+| `text` | Label of the button | What is near me? |
+
+The browser asks for permission first. The position is used in the browser only and is not sent anywhere. This needs `https`.
+
+## directions
+
+A button that opens the navigation of the phone, or Google Maps on a computer.
+
+```hugo
+{{< directions address="1 Sample Street, Sampletown" >}}
+```
+
+| Parameter | Meaning | Default |
+| --- | --- | --- |
+| `address`, or `lat` and `lon` | Destination | `geo` of the page, otherwise the address in [`params.business`](/search-engines) |
+| `text` | Label | Plan route |
+| `style` | `outline` or `large` | |
+
+It is a plain link: Google learns something only after a click.
 
 ## Tile server
 

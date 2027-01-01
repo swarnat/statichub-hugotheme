@@ -34,7 +34,21 @@ Some blocks contain others and need a closing tag:
 | [`events`](/shortcodes/events) | Events from a JSON file: list, cards, timeline or month |
 | [`team`](/shortcodes/team) | People from a JSON file, in five layouts |
 | [`video`](/shortcodes/video) | Your own video, or YouTube after a click |
-| [`map`](/shortcodes/map), `marker` | Map with markers from the page or from GeoJSON files |
+| [`map`](/shortcodes/map), `marker` | Map with markers and routes from the page, GeoJSON files or other pages |
+| [`nearby`](/shortcodes/map#nearby), [`directions`](/shortcodes/map#directions) | Closest places, and the way there |
+| [`features`](/shortcodes/blocks#features), `feature` | Icons with a title and a short text |
+| [`faq`](/shortcodes/blocks#faq), `question` | Questions whose answers open with a click |
+| [`stats`](/shortcodes/blocks#stats), `stat` | Large numbers |
+| [`callout`](/shortcodes/blocks#callout) | Box that stands out |
+| [`cta`](/shortcodes/blocks#cta) | Band with a sentence and a button |
+| [`compare`](/shortcodes/blocks#compare) | Before and after, with a handle |
+| [`logos`](/shortcodes/blocks#logos), `logo` | Partners and awards |
+| [`downloads`](/shortcodes/blocks#downloads) | Files with type and size |
+| [`timeline`](/shortcodes/timeline), `milestone` | History or numbered steps |
+| [`pricelist`](/shortcodes/prices#pricelist) | Menu or price list from a JSON file |
+| [`pricing`](/shortcodes/prices#pricing), `plan` | Packages with a price |
+| [`table`](/shortcodes/prices#table) | Table for comparisons |
+| [`news`](/news) | The latest articles |
 | [`form`](/shortcodes/forms), `step`, `field` | Forms with steps, columns and conditions |
 | [`gallery`](/galleries/) | Pictures in twelve layouts |
 

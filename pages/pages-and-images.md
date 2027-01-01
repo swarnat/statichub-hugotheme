@@ -10,6 +10,9 @@
 | `description` | For search engines and for the cards on overview pages |
 | `banner` | Picture behind the title. `false` shows a plain heading instead of the title area. `none` shows neither, for pages that begin with a [hero](/shortcodes/hero). |
 | `header` | Overrides the [header](/header-and-menu) on this page |
+| `pager` | `true`: buttons to the previous and next page of the section that also has `pager: true`, in the order of `weight` |
+| `geo` | Coordinates, `{ lat: 52.5232, lon: 13.407 }`, for [maps](/shortcodes/map#places-from-pages), `nearby` and `directions` |
+| `styles` | Extra [stylesheets](/customizing#only-what-a-page-needs) for handwritten HTML |
 | `noindex` | `true` keeps the page out of search engines |
 | `resources` | Titles and options of [pictures](#titles-and-options) |
 
@@ -24,7 +27,7 @@ Every shortcode that takes a picture searches in this order:
 
 A missing picture stops the build and names the page.
 
-Always store the original. The theme creates WebP files in several sizes, turns phone photos upright and limits the large view to 1920 pixels. SVG and GIF files stay as they are.
+Always store the original. If the build warns about `Exif metadata` of old photos, add `imaging: { exif: { disableLatLong: true, disableDate: true } }` to `hugo.yaml`. The theme creates WebP files in several sizes, turns phone photos upright and limits the large view to 1920 pixels. SVG and GIF files stay as they are.
 
 ## Titles and options
 

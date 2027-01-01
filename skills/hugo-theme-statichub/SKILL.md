@@ -1,6 +1,6 @@
 ---
 name: hugo-theme-statichub
-description: Set up, build and edit websites that use the Hugo theme "StaticHub" (hugo-statichub, statichub-hugotheme). Use when hugo.yaml of a site names hugo-statichub as its theme, or when asked to add or change its pages, sliders, heroes, galleries, teasers, offers, reviews, events, team, videos, notices, maps, forms, booking bars, menus, header, footer, opening hours, structured data for search engines or translations, or to move a WordPress site to this theme.
+description: Set up, build and edit websites that use the Hugo theme "StaticHub" (hugo-statichub, statichub-hugotheme). Use when hugo.yaml of a site names hugo-statichub as its theme, or when asked to add or change its pages, sliders, heroes, galleries, teasers, offers, reviews, events, team, videos, notices, news, FAQ, price lists, menus of restaurants, timelines, downloads, maps, walking tours, forms, booking bars, menus, header, footer, opening hours, structured data for search engines or translations, or to move a WordPress site to this theme.
 ---
 
 # Hugo Theme StaticHub
@@ -83,8 +83,8 @@ Never invent facts of the business, such as prices, opening hours, events, peopl
 ## Rules for shortcodes
 
 - Always `{{< name >}}`, all values in quotes: `full="true"`, `columns="3"`.
-- **Need a closing tag**, even when empty: `slider` `slide` `hero` `columns` `column` `cards` `tabs` `tab` `tiles` `teasers` `offers` `form` `step` `searchbar` `map`. A map without own markers may end with `/>}}`.
-- **Must not have one**: `layer` `card` `tile` `teaser` `offer` `field` `searchfield` `button` `image` `gallery` `reviews` `events` `team` `video` `heading` `edge` `marker`.
+- **Need a closing tag**, even when empty: `slider` `slide` `hero` `columns` `column` `cards` `tabs` `tab` `tiles` `teasers` `offers` `form` `step` `searchbar` `map` `features` `faq` `question` `stats` `callout` `logos` `timeline` `milestone` `pricing` `plan` `table`. A map without own markers may end with `/>}}`.
+- **Must not have one**: `layer` `card` `tile` `teaser` `offer` `field` `searchfield` `button` `image` `gallery` `reviews` `events` `team` `video` `heading` `edge` `marker` `feature` `stat` `cta` `logo` `downloads` `compare` `pricelist` `news` `directions` `nearby`.
 - Shortcodes inside others vanish unless the site sets `markup: { goldmark: { renderer: { unsafe: true } } }`.
 - Full-width blocks (`slider`, `hero`, `edge`, everything with `full="true"`) go directly on the page, not into columns or tabs.
 - Internal links start with `/` and carry no language: `/contact/`, never `/de/contact/`.
@@ -104,7 +104,7 @@ Never invent facts of the business, such as prices, opening hours, events, peopl
 | `tabs` > `tab` | Several contents in one place | `title` | `shortcodes/structure` |
 | `heading` | Centred heading with an anchor | `text` `id` | `shortcodes/content` |
 | `button` | Link that stands out | `text` `link` `style` `icon` `open` `call` | `shortcodes/content` |
-| `image` | Single picture with large view | `src` `alt` `caption` `style` `width` | `shortcodes/content` |
+| `image` | Single picture with large view; `align` lets text flow around it | `src` `alt` `caption` `style` `width` `height` `align` | `shortcodes/content` |
 | `tiles` > `tile` | Square tiles with pictures and short text | `columns`; `image` `caption` or `text` | `shortcodes/content` |
 | `teasers` > `teaser` | Picture, small line, heading, link: the way into subpages | `columns` `ratio`; `image` `title` `subtitle` `link` | `shortcodes/teasers` |
 | `offers` > `offer` | Large pictures to browse: offers, packages, rooms | `full` `height`; `image` `title` `link` `badge` `images` | `shortcodes/teasers` |
@@ -112,7 +112,21 @@ Never invent facts of the business, such as prices, opening hours, events, peopl
 | `events` | Dates from `data/events.json`, also repeating ones; past ones disappear | `layout` (`list` `badge` `cards` `image` `timeline` `month`) `limit` `category` | `shortcodes/events` |
 | `team` | People from `data/team.json` | `layout` (`cards` `round` `overlay` `list` `compact`) `columns` `group` `only` | `shortcodes/team` |
 | `video` | Own MP4 or YouTube | `src` or `youtube`; `title` `poster` `ratio` `loop` | `shortcodes/video` |
-| `map` > `marker` | Map with popups; places from `assets/maps/*.geojson`, from `marker`, or both | `file` `lat` `lon` `zoom` `height` `list`; `lat` `lon` `title` `description` `link` `icon` | `shortcodes/map` |
+| `map` > `marker` | Map with popups; places and routes from `assets/maps/*.geojson`, from `marker`, or from pages with `geo` in the front matter | `file` `pages` `locate` `lat` `lon` `zoom` `height` `list`; `lat` `lon` `title` `description` `link` `icon` | `shortcodes/map` |
+| `nearby`, `directions` | Closest pages with distance; button that starts navigation | `pages` `limit`; `address` or `lat` `lon` | `shortcodes/map` |
+| `features` > `feature` | Icons with title and text: Wi-Fi, parking, dogs | `columns` `layout`; `icon` `title` `text` `link` | `shortcodes/blocks` |
+| `faq` > `question` | Questions with answers that open | `single` `open`; `title` | `shortcodes/blocks` |
+| `stats` > `stat` | Large numbers | `full`; `value` `label` `icon` | `shortcodes/blocks` |
+| `callout` | Box that stands out in the text | `type` (`info` `tip` `success` `warning`) `title` | `shortcodes/blocks` |
+| `cta` | Band with one sentence and one or two buttons | `title` `text` `button` `link` `image` `full` | `shortcodes/blocks` |
+| `compare` | Before and after, with a handle | `before` `after` `labelBefore` `labelAfter` | `shortcodes/blocks` |
+| `logos` > `logo` | Partners, awards | `height` `gray`; `image` `name` `link` | `shortcodes/blocks` |
+| `downloads` | Files with type and size | `files` `titles` | `shortcodes/blocks` |
+| `timeline` > `milestone` | History, or numbered steps | `layout` (`line` `alternate` `steps`); `date` `title` `image` | `shortcodes/timeline` |
+| `pricelist` | Menu or price list from `data/prices.json` | `group` `columns` `nav` | `shortcodes/prices` |
+| `pricing` > `plan` | Packages with price and contents | `title` `price` `unit` `badge` `highlight` `button` `link` | `shortcodes/prices` |
+| `table` | Markdown table for comparisons | `highlight` `label` | `shortcodes/prices` |
+| `news` | Latest articles from `content/news/` | `limit` `layout` `more` | `news` |
 | `form` > `step` > `field` | Enquiries, with steps, conditions and seven designs | `name` `design` `privacy`; `title`; `name` `label` `type` `required` `showIf` | `shortcodes/forms` |
 | `gallery` | Several pictures, opens a lightbox | `images` `layout` `columns` `full` `captions` | `galleries/index` |
 
@@ -134,17 +148,21 @@ Gallery layouts: `grid` `justified` `masonry` `carousel` `focus` `honeycomb` `ji
 | Link to the privacy policy on maps and YouTube videos | `params.map.privacy`, `params.video.privacy` | `shortcodes/map`, `shortcodes/video` |
 | Opening hours | `data/opening-hours.json` | `opening-hours` |
 | Notice above the header, with start and end | `data/notices.json` | `notices` |
+| News articles and their overview | Pages in `content/news/` with `date` and `image` | `news` |
+| Previous and next page, coordinates of a page | `pager: true`, `geo` in the front matter | `pages-and-images` |
+| Dark mode | `params.darkColors` | `configuration` |
+| Pages readable without a network, icon on the home screen | `params.offline` | `offline` |
 | Address, phone and type of business for Google | `params.business` | `search-engines` |
 | Translations | `index.de.md` next to `index.md` | `languages` |
-| Own CSS, JavaScript, icons, edges | `assets/css/custom.css`, `assets/js/custom.js`, `assets/icons/`, `assets/edges/` | `customizing` |
+| Own CSS, JavaScript, HTML in the head, icons, edges | `assets/css/custom.css`, `assets/js/custom.js`, `layouts/partials/custom/head.html`, `assets/icons/`, `assets/edges/` | `customizing` |
 | Old sites with German shortcode names | Migration script | `migration` |
 
 ## Data files
 
-`opening-hours.json`, `reviews.json`, `events.json`, `team.json` and `notices.json` in `data/` hold what people without technical knowledge maintain. Change entries there, not in the pages. The formats are on the reference pages. In common:
+`opening-hours.json`, `reviews.json`, `events.json`, `team.json`, `notices.json` and `prices.json` in `data/` hold what people without technical knowledge maintain. Change entries there, not in the pages. The formats are on the reference pages. In common:
 
 - Dates are `2027-08-17` or `17.08.2027`, in events and notices also with a time: `2027-08-17 19:00`.
-- In sites with several languages, texts are `"title": { "en": "…", "de": "…" }`. In events, notices and team, every language of the site must be there. A plain text counts for all languages.
+- In sites with several languages, texts are `"title": { "en": "…", "de": "…" }`. In events, notices, team and prices, every language of the site must be there. A plain text counts for all languages.
 - Pictures are file names in `assets/`, never addresses on the internet.
 - Unknown entries and wrong values stop the build with a message that names the file and the entry.
 - Past events and expired notices disappear on their own. Write a repeating event once, with `repeat`. Mark a cancelled one with `"cancelled": true` instead of deleting it.
@@ -202,4 +220,7 @@ On any page other than the start page, a `hero` at the top also needs `banner: n
 | Event is missing | It is over, more than a year away, or `category` is not written in the language of the page |
 | Events are not in the structured data | `params.business` is missing: Google requires an address |
 | Markers are in the wrong country | GeoJSON wants `[lon, lat]`, longitude first |
+| News article is missing | Its `date` is in the future. It appears with the first build after that date. |
+| Classes of the theme in own templates have no design | Styles are loaded per page. Name the component in `styles`, see `customizing` |
+| Offline function stays after deleting `params.offline` | Set `remove: true` and leave it there, see `offline` |
 | Parameter or shortcode is unknown | The submodule is older than the documentation. Read the local `pages/` or offer an update. |

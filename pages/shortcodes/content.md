@@ -43,6 +43,8 @@ A centred heading with a line on both sides. It is an anchor you can link to.
 | `caption` | Text below the picture | |
 | `style` | `frame`, `shadow`, `round` | |
 | `width` | Maximum width in pixels | `1200` |
+| `height` | Height in pixels, instead of `width` | |
+| `align` | `left` or `right`: the text flows around the picture. On a phone the picture is above the text. | |
 | `link` | Opens this address instead of the large view | |
 
 A click opens the [lightbox](/galleries/lightbox). All single pictures of a page can be browsed there together.

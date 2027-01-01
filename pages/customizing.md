@@ -4,7 +4,7 @@ Hugo looks for a file in your site first and in the theme second. To replace som
 
 ## CSS
 
-`assets/css/custom.css` in your site is added to the theme's stylesheet automatically. All settings are available as variables:
+`assets/css/custom.css` in your site is loaded after the stylesheets of the theme automatically. All settings are available as variables:
 
 ```css
 .footer { border-top: 4px solid var(--primary); }
@@ -12,15 +12,36 @@ Hugo looks for a file in your site first and in the theme second. To replace som
 
 `--primary`, `--on-primary`, `--text`, `--heading`, `--bg`, `--surface`, `--font-body`, `--font-heading`, `--font-script`, `--container` and `--radius` are the most useful ones.
 
+### Only what a page needs
+
+Every page loads the common styles and only the stylesheets and scripts of the shortcodes it uses. The theme finds them by the shortcodes and by the class names in the content of the page, so that content from other pages and handwritten HTML work as well.
+
+Only if your own templates use classes of a component outside the content, name it, for the whole site or in the front matter of a page:
+
+```yaml
+params:
+  styles: [gallery, teasers]   # or: all
+```
+
+In your own shortcodes and partials, this line does the same:
+
+```go-html-template
+{{ partial "use.html" (dict "page" .Page "name" "teasers") }}
+```
+
+## HTML in the head and at the end
+
+`layouts/partials/custom/head.html` in your site is inserted at the end of `<head>`, `layouts/partials/custom/end.html` before `</body>`, for example for statistics. Both receive the page.
+
 ## JavaScript
 
 `assets/js/custom.js` in your site is added to every page automatically. It is a module: to make a function available for [`call`](/shortcodes/hero#with-your-own-javascript), attach it to `window`.
 
 ## Icons
 
-The theme ships a small selection of [Lucide](https://lucide.dev) icons:
+The theme ships a selection of [Lucide](https://lucide.dev) icons:
 
-`arrow-right` `arrow-up` `badge-check` `bed-double` `book-open` `calendar-days` `chevron-down` `chevron-left` `chevron-right` `clock` `download` `external-link` `facebook` `github` `google` `info` `instagram` `mail` `map-pin` `menu` `pause` `phone` `play` `search` `star` `users` `utensils` `x` `youtube`
+`LIC` `accessibility` `arrow-right` `arrow-up` `award` `baby` `badge-check` `bed-double` `beer` `bike` `book-open` `building-2` `bus` `cake` `calendar-check` `calendar-days` `camera` `car` `check` `chevron-down` `chevron-left` `chevron-right` `circle-check` `circle-help` `clock` `coffee` `credit-card` `dog` `download` `euro` `external-link` `facebook` `file-text` `fish` `flame` `gift` `github` `google` `graduation-cap` `hammer` `handshake` `heart` `house` `info` `instagram` `key-round` `landmark` `leaf` `lightbulb` `linkedin` `locate-fixed` `mail` `map-pin` `menu` `message-circle` `minus` `mountain` `move-horizontal` `music` `navigation` `news` `paintbrush` `pause` `phone` `play` `plug-zap` `plus` `route` `scissors` `search` `shield-check` `shower-head` `snowflake` `sparkles` `square-parking` `star` `stethoscope` `sun` `train-front` `trees` `triangle-alert` `truck` `tv` `users` `utensils` `vegan` `waves` `wheat-off` `wifi` `wine` `wrench` `x` `youtube`
 
 Add your own as `assets/icons/<name>.svg`. Use `currentColor` in the file so that it takes the colour of the text.
 

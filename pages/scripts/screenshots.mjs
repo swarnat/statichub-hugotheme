@@ -69,6 +69,14 @@ const shots = [
     await page.locator('.content .map__consent button').click();
     await page.locator('.map__marker').first().click();
   }],
+  ['tour', '/tour/', async (page) => {
+    await page.locator('.content .map').scrollIntoViewIfNeeded();
+    await page.locator('.content .map__consent button').click();
+  }],
+  ...['features', 'faq', 'stats', 'callouts', 'cta', 'compare', 'logos', 'downloads'].map((name) => [name, '/blocks/', section(name)]),
+  ...[['pricelist', 'menu'], ['pricing', 'packages'], ['table', 'comparison']].map(([name, id]) => [name, '/prices/', section(id)]),
+  ...[['timeline', 'line'], ['steps', 'steps']].map(([name, id]) => [name, '/history/', section(id)]),
+  ['news', '/news/'],
   ['form', '/contact/'],
   ['form-steps', '/forms/', async (page) => {
     const form = page.locator('#steps + form');
